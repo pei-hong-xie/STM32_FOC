@@ -1,0 +1,362 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"PID.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/PID/PID.c"
+  20              		.section	.text.PID_Init,"ax",%progbits
+  21              		.align	1
+  22              		.global	PID_Init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	PID_Init:
+  28              	.LVL0:
+  29              	.LFB0:
+   1:componen/PID/PID.c **** #include "PID.h"
+   2:componen/PID/PID.c **** 
+   3:componen/PID/PID.c **** void PID_Init(PID_Handle *pid, float kp, float ki, float kd, float out_min, float out_max)
+   4:componen/PID/PID.c **** {
+  30              		.loc 1 4 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+   5:componen/PID/PID.c ****     if (pid == 0)
+  35              		.loc 1 5 5 view .LVU1
+  36              		.loc 1 5 8 is_stmt 0 view .LVU2
+  37 0000 60B1     		cbz	r0, .L1
+   6:componen/PID/PID.c ****     {
+   7:componen/PID/PID.c ****         return;
+   8:componen/PID/PID.c ****     }
+   9:componen/PID/PID.c ****     pid->kp = kp;
+  38              		.loc 1 9 5 is_stmt 1 view .LVU3
+  39              		.loc 1 9 13 is_stmt 0 view .LVU4
+  40 0002 80ED000A 		vstr.32	s0, [r0]
+  10:componen/PID/PID.c ****     pid->ki = ki;
+  41              		.loc 1 10 5 is_stmt 1 view .LVU5
+  42              		.loc 1 10 13 is_stmt 0 view .LVU6
+  43 0006 C0ED010A 		vstr.32	s1, [r0, #4]
+  11:componen/PID/PID.c ****     pid->kd = kd;
+  44              		.loc 1 11 5 is_stmt 1 view .LVU7
+  45              		.loc 1 11 13 is_stmt 0 view .LVU8
+  46 000a 80ED021A 		vstr.32	s2, [r0, #8]
+  12:componen/PID/PID.c ****     pid->integral = 0.0f;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s 			page 2
+
+
+  47              		.loc 1 12 5 is_stmt 1 view .LVU9
+  48              		.loc 1 12 19 is_stmt 0 view .LVU10
+  49 000e 0022     		movs	r2, #0
+  50 0010 C260     		str	r2, [r0, #12]	@ float
+  13:componen/PID/PID.c ****     pid->prev_err = 0.0f;
+  51              		.loc 1 13 5 is_stmt 1 view .LVU11
+  52              		.loc 1 13 19 is_stmt 0 view .LVU12
+  53 0012 0261     		str	r2, [r0, #16]	@ float
+  14:componen/PID/PID.c ****     pid->out_min = out_min;
+  54              		.loc 1 14 5 is_stmt 1 view .LVU13
+  55              		.loc 1 14 18 is_stmt 0 view .LVU14
+  56 0014 C0ED051A 		vstr.32	s3, [r0, #20]
+  15:componen/PID/PID.c ****     pid->out_max = out_max;
+  57              		.loc 1 15 5 is_stmt 1 view .LVU15
+  58              		.loc 1 15 18 is_stmt 0 view .LVU16
+  59 0018 80ED062A 		vstr.32	s4, [r0, #24]
+  60              	.L1:
+  16:componen/PID/PID.c **** }
+  61              		.loc 1 16 1 view .LVU17
+  62 001c 7047     		bx	lr
+  63              		.cfi_endproc
+  64              	.LFE0:
+  66              		.section	.text.PID_Compute,"ax",%progbits
+  67              		.align	1
+  68              		.global	PID_Compute
+  69              		.syntax unified
+  70              		.thumb
+  71              		.thumb_func
+  73              	PID_Compute:
+  74              	.LVL1:
+  75              	.LFB1:
+  17:componen/PID/PID.c **** 
+  18:componen/PID/PID.c **** float PID_Compute(PID_Handle *pid, float target, float measure, float dt)
+  19:componen/PID/PID.c **** {
+  76              		.loc 1 19 1 is_stmt 1 view -0
+  77              		.cfi_startproc
+  78              		@ args = 0, pretend = 0, frame = 0
+  79              		@ frame_needed = 0, uses_anonymous_args = 0
+  80              		@ link register save eliminated.
+  20:componen/PID/PID.c ****     if (pid == 0)
+  81              		.loc 1 20 5 view .LVU19
+  82              		.loc 1 20 8 is_stmt 0 view .LVU20
+  83 0000 0346     		mov	r3, r0
+  84 0002 0028     		cmp	r0, #0
+  85 0004 70D0     		beq	.L18
+  21:componen/PID/PID.c ****     {
+  22:componen/PID/PID.c ****         return 0.0f;
+  23:componen/PID/PID.c ****     }
+  24:componen/PID/PID.c **** 
+  25:componen/PID/PID.c ****     float err = target - measure;
+  86              		.loc 1 25 5 is_stmt 1 view .LVU21
+  87              		.loc 1 25 11 is_stmt 0 view .LVU22
+  88 0006 30EE600A 		vsub.f32	s0, s0, s1
+  89              	.LVL2:
+  26:componen/PID/PID.c ****     float i_del = pid->ki * err * dt;
+  90              		.loc 1 26 5 is_stmt 1 view .LVU23
+  91              		.loc 1 26 22 is_stmt 0 view .LVU24
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s 			page 3
+
+
+  92 000a 90ED017A 		vldr.32	s14, [r0, #4]
+  93              		.loc 1 26 27 view .LVU25
+  94 000e 27EE007A 		vmul.f32	s14, s14, s0
+  95              		.loc 1 26 11 view .LVU26
+  96 0012 27EE017A 		vmul.f32	s14, s14, s2
+  97              	.LVL3:
+  27:componen/PID/PID.c **** 
+  28:componen/PID/PID.c ****     float derivative = 0.0f;
+  98              		.loc 1 28 5 is_stmt 1 view .LVU27
+  29:componen/PID/PID.c ****     if (dt > 0.0f)
+  99              		.loc 1 29 5 view .LVU28
+ 100              		.loc 1 29 8 is_stmt 0 view .LVU29
+ 101 0016 B5EEC01A 		vcmpe.f32	s2, #0
+ 102 001a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 103 001e 39DD     		ble	.L27
+  30:componen/PID/PID.c ****     {
+  31:componen/PID/PID.c ****         derivative = (err - pid->prev_err) / dt;
+ 104              		.loc 1 31 9 is_stmt 1 view .LVU30
+ 105              		.loc 1 31 32 is_stmt 0 view .LVU31
+ 106 0020 D0ED047A 		vldr.32	s15, [r0, #16]
+ 107              		.loc 1 31 27 view .LVU32
+ 108 0024 70EE677A 		vsub.f32	s15, s0, s15
+ 109              		.loc 1 31 20 view .LVU33
+ 110 0028 C7EE815A 		vdiv.f32	s11, s15, s2
+ 111              	.LVL4:
+ 112              	.L5:
+  32:componen/PID/PID.c ****     }
+  33:componen/PID/PID.c ****     pid->prev_err = err;
+ 113              		.loc 1 33 5 is_stmt 1 view .LVU34
+ 114              		.loc 1 33 19 is_stmt 0 view .LVU35
+ 115 002c 83ED040A 		vstr.32	s0, [r3, #16]
+  34:componen/PID/PID.c **** 
+  35:componen/PID/PID.c ****     float out = pid->kp * err + pid->integral + pid->kd * derivative;
+ 116              		.loc 1 35 5 is_stmt 1 view .LVU36
+ 117              		.loc 1 35 20 is_stmt 0 view .LVU37
+ 118 0030 D3ED007A 		vldr.32	s15, [r3]
+ 119              		.loc 1 35 25 view .LVU38
+ 120 0034 67EE807A 		vmul.f32	s15, s15, s0
+ 121              		.loc 1 35 36 view .LVU39
+ 122 0038 93ED036A 		vldr.32	s12, [r3, #12]
+ 123              		.loc 1 35 31 view .LVU40
+ 124 003c 77EE867A 		vadd.f32	s15, s15, s12
+ 125              		.loc 1 35 52 view .LVU41
+ 126 0040 D3ED026A 		vldr.32	s13, [r3, #8]
+ 127              		.loc 1 35 57 view .LVU42
+ 128 0044 66EEA56A 		vmul.f32	s13, s13, s11
+ 129              		.loc 1 35 11 view .LVU43
+ 130 0048 77EEA67A 		vadd.f32	s15, s15, s13
+ 131              	.LVL5:
+  36:componen/PID/PID.c ****     if (out >= pid->out_max)
+ 132              		.loc 1 36 5 is_stmt 1 view .LVU44
+ 133              		.loc 1 36 19 is_stmt 0 view .LVU45
+ 134 004c 93ED060A 		vldr.32	s0, [r3, #24]
+ 135              	.LVL6:
+ 136              		.loc 1 36 8 view .LVU46
+ 137 0050 B4EEE70A 		vcmpe.f32	s0, s15
+ 138 0054 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s 			page 4
+
+
+ 139 0058 24D8     		bhi	.L28
+  37:componen/PID/PID.c ****     {
+  38:componen/PID/PID.c ****         if (i_del < 0.0f)
+ 140              		.loc 1 38 9 is_stmt 1 view .LVU47
+ 141              		.loc 1 38 12 is_stmt 0 view .LVU48
+ 142 005a B5EEC07A 		vcmpe.f32	s14, #0
+ 143 005e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 144 0062 1AD4     		bmi	.L31
+ 145              	.L9:
+  39:componen/PID/PID.c ****         {
+  40:componen/PID/PID.c ****             pid->integral += i_del;
+  41:componen/PID/PID.c ****         }
+  42:componen/PID/PID.c ****     }
+  43:componen/PID/PID.c ****     else if (out <= pid->out_min)
+  44:componen/PID/PID.c ****     {
+  45:componen/PID/PID.c ****         if (i_del > 0.0f)
+  46:componen/PID/PID.c ****         {
+  47:componen/PID/PID.c ****             pid->integral += i_del;
+  48:componen/PID/PID.c ****         }
+  49:componen/PID/PID.c ****     }
+  50:componen/PID/PID.c ****     else
+  51:componen/PID/PID.c ****     {
+  52:componen/PID/PID.c ****         pid->integral += i_del;
+  53:componen/PID/PID.c ****         out += i_del;
+  54:componen/PID/PID.c ****     }
+  55:componen/PID/PID.c ****     if (pid->integral > pid->out_max)
+ 146              		.loc 1 55 5 is_stmt 1 view .LVU49
+ 147              		.loc 1 55 12 is_stmt 0 view .LVU50
+ 148 0064 93ED037A 		vldr.32	s14, [r3, #12]
+ 149              	.LVL7:
+ 150              		.loc 1 55 8 view .LVU51
+ 151 0068 B4EEC70A 		vcmpe.f32	s0, s14
+ 152 006c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 153 0070 30D5     		bpl	.L30
+  56:componen/PID/PID.c ****     {
+  57:componen/PID/PID.c ****         pid->integral = pid->out_max;
+ 154              		.loc 1 57 9 is_stmt 1 view .LVU52
+ 155              		.loc 1 57 23 is_stmt 0 view .LVU53
+ 156 0072 83ED030A 		vstr.32	s0, [r3, #12]
+ 157              	.L16:
+  58:componen/PID/PID.c ****     }
+  59:componen/PID/PID.c ****     else if (pid->integral < pid->out_min)
+  60:componen/PID/PID.c ****     {
+  61:componen/PID/PID.c ****         pid->integral = pid->out_min;
+  62:componen/PID/PID.c ****     }
+  63:componen/PID/PID.c ****     if (out > pid->out_max)
+ 158              		.loc 1 63 5 is_stmt 1 view .LVU54
+ 159              		.loc 1 63 8 is_stmt 0 view .LVU55
+ 160 0076 B4EEE70A 		vcmpe.f32	s0, s15
+ 161 007a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 162 007e 35D4     		bmi	.L3
+  64:componen/PID/PID.c ****     {
+  65:componen/PID/PID.c ****         out = pid->out_max;
+  66:componen/PID/PID.c ****     }
+  67:componen/PID/PID.c ****     else if (out < pid->out_min)
+ 163              		.loc 1 67 10 is_stmt 1 view .LVU56
+ 164              		.loc 1 67 23 is_stmt 0 view .LVU57
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s 			page 5
+
+
+ 165 0080 93ED050A 		vldr.32	s0, [r3, #20]
+ 166              		.loc 1 67 13 view .LVU58
+ 167 0084 B4EEE70A 		vcmpe.f32	s0, s15
+ 168 0088 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 169 008c 2EDC     		bgt	.L3
+ 170 008e B0EE670A 		vmov.f32	s0, s15
+ 171 0092 7047     		bx	lr
+ 172              	.LVL8:
+ 173              	.L27:
+  28:componen/PID/PID.c ****     if (dt > 0.0f)
+ 174              		.loc 1 28 11 view .LVU59
+ 175 0094 DFED165A 		vldr.32	s11, .L32
+ 176 0098 C8E7     		b	.L5
+ 177              	.LVL9:
+ 178              	.L31:
+  40:componen/PID/PID.c ****         }
+ 179              		.loc 1 40 13 is_stmt 1 view .LVU60
+  40:componen/PID/PID.c ****         }
+ 180              		.loc 1 40 27 is_stmt 0 view .LVU61
+ 181 009a 36EE076A 		vadd.f32	s12, s12, s14
+ 182 009e 83ED036A 		vstr.32	s12, [r3, #12]
+ 183 00a2 DFE7     		b	.L9
+ 184              	.L28:
+  43:componen/PID/PID.c ****     {
+ 185              		.loc 1 43 10 is_stmt 1 view .LVU62
+  43:componen/PID/PID.c ****     {
+ 186              		.loc 1 43 24 is_stmt 0 view .LVU63
+ 187 00a4 D3ED056A 		vldr.32	s13, [r3, #20]
+  43:componen/PID/PID.c ****     {
+ 188              		.loc 1 43 13 view .LVU64
+ 189 00a8 F4EEE76A 		vcmpe.f32	s13, s15
+ 190 00ac F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 191 00b0 09DB     		blt	.L29
+  45:componen/PID/PID.c ****         {
+ 192              		.loc 1 45 9 is_stmt 1 view .LVU65
+  45:componen/PID/PID.c ****         {
+ 193              		.loc 1 45 12 is_stmt 0 view .LVU66
+ 194 00b2 B5EEC07A 		vcmpe.f32	s14, #0
+ 195 00b6 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 196 00ba D3DD     		ble	.L9
+  47:componen/PID/PID.c ****         }
+ 197              		.loc 1 47 13 is_stmt 1 view .LVU67
+  47:componen/PID/PID.c ****         }
+ 198              		.loc 1 47 27 is_stmt 0 view .LVU68
+ 199 00bc 36EE076A 		vadd.f32	s12, s12, s14
+ 200 00c0 83ED036A 		vstr.32	s12, [r3, #12]
+ 201 00c4 CEE7     		b	.L9
+ 202              	.L29:
+  52:componen/PID/PID.c ****         out += i_del;
+ 203              		.loc 1 52 9 is_stmt 1 view .LVU69
+  52:componen/PID/PID.c ****         out += i_del;
+ 204              		.loc 1 52 23 is_stmt 0 view .LVU70
+ 205 00c6 36EE076A 		vadd.f32	s12, s12, s14
+ 206 00ca 83ED036A 		vstr.32	s12, [r3, #12]
+  53:componen/PID/PID.c ****     }
+ 207              		.loc 1 53 9 is_stmt 1 view .LVU71
+  53:componen/PID/PID.c ****     }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s 			page 6
+
+
+ 208              		.loc 1 53 13 is_stmt 0 view .LVU72
+ 209 00ce 77EE877A 		vadd.f32	s15, s15, s14
+ 210              	.LVL10:
+  53:componen/PID/PID.c ****     }
+ 211              		.loc 1 53 13 view .LVU73
+ 212 00d2 C7E7     		b	.L9
+ 213              	.LVL11:
+ 214              	.L30:
+  59:componen/PID/PID.c ****     {
+ 215              		.loc 1 59 10 is_stmt 1 view .LVU74
+  59:componen/PID/PID.c ****     {
+ 216              		.loc 1 59 33 is_stmt 0 view .LVU75
+ 217 00d4 D3ED056A 		vldr.32	s13, [r3, #20]
+  59:componen/PID/PID.c ****     {
+ 218              		.loc 1 59 13 view .LVU76
+ 219 00d8 B4EEE67A 		vcmpe.f32	s14, s13
+ 220 00dc F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 221 00e0 C9D5     		bpl	.L16
+  61:componen/PID/PID.c ****     }
+ 222              		.loc 1 61 9 is_stmt 1 view .LVU77
+  61:componen/PID/PID.c ****     }
+ 223              		.loc 1 61 23 is_stmt 0 view .LVU78
+ 224 00e2 C3ED036A 		vstr.32	s13, [r3, #12]
+ 225 00e6 C6E7     		b	.L16
+ 226              	.LVL12:
+ 227              	.L18:
+  22:componen/PID/PID.c ****     }
+ 228              		.loc 1 22 16 view .LVU79
+ 229 00e8 9FED010A 		vldr.32	s0, .L32
+ 230              	.LVL13:
+ 231              	.L3:
+  68:componen/PID/PID.c ****     {
+  69:componen/PID/PID.c ****         out = pid->out_min;
+  70:componen/PID/PID.c ****     }
+  71:componen/PID/PID.c ****     return out;
+  72:componen/PID/PID.c **** }
+ 232              		.loc 1 72 1 view .LVU80
+ 233 00ec 7047     		bx	lr
+ 234              	.L33:
+ 235 00ee 00BF     		.align	2
+ 236              	.L32:
+ 237 00f0 00000000 		.word	0
+ 238              		.cfi_endproc
+ 239              	.LFE1:
+ 241              		.text
+ 242              	.Letext0:
+ 243              		.file 2 "componen/PID/PID.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s 			page 7
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 PID.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s:21     .text.PID_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s:27     .text.PID_Init:00000000 PID_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s:67     .text.PID_Compute:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s:73     .text.PID_Compute:00000000 PID_Compute
+C:\Users\ADMINI~1\AppData\Local\Temp\ccdSuf1v.s:237    .text.PID_Compute:000000f0 $d
+
+NO UNDEFINED SYMBOLS

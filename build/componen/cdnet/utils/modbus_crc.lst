@@ -1,0 +1,524 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"modbus_crc.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/utils/modbus_crc.c"
+  20              		.section	.text.crc16_sub,"ax",%progbits
+  21              		.align	1
+  22              		.global	crc16_sub
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	crc16_sub:
+  28              	.LVL0:
+  29              	.LFB356:
+   1:componen/cdnet/utils/modbus_crc.c **** /*
+   2:componen/cdnet/utils/modbus_crc.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/utils/modbus_crc.c ****  *
+   4:componen/cdnet/utils/modbus_crc.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/utils/modbus_crc.c ****  * All rights reserved.
+   6:componen/cdnet/utils/modbus_crc.c ****  *
+   7:componen/cdnet/utils/modbus_crc.c ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/utils/modbus_crc.c ****  */
+   9:componen/cdnet/utils/modbus_crc.c **** 
+  10:componen/cdnet/utils/modbus_crc.c **** #include "modbus_crc.h"
+  11:componen/cdnet/utils/modbus_crc.c **** 
+  12:componen/cdnet/utils/modbus_crc.c **** #if defined(CD_CRC_NO_TBL)
+  13:componen/cdnet/utils/modbus_crc.c **** 
+  14:componen/cdnet/utils/modbus_crc.c **** static inline uint16_t crc16_byte(uint8_t data, uint16_t crc_val)
+  15:componen/cdnet/utils/modbus_crc.c **** {
+  16:componen/cdnet/utils/modbus_crc.c ****     crc_val ^= data;
+  17:componen/cdnet/utils/modbus_crc.c ****     for (int i = 0; i < 8; i++)
+  18:componen/cdnet/utils/modbus_crc.c ****         crc_val = (crc_val & 1) ? (crc_val >> 1) ^ 0xa001 : crc_val >> 1;
+  19:componen/cdnet/utils/modbus_crc.c ****     return crc_val;
+  20:componen/cdnet/utils/modbus_crc.c **** }
+  21:componen/cdnet/utils/modbus_crc.c **** 
+  22:componen/cdnet/utils/modbus_crc.c **** uint16_t crc16_sub(const uint8_t *data, uint32_t length, uint16_t crc_val)
+  23:componen/cdnet/utils/modbus_crc.c **** {
+  24:componen/cdnet/utils/modbus_crc.c ****     while (length--)
+  25:componen/cdnet/utils/modbus_crc.c ****         crc_val = crc16_byte(*data++, crc_val);
+  26:componen/cdnet/utils/modbus_crc.c ****     return crc_val;
+  27:componen/cdnet/utils/modbus_crc.c **** }
+  28:componen/cdnet/utils/modbus_crc.c **** 
+  29:componen/cdnet/utils/modbus_crc.c **** #elif defined(CD_CRC_SM_TBL)
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 2
+
+
+  30:componen/cdnet/utils/modbus_crc.c **** 
+  31:componen/cdnet/utils/modbus_crc.c **** #ifdef CD_CRC_GEN_TBL
+  32:componen/cdnet/utils/modbus_crc.c **** static uint16_t crc16_table[16];
+  33:componen/cdnet/utils/modbus_crc.c **** void crc16_table_init(void)
+  34:componen/cdnet/utils/modbus_crc.c **** {
+  35:componen/cdnet/utils/modbus_crc.c ****     for (uint8_t i = 0; i < 16; i++) {
+  36:componen/cdnet/utils/modbus_crc.c ****         uint16_t crc = i;
+  37:componen/cdnet/utils/modbus_crc.c ****         for (uint8_t j = 0; j < 4; j++)
+  38:componen/cdnet/utils/modbus_crc.c ****             crc = (crc & 1) ? (crc >> 1) ^ 0xa001 : crc >> 1;
+  39:componen/cdnet/utils/modbus_crc.c ****         crc16_table[i] = crc;
+  40:componen/cdnet/utils/modbus_crc.c ****     }
+  41:componen/cdnet/utils/modbus_crc.c **** }
+  42:componen/cdnet/utils/modbus_crc.c **** #else
+  43:componen/cdnet/utils/modbus_crc.c **** static const uint16_t crc16_table[] = {
+  44:componen/cdnet/utils/modbus_crc.c ****     0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401,
+  45:componen/cdnet/utils/modbus_crc.c ****     0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400
+  46:componen/cdnet/utils/modbus_crc.c **** };
+  47:componen/cdnet/utils/modbus_crc.c **** #endif
+  48:componen/cdnet/utils/modbus_crc.c **** 
+  49:componen/cdnet/utils/modbus_crc.c **** uint16_t crc16_sub(const uint8_t *data, uint32_t length, uint16_t crc_val)
+  50:componen/cdnet/utils/modbus_crc.c **** {
+  51:componen/cdnet/utils/modbus_crc.c ****     while (length--) {
+  52:componen/cdnet/utils/modbus_crc.c ****         uint8_t d = *data++;
+  53:componen/cdnet/utils/modbus_crc.c ****         crc_val = (crc_val >> 4) ^ crc16_table[(crc_val ^ d) & 0xf];
+  54:componen/cdnet/utils/modbus_crc.c ****         crc_val = (crc_val >> 4) ^ crc16_table[(crc_val ^ (d >> 4)) & 0xf];
+  55:componen/cdnet/utils/modbus_crc.c ****     }
+  56:componen/cdnet/utils/modbus_crc.c ****     return crc_val;
+  57:componen/cdnet/utils/modbus_crc.c **** }
+  58:componen/cdnet/utils/modbus_crc.c **** 
+  59:componen/cdnet/utils/modbus_crc.c **** 
+  60:componen/cdnet/utils/modbus_crc.c **** #else
+  61:componen/cdnet/utils/modbus_crc.c **** 
+  62:componen/cdnet/utils/modbus_crc.c **** #ifdef CD_CRC_GEN_TBL
+  63:componen/cdnet/utils/modbus_crc.c **** static uint16_t crc16_table[256];
+  64:componen/cdnet/utils/modbus_crc.c **** void crc16_table_init(void)
+  65:componen/cdnet/utils/modbus_crc.c **** {
+  66:componen/cdnet/utils/modbus_crc.c ****     for (int i = 0; i < 256; i++) {
+  67:componen/cdnet/utils/modbus_crc.c ****         uint16_t crc = i;
+  68:componen/cdnet/utils/modbus_crc.c ****         for (uint8_t j = 0; j < 8; j++)
+  69:componen/cdnet/utils/modbus_crc.c ****             crc = (crc & 1) ? (crc >> 1) ^ 0xa001 : crc >> 1;
+  70:componen/cdnet/utils/modbus_crc.c ****         crc16_table[i] = crc;
+  71:componen/cdnet/utils/modbus_crc.c ****     }
+  72:componen/cdnet/utils/modbus_crc.c **** }
+  73:componen/cdnet/utils/modbus_crc.c **** #else
+  74:componen/cdnet/utils/modbus_crc.c **** static const uint16_t crc16_table[] = {
+  75:componen/cdnet/utils/modbus_crc.c ****     0x0000, 0xc0c1, 0xc181, 0x0140, 0xc301, 0x03c0, 0x0280, 0xc241,
+  76:componen/cdnet/utils/modbus_crc.c ****     0xc601, 0x06c0, 0x0780, 0xc741, 0x0500, 0xc5c1, 0xc481, 0x0440,
+  77:componen/cdnet/utils/modbus_crc.c ****     0xcc01, 0x0cc0, 0x0d80, 0xcd41, 0x0f00, 0xcfc1, 0xce81, 0x0e40,
+  78:componen/cdnet/utils/modbus_crc.c ****     0x0a00, 0xcac1, 0xcb81, 0x0b40, 0xc901, 0x09c0, 0x0880, 0xc841,
+  79:componen/cdnet/utils/modbus_crc.c ****     0xd801, 0x18c0, 0x1980, 0xd941, 0x1b00, 0xdbc1, 0xda81, 0x1a40,
+  80:componen/cdnet/utils/modbus_crc.c ****     0x1e00, 0xdec1, 0xdf81, 0x1f40, 0xdd01, 0x1dc0, 0x1c80, 0xdc41,
+  81:componen/cdnet/utils/modbus_crc.c ****     0x1400, 0xd4c1, 0xd581, 0x1540, 0xd701, 0x17c0, 0x1680, 0xd641,
+  82:componen/cdnet/utils/modbus_crc.c ****     0xd201, 0x12c0, 0x1380, 0xd341, 0x1100, 0xd1c1, 0xd081, 0x1040,
+  83:componen/cdnet/utils/modbus_crc.c ****     0xf001, 0x30c0, 0x3180, 0xf141, 0x3300, 0xf3c1, 0xf281, 0x3240,
+  84:componen/cdnet/utils/modbus_crc.c ****     0x3600, 0xf6c1, 0xf781, 0x3740, 0xf501, 0x35c0, 0x3480, 0xf441,
+  85:componen/cdnet/utils/modbus_crc.c ****     0x3c00, 0xfcc1, 0xfd81, 0x3d40, 0xff01, 0x3fc0, 0x3e80, 0xfe41,
+  86:componen/cdnet/utils/modbus_crc.c ****     0xfa01, 0x3ac0, 0x3b80, 0xfb41, 0x3900, 0xf9c1, 0xf881, 0x3840,
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 3
+
+
+  87:componen/cdnet/utils/modbus_crc.c ****     0x2800, 0xe8c1, 0xe981, 0x2940, 0xeb01, 0x2bc0, 0x2a80, 0xea41,
+  88:componen/cdnet/utils/modbus_crc.c ****     0xee01, 0x2ec0, 0x2f80, 0xef41, 0x2d00, 0xedc1, 0xec81, 0x2c40,
+  89:componen/cdnet/utils/modbus_crc.c ****     0xe401, 0x24c0, 0x2580, 0xe541, 0x2700, 0xe7c1, 0xe681, 0x2640,
+  90:componen/cdnet/utils/modbus_crc.c ****     0x2200, 0xe2c1, 0xe381, 0x2340, 0xe101, 0x21c0, 0x2080, 0xe041,
+  91:componen/cdnet/utils/modbus_crc.c ****     0xa001, 0x60c0, 0x6180, 0xa141, 0x6300, 0xa3c1, 0xa281, 0x6240,
+  92:componen/cdnet/utils/modbus_crc.c ****     0x6600, 0xa6c1, 0xa781, 0x6740, 0xa501, 0x65c0, 0x6480, 0xa441,
+  93:componen/cdnet/utils/modbus_crc.c ****     0x6c00, 0xacc1, 0xad81, 0x6d40, 0xaf01, 0x6fc0, 0x6e80, 0xae41,
+  94:componen/cdnet/utils/modbus_crc.c ****     0xaa01, 0x6ac0, 0x6b80, 0xab41, 0x6900, 0xa9c1, 0xa881, 0x6840,
+  95:componen/cdnet/utils/modbus_crc.c ****     0x7800, 0xb8c1, 0xb981, 0x7940, 0xbb01, 0x7bc0, 0x7a80, 0xba41,
+  96:componen/cdnet/utils/modbus_crc.c ****     0xbe01, 0x7ec0, 0x7f80, 0xbf41, 0x7d00, 0xbdc1, 0xbc81, 0x7c40,
+  97:componen/cdnet/utils/modbus_crc.c ****     0xb401, 0x74c0, 0x7580, 0xb541, 0x7700, 0xb7c1, 0xb681, 0x7640,
+  98:componen/cdnet/utils/modbus_crc.c ****     0x7200, 0xb2c1, 0xb381, 0x7340, 0xb101, 0x71c0, 0x7080, 0xb041,
+  99:componen/cdnet/utils/modbus_crc.c ****     0x5000, 0x90c1, 0x9181, 0x5140, 0x9301, 0x53c0, 0x5280, 0x9241,
+ 100:componen/cdnet/utils/modbus_crc.c ****     0x9601, 0x56c0, 0x5780, 0x9741, 0x5500, 0x95c1, 0x9481, 0x5440,
+ 101:componen/cdnet/utils/modbus_crc.c ****     0x9c01, 0x5cc0, 0x5d80, 0x9d41, 0x5f00, 0x9fc1, 0x9e81, 0x5e40,
+ 102:componen/cdnet/utils/modbus_crc.c ****     0x5a00, 0x9ac1, 0x9b81, 0x5b40, 0x9901, 0x59c0, 0x5880, 0x9841,
+ 103:componen/cdnet/utils/modbus_crc.c ****     0x8801, 0x48c0, 0x4980, 0x8941, 0x4b00, 0x8bc1, 0x8a81, 0x4a40,
+ 104:componen/cdnet/utils/modbus_crc.c ****     0x4e00, 0x8ec1, 0x8f81, 0x4f40, 0x8d01, 0x4dc0, 0x4c80, 0x8c41,
+ 105:componen/cdnet/utils/modbus_crc.c ****     0x4400, 0x84c1, 0x8581, 0x4540, 0x8701, 0x47c0, 0x4680, 0x8641,
+ 106:componen/cdnet/utils/modbus_crc.c ****     0x8201, 0x42c0, 0x4380, 0x8341, 0x4100, 0x81c1, 0x8081, 0x4040
+ 107:componen/cdnet/utils/modbus_crc.c **** };
+ 108:componen/cdnet/utils/modbus_crc.c **** #endif
+ 109:componen/cdnet/utils/modbus_crc.c **** 
+ 110:componen/cdnet/utils/modbus_crc.c **** uint16_t crc16_sub(const uint8_t *data, uint32_t length, uint16_t crc_val)
+ 111:componen/cdnet/utils/modbus_crc.c **** {
+  30              		.loc 1 111 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+  35              		.loc 1 111 1 is_stmt 0 view .LVU1
+  36 0000 0346     		mov	r3, r0
+  37 0002 1046     		mov	r0, r2
+  38              	.LVL1:
+ 112:componen/cdnet/utils/modbus_crc.c ****     while (length--) {
+  39              		.loc 1 112 5 is_stmt 1 view .LVU2
+  40              		.loc 1 112 12 view .LVU3
+  41              		.loc 1 112 18 is_stmt 0 view .LVU4
+  42 0004 4A1E     		subs	r2, r1, #1
+  43              	.LVL2:
+  44              		.loc 1 112 12 view .LVU5
+  45 0006 81B1     		cbz	r1, .L8
+ 111:componen/cdnet/utils/modbus_crc.c ****     while (length--) {
+  46              		.loc 1 111 1 view .LVU6
+  47 0008 10B4     		push	{r4}
+  48              	.LCFI0:
+  49              		.cfi_def_cfa_offset 4
+  50              		.cfi_offset 4, -4
+  51              	.L3:
+  52              	.LBB2:
+ 113:componen/cdnet/utils/modbus_crc.c ****         uint8_t tmp = *data++ ^ crc_val;
+  53              		.loc 1 113 9 is_stmt 1 view .LVU7
+  54              	.LVL3:
+  55              		.loc 1 113 23 is_stmt 0 view .LVU8
+  56 000a 13F8011B 		ldrb	r1, [r3], #1	@ zero_extendqisi2
+  57              	.LVL4:
+  58              		.loc 1 113 31 view .LVU9
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 4
+
+
+  59 000e C4B2     		uxtb	r4, r0
+  60              		.loc 1 113 17 view .LVU10
+  61 0010 6140     		eors	r1, r1, r4
+  62              	.LVL5:
+ 114:componen/cdnet/utils/modbus_crc.c ****         crc_val >>= 8;
+  63              		.loc 1 114 9 is_stmt 1 view .LVU11
+ 115:componen/cdnet/utils/modbus_crc.c ****         crc_val ^= crc16_table[tmp];
+  64              		.loc 1 115 9 view .LVU12
+  65              		.loc 1 115 31 is_stmt 0 view .LVU13
+  66 0012 064C     		ldr	r4, .L9
+  67 0014 34F81110 		ldrh	r1, [r4, r1, lsl #1]
+  68              	.LVL6:
+  69              		.loc 1 115 17 view .LVU14
+  70 0018 81EA1020 		eor	r0, r1, r0, lsr #8
+  71              	.LVL7:
+  72              		.loc 1 115 17 view .LVU15
+  73              	.LBE2:
+ 112:componen/cdnet/utils/modbus_crc.c ****         uint8_t tmp = *data++ ^ crc_val;
+  74              		.loc 1 112 18 view .LVU16
+  75 001c 1146     		mov	r1, r2
+  76              	.LVL8:
+ 112:componen/cdnet/utils/modbus_crc.c ****         uint8_t tmp = *data++ ^ crc_val;
+  77              		.loc 1 112 12 is_stmt 1 view .LVU17
+ 112:componen/cdnet/utils/modbus_crc.c ****         uint8_t tmp = *data++ ^ crc_val;
+  78              		.loc 1 112 18 is_stmt 0 view .LVU18
+  79 001e 013A     		subs	r2, r2, #1
+  80              	.LVL9:
+ 112:componen/cdnet/utils/modbus_crc.c ****         uint8_t tmp = *data++ ^ crc_val;
+  81              		.loc 1 112 12 view .LVU19
+  82 0020 0029     		cmp	r1, #0
+  83 0022 F2D1     		bne	.L3
+ 116:componen/cdnet/utils/modbus_crc.c ****     }
+ 117:componen/cdnet/utils/modbus_crc.c ****     return crc_val;
+  84              		.loc 1 117 5 is_stmt 1 view .LVU20
+ 118:componen/cdnet/utils/modbus_crc.c **** }
+  85              		.loc 1 118 1 is_stmt 0 view .LVU21
+  86 0024 5DF8044B 		ldr	r4, [sp], #4
+  87              	.LCFI1:
+  88              		.cfi_restore 4
+  89              		.cfi_def_cfa_offset 0
+  90 0028 7047     		bx	lr
+  91              	.LVL10:
+  92              	.L8:
+  93              		.loc 1 118 1 view .LVU22
+  94 002a 7047     		bx	lr
+  95              	.L10:
+  96              		.align	2
+  97              	.L9:
+  98 002c 00000000 		.word	crc16_table
+  99              		.cfi_endproc
+ 100              	.LFE356:
+ 102              		.section	.rodata.crc16_table,"a"
+ 103              		.align	2
+ 106              	crc16_table:
+ 107 0000 0000     		.short	0
+ 108 0002 C1C0     		.short	-16191
+ 109 0004 81C1     		.short	-15999
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 5
+
+
+ 110 0006 4001     		.short	320
+ 111 0008 01C3     		.short	-15615
+ 112 000a C003     		.short	960
+ 113 000c 8002     		.short	640
+ 114 000e 41C2     		.short	-15807
+ 115 0010 01C6     		.short	-14847
+ 116 0012 C006     		.short	1728
+ 117 0014 8007     		.short	1920
+ 118 0016 41C7     		.short	-14527
+ 119 0018 0005     		.short	1280
+ 120 001a C1C5     		.short	-14911
+ 121 001c 81C4     		.short	-15231
+ 122 001e 4004     		.short	1088
+ 123 0020 01CC     		.short	-13311
+ 124 0022 C00C     		.short	3264
+ 125 0024 800D     		.short	3456
+ 126 0026 41CD     		.short	-12991
+ 127 0028 000F     		.short	3840
+ 128 002a C1CF     		.short	-12351
+ 129 002c 81CE     		.short	-12671
+ 130 002e 400E     		.short	3648
+ 131 0030 000A     		.short	2560
+ 132 0032 C1CA     		.short	-13631
+ 133 0034 81CB     		.short	-13439
+ 134 0036 400B     		.short	2880
+ 135 0038 01C9     		.short	-14079
+ 136 003a C009     		.short	2496
+ 137 003c 8008     		.short	2176
+ 138 003e 41C8     		.short	-14271
+ 139 0040 01D8     		.short	-10239
+ 140 0042 C018     		.short	6336
+ 141 0044 8019     		.short	6528
+ 142 0046 41D9     		.short	-9919
+ 143 0048 001B     		.short	6912
+ 144 004a C1DB     		.short	-9279
+ 145 004c 81DA     		.short	-9599
+ 146 004e 401A     		.short	6720
+ 147 0050 001E     		.short	7680
+ 148 0052 C1DE     		.short	-8511
+ 149 0054 81DF     		.short	-8319
+ 150 0056 401F     		.short	8000
+ 151 0058 01DD     		.short	-8959
+ 152 005a C01D     		.short	7616
+ 153 005c 801C     		.short	7296
+ 154 005e 41DC     		.short	-9151
+ 155 0060 0014     		.short	5120
+ 156 0062 C1D4     		.short	-11071
+ 157 0064 81D5     		.short	-10879
+ 158 0066 4015     		.short	5440
+ 159 0068 01D7     		.short	-10495
+ 160 006a C017     		.short	6080
+ 161 006c 8016     		.short	5760
+ 162 006e 41D6     		.short	-10687
+ 163 0070 01D2     		.short	-11775
+ 164 0072 C012     		.short	4800
+ 165 0074 8013     		.short	4992
+ 166 0076 41D3     		.short	-11455
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 6
+
+
+ 167 0078 0011     		.short	4352
+ 168 007a C1D1     		.short	-11839
+ 169 007c 81D0     		.short	-12159
+ 170 007e 4010     		.short	4160
+ 171 0080 01F0     		.short	-4095
+ 172 0082 C030     		.short	12480
+ 173 0084 8031     		.short	12672
+ 174 0086 41F1     		.short	-3775
+ 175 0088 0033     		.short	13056
+ 176 008a C1F3     		.short	-3135
+ 177 008c 81F2     		.short	-3455
+ 178 008e 4032     		.short	12864
+ 179 0090 0036     		.short	13824
+ 180 0092 C1F6     		.short	-2367
+ 181 0094 81F7     		.short	-2175
+ 182 0096 4037     		.short	14144
+ 183 0098 01F5     		.short	-2815
+ 184 009a C035     		.short	13760
+ 185 009c 8034     		.short	13440
+ 186 009e 41F4     		.short	-3007
+ 187 00a0 003C     		.short	15360
+ 188 00a2 C1FC     		.short	-831
+ 189 00a4 81FD     		.short	-639
+ 190 00a6 403D     		.short	15680
+ 191 00a8 01FF     		.short	-255
+ 192 00aa C03F     		.short	16320
+ 193 00ac 803E     		.short	16000
+ 194 00ae 41FE     		.short	-447
+ 195 00b0 01FA     		.short	-1535
+ 196 00b2 C03A     		.short	15040
+ 197 00b4 803B     		.short	15232
+ 198 00b6 41FB     		.short	-1215
+ 199 00b8 0039     		.short	14592
+ 200 00ba C1F9     		.short	-1599
+ 201 00bc 81F8     		.short	-1919
+ 202 00be 4038     		.short	14400
+ 203 00c0 0028     		.short	10240
+ 204 00c2 C1E8     		.short	-5951
+ 205 00c4 81E9     		.short	-5759
+ 206 00c6 4029     		.short	10560
+ 207 00c8 01EB     		.short	-5375
+ 208 00ca C02B     		.short	11200
+ 209 00cc 802A     		.short	10880
+ 210 00ce 41EA     		.short	-5567
+ 211 00d0 01EE     		.short	-4607
+ 212 00d2 C02E     		.short	11968
+ 213 00d4 802F     		.short	12160
+ 214 00d6 41EF     		.short	-4287
+ 215 00d8 002D     		.short	11520
+ 216 00da C1ED     		.short	-4671
+ 217 00dc 81EC     		.short	-4991
+ 218 00de 402C     		.short	11328
+ 219 00e0 01E4     		.short	-7167
+ 220 00e2 C024     		.short	9408
+ 221 00e4 8025     		.short	9600
+ 222 00e6 41E5     		.short	-6847
+ 223 00e8 0027     		.short	9984
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 7
+
+
+ 224 00ea C1E7     		.short	-6207
+ 225 00ec 81E6     		.short	-6527
+ 226 00ee 4026     		.short	9792
+ 227 00f0 0022     		.short	8704
+ 228 00f2 C1E2     		.short	-7487
+ 229 00f4 81E3     		.short	-7295
+ 230 00f6 4023     		.short	9024
+ 231 00f8 01E1     		.short	-7935
+ 232 00fa C021     		.short	8640
+ 233 00fc 8020     		.short	8320
+ 234 00fe 41E0     		.short	-8127
+ 235 0100 01A0     		.short	-24575
+ 236 0102 C060     		.short	24768
+ 237 0104 8061     		.short	24960
+ 238 0106 41A1     		.short	-24255
+ 239 0108 0063     		.short	25344
+ 240 010a C1A3     		.short	-23615
+ 241 010c 81A2     		.short	-23935
+ 242 010e 4062     		.short	25152
+ 243 0110 0066     		.short	26112
+ 244 0112 C1A6     		.short	-22847
+ 245 0114 81A7     		.short	-22655
+ 246 0116 4067     		.short	26432
+ 247 0118 01A5     		.short	-23295
+ 248 011a C065     		.short	26048
+ 249 011c 8064     		.short	25728
+ 250 011e 41A4     		.short	-23487
+ 251 0120 006C     		.short	27648
+ 252 0122 C1AC     		.short	-21311
+ 253 0124 81AD     		.short	-21119
+ 254 0126 406D     		.short	27968
+ 255 0128 01AF     		.short	-20735
+ 256 012a C06F     		.short	28608
+ 257 012c 806E     		.short	28288
+ 258 012e 41AE     		.short	-20927
+ 259 0130 01AA     		.short	-22015
+ 260 0132 C06A     		.short	27328
+ 261 0134 806B     		.short	27520
+ 262 0136 41AB     		.short	-21695
+ 263 0138 0069     		.short	26880
+ 264 013a C1A9     		.short	-22079
+ 265 013c 81A8     		.short	-22399
+ 266 013e 4068     		.short	26688
+ 267 0140 0078     		.short	30720
+ 268 0142 C1B8     		.short	-18239
+ 269 0144 81B9     		.short	-18047
+ 270 0146 4079     		.short	31040
+ 271 0148 01BB     		.short	-17663
+ 272 014a C07B     		.short	31680
+ 273 014c 807A     		.short	31360
+ 274 014e 41BA     		.short	-17855
+ 275 0150 01BE     		.short	-16895
+ 276 0152 C07E     		.short	32448
+ 277 0154 807F     		.short	32640
+ 278 0156 41BF     		.short	-16575
+ 279 0158 007D     		.short	32000
+ 280 015a C1BD     		.short	-16959
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 8
+
+
+ 281 015c 81BC     		.short	-17279
+ 282 015e 407C     		.short	31808
+ 283 0160 01B4     		.short	-19455
+ 284 0162 C074     		.short	29888
+ 285 0164 8075     		.short	30080
+ 286 0166 41B5     		.short	-19135
+ 287 0168 0077     		.short	30464
+ 288 016a C1B7     		.short	-18495
+ 289 016c 81B6     		.short	-18815
+ 290 016e 4076     		.short	30272
+ 291 0170 0072     		.short	29184
+ 292 0172 C1B2     		.short	-19775
+ 293 0174 81B3     		.short	-19583
+ 294 0176 4073     		.short	29504
+ 295 0178 01B1     		.short	-20223
+ 296 017a C071     		.short	29120
+ 297 017c 8070     		.short	28800
+ 298 017e 41B0     		.short	-20415
+ 299 0180 0050     		.short	20480
+ 300 0182 C190     		.short	-28479
+ 301 0184 8191     		.short	-28287
+ 302 0186 4051     		.short	20800
+ 303 0188 0193     		.short	-27903
+ 304 018a C053     		.short	21440
+ 305 018c 8052     		.short	21120
+ 306 018e 4192     		.short	-28095
+ 307 0190 0196     		.short	-27135
+ 308 0192 C056     		.short	22208
+ 309 0194 8057     		.short	22400
+ 310 0196 4197     		.short	-26815
+ 311 0198 0055     		.short	21760
+ 312 019a C195     		.short	-27199
+ 313 019c 8194     		.short	-27519
+ 314 019e 4054     		.short	21568
+ 315 01a0 019C     		.short	-25599
+ 316 01a2 C05C     		.short	23744
+ 317 01a4 805D     		.short	23936
+ 318 01a6 419D     		.short	-25279
+ 319 01a8 005F     		.short	24320
+ 320 01aa C19F     		.short	-24639
+ 321 01ac 819E     		.short	-24959
+ 322 01ae 405E     		.short	24128
+ 323 01b0 005A     		.short	23040
+ 324 01b2 C19A     		.short	-25919
+ 325 01b4 819B     		.short	-25727
+ 326 01b6 405B     		.short	23360
+ 327 01b8 0199     		.short	-26367
+ 328 01ba C059     		.short	22976
+ 329 01bc 8058     		.short	22656
+ 330 01be 4198     		.short	-26559
+ 331 01c0 0188     		.short	-30719
+ 332 01c2 C048     		.short	18624
+ 333 01c4 8049     		.short	18816
+ 334 01c6 4189     		.short	-30399
+ 335 01c8 004B     		.short	19200
+ 336 01ca C18B     		.short	-29759
+ 337 01cc 818A     		.short	-30079
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 9
+
+
+ 338 01ce 404A     		.short	19008
+ 339 01d0 004E     		.short	19968
+ 340 01d2 C18E     		.short	-28991
+ 341 01d4 818F     		.short	-28799
+ 342 01d6 404F     		.short	20288
+ 343 01d8 018D     		.short	-29439
+ 344 01da C04D     		.short	19904
+ 345 01dc 804C     		.short	19584
+ 346 01de 418C     		.short	-29631
+ 347 01e0 0044     		.short	17408
+ 348 01e2 C184     		.short	-31551
+ 349 01e4 8185     		.short	-31359
+ 350 01e6 4045     		.short	17728
+ 351 01e8 0187     		.short	-30975
+ 352 01ea C047     		.short	18368
+ 353 01ec 8046     		.short	18048
+ 354 01ee 4186     		.short	-31167
+ 355 01f0 0182     		.short	-32255
+ 356 01f2 C042     		.short	17088
+ 357 01f4 8043     		.short	17280
+ 358 01f6 4183     		.short	-31935
+ 359 01f8 0041     		.short	16640
+ 360 01fa C181     		.short	-32319
+ 361 01fc 8180     		.short	-32639
+ 362 01fe 4040     		.short	16448
+ 363              		.text
+ 364              	.Letext0:
+ 365              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 366              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 modbus_crc.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s:21     .text.crc16_sub:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s:27     .text.crc16_sub:00000000 crc16_sub
+C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s:98     .text.crc16_sub:0000002c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s:106    .rodata.crc16_table:00000000 crc16_table
+C:\Users\ADMINI~1\AppData\Local\Temp\ccfiY9Al.s:103    .rodata.crc16_table:00000000 $d
+
+NO UNDEFINED SYMBOLS

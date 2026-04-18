@@ -1,0 +1,1455 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"CDCTL.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/CDCTL/CDCTL.c"
+  20              		.section	.text.cdn_pkt_free,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	cdn_pkt_free:
+  27              	.LVL0:
+  28              	.LFB363:
+  29              		.file 2 "componen/CDCTL/../cdnet/core/cdnet_core.h"
+   1:componen/CDCTL/../cdnet/core/cdnet_core.h **** /*
+   2:componen/CDCTL/../cdnet/core/cdnet_core.h ****  * Software License Agreement (MIT License)
+   3:componen/CDCTL/../cdnet/core/cdnet_core.h ****  *
+   4:componen/CDCTL/../cdnet/core/cdnet_core.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/CDCTL/../cdnet/core/cdnet_core.h ****  * All rights reserved.
+   6:componen/CDCTL/../cdnet/core/cdnet_core.h ****  *
+   7:componen/CDCTL/../cdnet/core/cdnet_core.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/CDCTL/../cdnet/core/cdnet_core.h ****  */
+   9:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  10:componen/CDCTL/../cdnet/core/cdnet_core.h **** #ifndef __CDNET_CORE_H__
+  11:componen/CDCTL/../cdnet/core/cdnet_core.h **** #define __CDNET_CORE_H__
+  12:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  13:componen/CDCTL/../cdnet/core/cdnet_core.h **** #include "cdbus.h"
+  14:componen/CDCTL/../cdnet/core/cdnet_core.h **** #include "cdnet.h"
+  15:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  16:componen/CDCTL/../cdnet/core/cdnet_core.h **** #ifndef CDN_INTF_MAX
+  17:componen/CDCTL/../cdnet/core/cdnet_core.h **** #define CDN_INTF_MAX            1
+  18:componen/CDCTL/../cdnet/core/cdnet_core.h **** #endif
+  19:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  20:componen/CDCTL/../cdnet/core/cdnet_core.h **** struct _cdn_ns;
+  21:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  22:componen/CDCTL/../cdnet/core/cdnet_core.h **** typedef struct {
+  23:componen/CDCTL/../cdnet/core/cdnet_core.h ****     list_node_t     node;
+  24:componen/CDCTL/../cdnet/core/cdnet_core.h ****     struct _cdn_ns  *ns;        // cdn_ns_t
+  25:componen/CDCTL/../cdnet/core/cdnet_core.h ****     uint16_t        port;
+  26:componen/CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     rx_head;
+  27:componen/CDCTL/../cdnet/core/cdnet_core.h ****     bool            tx_only;
+  28:componen/CDCTL/../cdnet/core/cdnet_core.h **** } cdn_sock_t;
+  29:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 2
+
+
+  30:componen/CDCTL/../cdnet/core/cdnet_core.h **** typedef struct {
+  31:componen/CDCTL/../cdnet/core/cdnet_core.h ****     cd_dev_t       *dev;
+  32:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  33:componen/CDCTL/../cdnet/core/cdnet_core.h ****     // interface address
+  34:componen/CDCTL/../cdnet/core/cdnet_core.h ****     uint8_t         net;
+  35:componen/CDCTL/../cdnet/core/cdnet_core.h ****     uint8_t         mac;
+  36:componen/CDCTL/../cdnet/core/cdnet_core.h **** } cdn_intf_t;
+  37:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  38:componen/CDCTL/../cdnet/core/cdnet_core.h **** typedef struct _cdn_ns {
+  39:componen/CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     *free_pkt;
+  40:componen/CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     *free_frm;
+  41:componen/CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     socks;
+  42:componen/CDCTL/../cdnet/core/cdnet_core.h ****     cdn_intf_t      intfs[CDN_INTF_MAX];
+  43:componen/CDCTL/../cdnet/core/cdnet_core.h ****     cdn_pkt_t       *rx_tmp;
+  44:componen/CDCTL/../cdnet/core/cdnet_core.h **** } cdn_ns_t; // name space
+  45:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  46:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  47:componen/CDCTL/../cdnet/core/cdnet_core.h **** cdn_intf_t *cdn_route(cdn_ns_t *ns, cdn_pkt_t *pkt); // set _s_mac, _d_mac
+  48:componen/CDCTL/../cdnet/core/cdnet_core.h **** int cdn_send_frame(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  49:componen/CDCTL/../cdnet/core/cdnet_core.h **** int cdn_send_pkt(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  50:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  51:componen/CDCTL/../cdnet/core/cdnet_core.h **** int cdn_sock_bind(cdn_sock_t *sock);
+  52:componen/CDCTL/../cdnet/core/cdnet_core.h **** int cdn_sock_sendto(cdn_sock_t *sock, cdn_pkt_t *pkt);
+  53:componen/CDCTL/../cdnet/core/cdnet_core.h **** cdn_pkt_t *cdn_sock_recvfrom(cdn_sock_t *sock);
+  54:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  55:componen/CDCTL/../cdnet/core/cdnet_core.h **** void cdn_routine(cdn_ns_t *ns);
+  56:componen/CDCTL/../cdnet/core/cdnet_core.h **** void cdn_init_ns(cdn_ns_t *ns, list_head_t *free_pkt, list_head_t *free_frm);
+  57:componen/CDCTL/../cdnet/core/cdnet_core.h **** int cdn_add_intf(cdn_ns_t *ns, cd_dev_t *dev, uint8_t net, uint8_t mac);
+  58:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  59:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  60:componen/CDCTL/../cdnet/core/cdnet_core.h **** static inline void cdn_pkt_prepare(cdn_sock_t *sock, cdn_pkt_t *pkt)
+  61:componen/CDCTL/../cdnet/core/cdnet_core.h **** {
+  62:componen/CDCTL/../cdnet/core/cdnet_core.h ****     pkt->src.port = sock->port;
+  63:componen/CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+  64:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3;
+  65:componen/CDCTL/../cdnet/core/cdnet_core.h ****     } else {
+  66:componen/CDCTL/../cdnet/core/cdnet_core.h ****         cdn_route(sock->ns, pkt);
+  67:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+  68:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+  69:componen/CDCTL/../cdnet/core/cdnet_core.h **** }
+  70:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  71:componen/CDCTL/../cdnet/core/cdnet_core.h **** static inline cdn_pkt_t *cdn_pkt_alloc(cdn_ns_t *ns)
+  72:componen/CDCTL/../cdnet/core/cdnet_core.h **** {
+  73:componen/CDCTL/../cdnet/core/cdnet_core.h ****     cd_frame_t *frame = cd_list_get(ns->free_frm);
+  74:componen/CDCTL/../cdnet/core/cdnet_core.h ****     if (!frame)
+  75:componen/CDCTL/../cdnet/core/cdnet_core.h ****         return NULL;
+  76:componen/CDCTL/../cdnet/core/cdnet_core.h ****     cdn_pkt_t *pkt = cdn_list_get(ns->free_pkt);
+  77:componen/CDCTL/../cdnet/core/cdnet_core.h ****     if (!pkt) {
+  78:componen/CDCTL/../cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, frame);
+  79:componen/CDCTL/../cdnet/core/cdnet_core.h ****         return NULL;
+  80:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+  81:componen/CDCTL/../cdnet/core/cdnet_core.h ****     memset(pkt, 0, sizeof(cdn_pkt_t));
+  82:componen/CDCTL/../cdnet/core/cdnet_core.h ****     pkt->frm = frame;
+  83:componen/CDCTL/../cdnet/core/cdnet_core.h ****     return pkt;
+  84:componen/CDCTL/../cdnet/core/cdnet_core.h **** }
+  85:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+  86:componen/CDCTL/../cdnet/core/cdnet_core.h **** static inline void cdn_pkt_free(cdn_ns_t *ns, cdn_pkt_t *pkt)
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 3
+
+
+  87:componen/CDCTL/../cdnet/core/cdnet_core.h **** {
+  30              		.loc 2 87 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 2 87 1 is_stmt 0 view .LVU1
+  35 0000 70B5     		push	{r4, r5, r6, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 16
+  38              		.cfi_offset 4, -16
+  39              		.cfi_offset 5, -12
+  40              		.cfi_offset 6, -8
+  41              		.cfi_offset 14, -4
+  42 0002 0546     		mov	r5, r0
+  43 0004 0C46     		mov	r4, r1
+  88:componen/CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->frm) {
+  44              		.loc 2 88 5 is_stmt 1 view .LVU2
+  45              		.loc 2 88 12 is_stmt 0 view .LVU3
+  46 0006 8969     		ldr	r1, [r1, #24]
+  47              	.LVL1:
+  48              		.loc 2 88 8 view .LVU4
+  49 0008 49B1     		cbz	r1, .L2
+  89:componen/CDCTL/../cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, pkt->frm);
+  50              		.loc 2 89 9 is_stmt 1 view .LVU5
+  51 000a 4068     		ldr	r0, [r0, #4]
+  52              	.LVL2:
+  53              	.LBB32:
+  54              	.LBI32:
+  55              		.file 3 "componen/cdnet/utils/cd_list.h"
+   1:componen/cdnet/utils/cd_list.h **** /*
+   2:componen/cdnet/utils/cd_list.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/utils/cd_list.h ****  *
+   4:componen/cdnet/utils/cd_list.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/utils/cd_list.h ****  * All rights reserved.
+   6:componen/cdnet/utils/cd_list.h ****  *
+   7:componen/cdnet/utils/cd_list.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/utils/cd_list.h ****  */
+   9:componen/cdnet/utils/cd_list.h **** 
+  10:componen/cdnet/utils/cd_list.h **** #ifndef __CD_LIST_H__
+  11:componen/cdnet/utils/cd_list.h **** #define __CD_LIST_H__
+  12:componen/cdnet/utils/cd_list.h **** 
+  13:componen/cdnet/utils/cd_list.h **** typedef struct list_node {
+  14:componen/cdnet/utils/cd_list.h ****    struct list_node *next;
+  15:componen/cdnet/utils/cd_list.h **** } list_node_t;
+  16:componen/cdnet/utils/cd_list.h **** 
+  17:componen/cdnet/utils/cd_list.h **** typedef struct {
+  18:componen/cdnet/utils/cd_list.h ****     list_node_t *first;
+  19:componen/cdnet/utils/cd_list.h ****     list_node_t *last;
+  20:componen/cdnet/utils/cd_list.h ****     uint32_t    len;
+  21:componen/cdnet/utils/cd_list.h **** } list_head_t;
+  22:componen/cdnet/utils/cd_list.h **** 
+  23:componen/cdnet/utils/cd_list.h **** 
+  24:componen/cdnet/utils/cd_list.h **** list_node_t *list_get(list_head_t *head);
+  25:componen/cdnet/utils/cd_list.h **** void list_put(list_head_t *head, list_node_t *node);
+  26:componen/cdnet/utils/cd_list.h **** 
+  27:componen/cdnet/utils/cd_list.h **** list_node_t *list_get_last(list_head_t *head);
+  28:componen/cdnet/utils/cd_list.h **** void list_put_begin(list_head_t *head, list_node_t *node);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 4
+
+
+  29:componen/cdnet/utils/cd_list.h **** void list_pick(list_head_t *head, list_node_t *pre, list_node_t *node);
+  30:componen/cdnet/utils/cd_list.h **** void list_move_begin(list_head_t *head, list_node_t *pre, list_node_t *node);
+  31:componen/cdnet/utils/cd_list.h **** 
+  32:componen/cdnet/utils/cd_list.h **** 
+  33:componen/cdnet/utils/cd_list.h **** #define list_entry(ptr, type)                                   \
+  34:componen/cdnet/utils/cd_list.h ****     container_of(ptr, type, node)
+  35:componen/cdnet/utils/cd_list.h **** 
+  36:componen/cdnet/utils/cd_list.h **** #define list_entry_safe(ptr, type) ({                           \
+  37:componen/cdnet/utils/cd_list.h ****         list_node_t *__ptr = (ptr);                             \
+  38:componen/cdnet/utils/cd_list.h ****         __ptr ? container_of(__ptr, type, node) : NULL;         \
+  39:componen/cdnet/utils/cd_list.h ****     })
+  40:componen/cdnet/utils/cd_list.h **** 
+  41:componen/cdnet/utils/cd_list.h **** #define list_get_entry(head, type)                              \
+  42:componen/cdnet/utils/cd_list.h ****         list_entry_safe(list_get(head), type)
+  43:componen/cdnet/utils/cd_list.h **** 
+  44:componen/cdnet/utils/cd_list.h **** #ifdef CD_LIST_IT
+  45:componen/cdnet/utils/cd_list.h **** #define list_get_entry_it(head, type)                           \
+  46:componen/cdnet/utils/cd_list.h ****         list_entry_safe(list_get_it(head), type)
+  47:componen/cdnet/utils/cd_list.h **** #endif
+  48:componen/cdnet/utils/cd_list.h **** 
+  49:componen/cdnet/utils/cd_list.h **** #define list_for_each(head, pre, pos)                           \
+  50:componen/cdnet/utils/cd_list.h ****     for (pre = NULL, pos = (head)->first; pos != NULL;          \
+  51:componen/cdnet/utils/cd_list.h ****          pre = pos, pos = (pos ? (pos)->next : (head)->first))
+  52:componen/cdnet/utils/cd_list.h **** // you can remove a node during the loop:
+  53:componen/cdnet/utils/cd_list.h **** //      list_pick(head, pre, pos);
+  54:componen/cdnet/utils/cd_list.h **** //      pos = pre;
+  55:componen/cdnet/utils/cd_list.h **** 
+  56:componen/cdnet/utils/cd_list.h **** // read only version:
+  57:componen/cdnet/utils/cd_list.h **** #define list_for_each_ro(head, pos)                             \
+  58:componen/cdnet/utils/cd_list.h ****     for (pos = (head)->first; pos != NULL;                      \
+  59:componen/cdnet/utils/cd_list.h ****          pos = (pos ? (pos)->next : (head)->first))
+  60:componen/cdnet/utils/cd_list.h **** 
+  61:componen/cdnet/utils/cd_list.h **** #define list_head_init(head)                                    \
+  62:componen/cdnet/utils/cd_list.h ****     memset(head, 0, sizeof(list_head_t))
+  63:componen/cdnet/utils/cd_list.h **** 
+  64:componen/cdnet/utils/cd_list.h **** 
+  65:componen/cdnet/utils/cd_list.h **** #ifdef CD_LIST_IT
+  66:componen/cdnet/utils/cd_list.h **** 
+  67:componen/cdnet/utils/cd_list.h **** static inline list_node_t *list_get_it(list_head_t *head)
+  68:componen/cdnet/utils/cd_list.h **** {
+  69:componen/cdnet/utils/cd_list.h ****     uint32_t flags;
+  70:componen/cdnet/utils/cd_list.h ****     list_node_t *node;
+  71:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+  72:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+  73:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+  74:componen/cdnet/utils/cd_list.h ****     return node;
+  75:componen/cdnet/utils/cd_list.h **** }
+  76:componen/cdnet/utils/cd_list.h **** 
+  77:componen/cdnet/utils/cd_list.h **** static inline void list_put_it(list_head_t *head, list_node_t *node)
+  56              		.loc 3 77 20 view .LVU6
+  57              	.LBB33:
+  78:componen/cdnet/utils/cd_list.h **** {
+  79:componen/cdnet/utils/cd_list.h ****     uint32_t flags;
+  58              		.loc 3 79 5 view .LVU7
+  80:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+  59              		.loc 3 80 5 view .LVU8
+  60              		.loc 3 80 5 view .LVU9
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 5
+
+
+  61              	.LBB34:
+  62              	.LBI34:
+  63              		.file 4 "componen/cdnet/arch/stm32/arch_wrapper.h"
+   1:componen/cdnet/arch/stm32/arch_wrapper.h **** /*
+   2:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/arch/stm32/arch_wrapper.h ****  *
+   4:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/arch/stm32/arch_wrapper.h ****  * All rights reserved.
+   6:componen/cdnet/arch/stm32/arch_wrapper.h ****  *
+   7:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/arch/stm32/arch_wrapper.h ****  */
+   9:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  10:componen/cdnet/arch/stm32/arch_wrapper.h **** #ifndef __ARCH_WRAPPER_H__
+  11:componen/cdnet/arch/stm32/arch_wrapper.h **** #define __ARCH_WRAPPER_H__
+  12:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  13:componen/cdnet/arch/stm32/arch_wrapper.h **** #define local_irq_save(flags)       \
+  14:componen/cdnet/arch/stm32/arch_wrapper.h ****     do {                            \
+  15:componen/cdnet/arch/stm32/arch_wrapper.h ****         flags = _local_irq_save();  \
+  16:componen/cdnet/arch/stm32/arch_wrapper.h ****     } while (0)
+  17:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** static inline uint32_t _local_irq_save(void)
+  64              		.loc 4 18 24 view .LVU10
+  65              	.LBB35:
+  19:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     uint32_t flags;
+  66              		.loc 4 20 5 view .LVU11
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+  67              		.loc 4 21 5 view .LVU12
+  68              		.syntax unified
+  69              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+  70 000c EFF31086 		    mrs r6, primask
+  71 0010 72B6     	    cpsid i
+  72              	@ 0 "" 2
+  73              	.LVL3:
+  22:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+  23:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    cpsid i"
+  24:componen/cdnet/arch/stm32/arch_wrapper.h ****         : "=r" (flags) : : "memory", "cc");
+  25:componen/cdnet/arch/stm32/arch_wrapper.h ****     return flags;
+  74              		.loc 4 25 5 view .LVU13
+  75              		.loc 4 25 5 is_stmt 0 view .LVU14
+  76              		.thumb
+  77              		.syntax unified
+  78              	.LBE35:
+  79              	.LBE34:
+  80              		.loc 3 80 5 is_stmt 1 discriminator 1 view .LVU15
+  81:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+  81              		.loc 3 81 5 view .LVU16
+  82 0012 FFF7FEFF 		bl	list_put
+  83              	.LVL4:
+  82:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+  84              		.loc 3 82 5 view .LVU17
+  85              	.LBB36:
+  86              	.LBI36:
+  26:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+  27:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** static inline void local_irq_restore(uint32_t flags)
+  87              		.loc 4 28 20 view .LVU18
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 6
+
+
+  88              	.LBB37:
+  29:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+  30:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+  89              		.loc 4 30 5 view .LVU19
+  90              		.syntax unified
+  91              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+  92 0016 86F31088 		    msr primask, r6
+  93              	@ 0 "" 2
+  94              	.LVL5:
+  95              		.loc 4 30 5 is_stmt 0 view .LVU20
+  96              		.thumb
+  97              		.syntax unified
+  98              	.LBE37:
+  99              	.LBE36:
+ 100              	.LBE33:
+ 101              	.LBE32:
+  90:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->frm = NULL;
+ 102              		.loc 2 90 9 is_stmt 1 view .LVU21
+ 103              		.loc 2 90 18 is_stmt 0 view .LVU22
+ 104 001a 0023     		movs	r3, #0
+ 105 001c A361     		str	r3, [r4, #24]
+ 106              	.LVL6:
+ 107              	.L2:
+  91:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+  92:componen/CDCTL/../cdnet/core/cdnet_core.h ****     cdn_list_put(ns->free_pkt, pkt);
+ 108              		.loc 2 92 5 is_stmt 1 view .LVU23
+ 109 001e 2868     		ldr	r0, [r5]
+ 110              	.LVL7:
+ 111              	.LBB38:
+ 112              	.LBI38:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 113              		.loc 3 77 20 view .LVU24
+ 114              	.LBB39:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 115              		.loc 3 79 5 view .LVU25
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 116              		.loc 3 80 5 view .LVU26
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 117              		.loc 3 80 5 view .LVU27
+ 118              	.LBB40:
+ 119              	.LBI40:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 120              		.loc 4 18 24 view .LVU28
+ 121              	.LBB41:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 122              		.loc 4 20 5 view .LVU29
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 123              		.loc 4 21 5 view .LVU30
+ 124              		.syntax unified
+ 125              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 126 0020 EFF31085 		    mrs r5, primask
+ 127 0024 72B6     	    cpsid i
+ 128              	@ 0 "" 2
+ 129              	.LVL8:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 130              		.loc 4 25 5 view .LVU31
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 7
+
+
+ 131              		.loc 4 25 5 is_stmt 0 view .LVU32
+ 132              		.thumb
+ 133              		.syntax unified
+ 134              	.LBE41:
+ 135              	.LBE40:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 136              		.loc 3 80 5 is_stmt 1 discriminator 1 view .LVU33
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 137              		.loc 3 81 5 view .LVU34
+ 138 0026 2146     		mov	r1, r4
+ 139 0028 FFF7FEFF 		bl	list_put
+ 140              	.LVL9:
+ 141              		.loc 3 82 5 view .LVU35
+ 142              	.LBB42:
+ 143              	.LBI42:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 144              		.loc 4 28 20 view .LVU36
+ 145              	.LBB43:
+ 146              		.loc 4 30 5 view .LVU37
+ 147              		.syntax unified
+ 148              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 149 002c 85F31088 		    msr primask, r5
+ 150              	@ 0 "" 2
+ 151              	.LVL10:
+ 152              		.loc 4 30 5 is_stmt 0 view .LVU38
+ 153              		.thumb
+ 154              		.syntax unified
+ 155              	.LBE43:
+ 156              	.LBE42:
+ 157              	.LBE39:
+ 158              	.LBE38:
+  93:componen/CDCTL/../cdnet/core/cdnet_core.h **** }
+ 159              		.loc 2 93 1 view .LVU39
+ 160 0030 70BD     		pop	{r4, r5, r6, pc}
+ 161              		.loc 2 93 1 view .LVU40
+ 162              		.cfi_endproc
+ 163              	.LFE363:
+ 165              		.section	.text.cdn_pkt_prepare,"ax",%progbits
+ 166              		.align	1
+ 167              		.syntax unified
+ 168              		.thumb
+ 169              		.thumb_func
+ 171              	cdn_pkt_prepare:
+ 172              	.LVL11:
+ 173              	.LFB361:
+  61:componen/CDCTL/../cdnet/core/cdnet_core.h ****     pkt->src.port = sock->port;
+ 174              		.loc 2 61 1 is_stmt 1 view -0
+ 175              		.cfi_startproc
+ 176              		@ args = 0, pretend = 0, frame = 0
+ 177              		@ frame_needed = 0, uses_anonymous_args = 0
+  61:componen/CDCTL/../cdnet/core/cdnet_core.h ****     pkt->src.port = sock->port;
+ 178              		.loc 2 61 1 is_stmt 0 view .LVU42
+ 179 0000 38B5     		push	{r3, r4, r5, lr}
+ 180              	.LCFI1:
+ 181              		.cfi_def_cfa_offset 16
+ 182              		.cfi_offset 3, -16
+ 183              		.cfi_offset 4, -12
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 8
+
+
+ 184              		.cfi_offset 5, -8
+ 185              		.cfi_offset 14, -4
+ 186 0002 0C46     		mov	r4, r1
+  62:componen/CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+ 187              		.loc 2 62 5 is_stmt 1 view .LVU43
+  62:componen/CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+ 188              		.loc 2 62 25 is_stmt 0 view .LVU44
+ 189 0004 0389     		ldrh	r3, [r0, #8]
+  62:componen/CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+ 190              		.loc 2 62 19 view .LVU45
+ 191 0006 CB81     		strh	r3, [r1, #14]	@ movhi
+  63:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3;
+ 192              		.loc 2 63 5 is_stmt 1 view .LVU46
+  63:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3;
+ 193              		.loc 2 63 22 is_stmt 0 view .LVU47
+ 194 0008 0B7C     		ldrb	r3, [r1, #16]	@ zero_extendqisi2
+  63:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3;
+ 195              		.loc 2 63 8 view .LVU48
+ 196 000a 102B     		cmp	r3, #16
+ 197 000c 03D1     		bne	.L5
+  64:componen/CDCTL/../cdnet/core/cdnet_core.h ****     } else {
+ 198              		.loc 2 64 9 is_stmt 1 view .LVU49
+  64:componen/CDCTL/../cdnet/core/cdnet_core.h ****     } else {
+ 199              		.loc 2 64 23 is_stmt 0 view .LVU50
+ 200 000e 8B69     		ldr	r3, [r1, #24]
+  64:componen/CDCTL/../cdnet/core/cdnet_core.h ****     } else {
+ 201              		.loc 2 64 34 view .LVU51
+ 202 0010 0733     		adds	r3, r3, #7
+  64:componen/CDCTL/../cdnet/core/cdnet_core.h ****     } else {
+ 203              		.loc 2 64 18 view .LVU52
+ 204 0012 CB61     		str	r3, [r1, #28]
+ 205              	.LVL12:
+ 206              	.L4:
+  69:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+ 207              		.loc 2 69 1 view .LVU53
+ 208 0014 38BD     		pop	{r3, r4, r5, pc}
+ 209              	.LVL13:
+ 210              	.L5:
+  66:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+ 211              		.loc 2 66 9 is_stmt 1 view .LVU54
+ 212 0016 4068     		ldr	r0, [r0, #4]
+ 213              	.LVL14:
+  66:componen/CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+ 214              		.loc 2 66 9 is_stmt 0 view .LVU55
+ 215 0018 FFF7FEFF 		bl	cdn_route
+ 216              	.LVL15:
+  67:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 217              		.loc 2 67 9 is_stmt 1 view .LVU56
+  67:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 218              		.loc 2 67 23 is_stmt 0 view .LVU57
+ 219 001c A569     		ldr	r5, [r4, #24]
+  67:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 220              		.loc 2 67 20 view .LVU58
+ 221 001e 0435     		adds	r5, r5, #4
+  67:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 222              		.loc 2 67 40 view .LVU59
+ 223 0020 2046     		mov	r0, r4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 9
+
+
+ 224 0022 FFF7FEFF 		bl	cdn_hdr_size_pkt
+ 225              	.LVL16:
+  67:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 226              		.loc 2 67 38 discriminator 1 view .LVU60
+ 227 0026 0330     		adds	r0, r0, #3
+ 228 0028 0544     		add	r5, r5, r0
+  67:componen/CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 229              		.loc 2 67 18 discriminator 1 view .LVU61
+ 230 002a E561     		str	r5, [r4, #28]
+  69:componen/CDCTL/../cdnet/core/cdnet_core.h **** 
+ 231              		.loc 2 69 1 view .LVU62
+ 232 002c F2E7     		b	.L4
+ 233              		.cfi_endproc
+ 234              	.LFE361:
+ 236              		.section	.rodata.cdctl_service_routine.str1.4,"aMS",%progbits,1
+ 237              		.align	2
+ 238              	.LC0:
+ 239 0000 63646374 		.ascii	"cdctl: info req src=%02X:%u len=%u\015\012\000"
+ 239      6C3A2069 
+ 239      6E666F20 
+ 239      72657120 
+ 239      7372633D 
+ 240 0025 000000   		.align	2
+ 241              	.LC1:
+ 242 0028 4D3A2046 		.ascii	"M: FOC; S: 0000; SW: 0.1\000"
+ 242      4F433B20 
+ 242      533A2030 
+ 242      3030303B 
+ 242      2053573A 
+ 243              		.section	.text.cdctl_service_routine,"ax",%progbits
+ 244              		.align	1
+ 245              		.syntax unified
+ 246              		.thumb
+ 247              		.thumb_func
+ 249              	cdctl_service_routine:
+ 250              	.LFB365:
+   1:componen/CDCTL/CDCTL.c **** #include "CDCTL.h"
+   2:componen/CDCTL/CDCTL.c **** 
+   3:componen/CDCTL/CDCTL.c **** #include <string.h>
+   4:componen/CDCTL/CDCTL.c **** 
+   5:componen/CDCTL/CDCTL.c **** #include "../Debug/Debug.h"
+   6:componen/CDCTL/CDCTL.c **** #include "../cdnet/core/cdnet_core.h"
+   7:componen/CDCTL/CDCTL.c **** #include "../cdnet/utils/cd_debug.h"
+   8:componen/CDCTL/CDCTL.c **** #include "../cdnet/dev/cdctl_it.h"
+   9:componen/CDCTL/CDCTL.c **** 
+  10:componen/CDCTL/CDCTL.c **** 
+  11:componen/CDCTL/CDCTL.c **** static gpio_t cd_int = { .group = CD_INT_GPIO_Port, .num = CD_INT_Pin };
+  12:componen/CDCTL/CDCTL.c **** static gpio_t cd_cs = { .group = CD_CS_GPIO_Port, .num = CD_CS_Pin };
+  13:componen/CDCTL/CDCTL.c **** 
+  14:componen/CDCTL/CDCTL.c **** static spi_t cd_spi = {
+  15:componen/CDCTL/CDCTL.c ****     .spi = SPI2,
+  16:componen/CDCTL/CDCTL.c ****     .ns_pin = &cd_cs,
+  17:componen/CDCTL/CDCTL.c ****     .dma_rx = DMA2,
+  18:componen/CDCTL/CDCTL.c ****     .dma_ch_rx = DMA2_Channel1,
+  19:componen/CDCTL/CDCTL.c ****     .dma_ch_tx = DMA2_Channel2,
+  20:componen/CDCTL/CDCTL.c ****     .dma_mask = (2 << 0)
+  21:componen/CDCTL/CDCTL.c **** };
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 10
+
+
+  22:componen/CDCTL/CDCTL.c **** 
+  23:componen/CDCTL/CDCTL.c **** static cd_frame_t frame_alloc[CDCTL_FRAME_MAX];
+  24:componen/CDCTL/CDCTL.c **** static list_head_t frame_free_head = {0};
+  25:componen/CDCTL/CDCTL.c **** 
+  26:componen/CDCTL/CDCTL.c **** static cdn_pkt_t packet_alloc[CDCTL_PACKET_MAX];
+  27:componen/CDCTL/CDCTL.c **** static list_head_t packet_free_head = {0};
+  28:componen/CDCTL/CDCTL.c **** 
+  29:componen/CDCTL/CDCTL.c **** static cdctl_dev_t cdctl_dev = {0};
+  30:componen/CDCTL/CDCTL.c **** static cdn_ns_t cdn_ns = {0};
+  31:componen/CDCTL/CDCTL.c **** static cdctl_cfg_t cdctl_cfg = CDCTL_CFG_DFT(CDCTL_DEFAULT_MAC);
+  32:componen/CDCTL/CDCTL.c **** 
+  33:componen/CDCTL/CDCTL.c **** static cdn_sock_t sock_info = {0};
+  34:componen/CDCTL/CDCTL.c **** 
+  35:componen/CDCTL/CDCTL.c **** static void cdctl_service_routine(void)
+  36:componen/CDCTL/CDCTL.c **** {
+ 251              		.loc 1 36 1 is_stmt 1 view -0
+ 252              		.cfi_startproc
+ 253              		@ args = 0, pretend = 0, frame = 0
+ 254              		@ frame_needed = 0, uses_anonymous_args = 0
+ 255 0000 70B5     		push	{r4, r5, r6, lr}
+ 256              	.LCFI2:
+ 257              		.cfi_def_cfa_offset 16
+ 258              		.cfi_offset 4, -16
+ 259              		.cfi_offset 5, -12
+ 260              		.cfi_offset 6, -8
+ 261              		.cfi_offset 14, -4
+  37:componen/CDCTL/CDCTL.c ****     cdn_pkt_t *pkt;
+ 262              		.loc 1 37 5 view .LVU64
+  38:componen/CDCTL/CDCTL.c **** 
+  39:componen/CDCTL/CDCTL.c ****     while ((pkt = cdn_sock_recvfrom(&sock_info)) != NULL) {
+ 263              		.loc 1 39 5 view .LVU65
+ 264              		.loc 1 39 11 is_stmt 0 view .LVU66
+ 265 0002 03E0     		b	.L9
+ 266              	.LVL17:
+ 267              	.L10:
+  40:componen/CDCTL/CDCTL.c ****         Debug("cdctl: info req src=%02X:%u len=%u\r\n",
+  41:componen/CDCTL/CDCTL.c ****               pkt->src.addr[2],
+  42:componen/CDCTL/CDCTL.c ****               pkt->src.port,
+  43:componen/CDCTL/CDCTL.c ****               pkt->len);
+  44:componen/CDCTL/CDCTL.c ****         pkt->dst = pkt->src;
+  45:componen/CDCTL/CDCTL.c ****         cdn_pkt_prepare(&sock_info, pkt);
+  46:componen/CDCTL/CDCTL.c **** 
+  47:componen/CDCTL/CDCTL.c ****         if (pkt->len == 0) {
+  48:componen/CDCTL/CDCTL.c ****             const char *info = CDCTL_DEVICE_INFO;
+  49:componen/CDCTL/CDCTL.c ****             size_t len = strlen(info);
+  50:componen/CDCTL/CDCTL.c ****             if (len > CDN_MAX_DAT)
+  51:componen/CDCTL/CDCTL.c ****                 len = CDN_MAX_DAT;
+  52:componen/CDCTL/CDCTL.c ****             memcpy(pkt->dat, info, len);
+  53:componen/CDCTL/CDCTL.c ****             pkt->len = (uint8_t)len;
+  54:componen/CDCTL/CDCTL.c ****             cdn_sock_sendto(&sock_info, pkt);
+  55:componen/CDCTL/CDCTL.c ****         } else {
+  56:componen/CDCTL/CDCTL.c ****             cdn_pkt_free(&cdn_ns, pkt);
+ 268              		.loc 1 56 13 is_stmt 1 view .LVU67
+ 269 0004 2146     		mov	r1, r4
+ 270 0006 1748     		ldr	r0, .L15
+ 271 0008 FFF7FEFF 		bl	cdn_pkt_free
+ 272              	.LVL18:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 11
+
+
+ 273              	.L9:
+  39:componen/CDCTL/CDCTL.c ****         Debug("cdctl: info req src=%02X:%u len=%u\r\n",
+ 274              		.loc 1 39 50 view .LVU68
+  39:componen/CDCTL/CDCTL.c ****         Debug("cdctl: info req src=%02X:%u len=%u\r\n",
+ 275              		.loc 1 39 19 is_stmt 0 view .LVU69
+ 276 000c 1648     		ldr	r0, .L15+4
+ 277 000e FFF7FEFF 		bl	cdn_sock_recvfrom
+ 278              	.LVL19:
+  39:componen/CDCTL/CDCTL.c ****         Debug("cdctl: info req src=%02X:%u len=%u\r\n",
+ 279              		.loc 1 39 50 discriminator 1 view .LVU70
+ 280 0012 0446     		mov	r4, r0
+ 281 0014 28B3     		cbz	r0, .L14
+  40:componen/CDCTL/CDCTL.c ****         Debug("cdctl: info req src=%02X:%u len=%u\r\n",
+ 282              		.loc 1 40 9 is_stmt 1 view .LVU71
+ 283 0016 94F82030 		ldrb	r3, [r4, #32]	@ zero_extendqisi2
+ 284 001a E289     		ldrh	r2, [r4, #14]
+ 285 001c 217B     		ldrb	r1, [r4, #12]	@ zero_extendqisi2
+ 286 001e 1348     		ldr	r0, .L15+8
+ 287              	.LVL20:
+  40:componen/CDCTL/CDCTL.c ****         Debug("cdctl: info req src=%02X:%u len=%u\r\n",
+ 288              		.loc 1 40 9 is_stmt 0 view .LVU72
+ 289 0020 FFF7FEFF 		bl	Debug
+ 290              	.LVL21:
+  44:componen/CDCTL/CDCTL.c ****         cdn_pkt_prepare(&sock_info, pkt);
+ 291              		.loc 1 44 9 is_stmt 1 view .LVU73
+  44:componen/CDCTL/CDCTL.c ****         cdn_pkt_prepare(&sock_info, pkt);
+ 292              		.loc 1 44 18 is_stmt 0 view .LVU74
+ 293 0024 D4F80A00 		ldr	r0, [r4, #10]	@ unaligned
+ 294 0028 2061     		str	r0, [r4, #16]
+ 295 002a E389     		ldrh	r3, [r4, #14]	@ unaligned
+ 296 002c A382     		strh	r3, [r4, #20]	@ unaligned
+  45:componen/CDCTL/CDCTL.c **** 
+ 297              		.loc 1 45 9 is_stmt 1 view .LVU75
+ 298 002e 2146     		mov	r1, r4
+ 299 0030 0D48     		ldr	r0, .L15+4
+ 300 0032 FFF7FEFF 		bl	cdn_pkt_prepare
+ 301              	.LVL22:
+  47:componen/CDCTL/CDCTL.c ****             const char *info = CDCTL_DEVICE_INFO;
+ 302              		.loc 1 47 9 view .LVU76
+  47:componen/CDCTL/CDCTL.c ****             const char *info = CDCTL_DEVICE_INFO;
+ 303              		.loc 1 47 16 is_stmt 0 view .LVU77
+ 304 0036 94F82030 		ldrb	r3, [r4, #32]	@ zero_extendqisi2
+  47:componen/CDCTL/CDCTL.c ****             const char *info = CDCTL_DEVICE_INFO;
+ 305              		.loc 1 47 12 view .LVU78
+ 306 003a 002B     		cmp	r3, #0
+ 307 003c E2D1     		bne	.L10
+ 308              	.LBB44:
+  48:componen/CDCTL/CDCTL.c ****             size_t len = strlen(info);
+ 309              		.loc 1 48 13 is_stmt 1 view .LVU79
+ 310              	.LVL23:
+  49:componen/CDCTL/CDCTL.c ****             if (len > CDN_MAX_DAT)
+ 311              		.loc 1 49 13 view .LVU80
+  50:componen/CDCTL/CDCTL.c ****                 len = CDN_MAX_DAT;
+ 312              		.loc 1 50 13 view .LVU81
+  52:componen/CDCTL/CDCTL.c ****             pkt->len = (uint8_t)len;
+ 313              		.loc 1 52 13 view .LVU82
+  52:componen/CDCTL/CDCTL.c ****             pkt->len = (uint8_t)len;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 12
+
+
+ 314              		.loc 1 52 23 is_stmt 0 view .LVU83
+ 315 003e E669     		ldr	r6, [r4, #28]
+  52:componen/CDCTL/CDCTL.c ****             pkt->len = (uint8_t)len;
+ 316              		.loc 1 52 13 view .LVU84
+ 317 0040 0B4D     		ldr	r5, .L15+12
+ 318 0042 0FCD     		ldmia	r5!, {r0, r1, r2, r3}
+ 319 0044 3060     		str	r0, [r6]	@ unaligned
+ 320 0046 7160     		str	r1, [r6, #4]	@ unaligned
+ 321 0048 B260     		str	r2, [r6, #8]	@ unaligned
+ 322 004a F360     		str	r3, [r6, #12]	@ unaligned
+ 323 004c 03CD     		ldmia	r5!, {r0, r1}
+ 324 004e 3061     		str	r0, [r6, #16]	@ unaligned
+ 325 0050 7161     		str	r1, [r6, #20]	@ unaligned
+  53:componen/CDCTL/CDCTL.c ****             cdn_sock_sendto(&sock_info, pkt);
+ 326              		.loc 1 53 13 is_stmt 1 view .LVU85
+  53:componen/CDCTL/CDCTL.c ****             cdn_sock_sendto(&sock_info, pkt);
+ 327              		.loc 1 53 22 is_stmt 0 view .LVU86
+ 328 0052 1823     		movs	r3, #24
+ 329 0054 84F82030 		strb	r3, [r4, #32]
+  54:componen/CDCTL/CDCTL.c ****         } else {
+ 330              		.loc 1 54 13 is_stmt 1 view .LVU87
+ 331 0058 2146     		mov	r1, r4
+ 332 005a 0348     		ldr	r0, .L15+4
+ 333 005c FFF7FEFF 		bl	cdn_sock_sendto
+ 334              	.LVL24:
+ 335              	.LBE44:
+ 336 0060 D4E7     		b	.L9
+ 337              	.LVL25:
+ 338              	.L14:
+  57:componen/CDCTL/CDCTL.c ****         }
+  58:componen/CDCTL/CDCTL.c ****     }
+  59:componen/CDCTL/CDCTL.c **** }
+ 339              		.loc 1 59 1 is_stmt 0 view .LVU88
+ 340 0062 70BD     		pop	{r4, r5, r6, pc}
+ 341              	.L16:
+ 342              		.align	2
+ 343              	.L15:
+ 344 0064 00000000 		.word	cdn_ns
+ 345 0068 00000000 		.word	sock_info
+ 346 006c 00000000 		.word	.LC0
+ 347 0070 28000000 		.word	.LC1
+ 348              		.cfi_endproc
+ 349              	.LFE365:
+ 351              		.section	.rodata.CDCTL_Init.str1.4,"aMS",%progbits,1
+ 352              		.align	2
+ 353              	.LC2:
+ 354 0000 63646374 		.ascii	"cdctl: init start, mac=0x%02X baud=%lu/%lu spi=SPI2"
+ 354      6C3A2069 
+ 354      6E697420 
+ 354      73746172 
+ 354      742C206D 
+ 355 0033 0D0A00   		.ascii	"\015\012\000"
+ 356 0036 0000     		.align	2
+ 357              	.LC3:
+ 358 0038 63646374 		.ascii	"cdctl: dev init ret=%d baud_now=%lu/%lu\015\012\000"
+ 358      6C3A2064 
+ 358      65762069 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 13
+
+
+ 358      6E697420 
+ 358      7265743D 
+ 359 0062 0000     		.align	2
+ 360              	.LC4:
+ 361 0064 63646374 		.ascii	"cdctl: add intf ret=%d net=0 mac=0x%02X\015\012\000"
+ 361      6C3A2061 
+ 361      64642069 
+ 361      6E746620 
+ 361      7265743D 
+ 362 008e 0000     		.align	2
+ 363              	.LC5:
+ 364 0090 63646374 		.ascii	"cdctl: info sock bind ret=%d port=%u\015\012\000"
+ 364      6C3A2069 
+ 364      6E666F20 
+ 364      736F636B 
+ 364      2062696E 
+ 365 00b7 00       		.align	2
+ 366              	.LC6:
+ 367 00b8 493A2063 		.ascii	"I: cdctl: init, mac %u\012\000"
+ 367      6463746C 
+ 367      3A20696E 
+ 367      69742C20 
+ 367      6D616320 
+ 368              		.section	.text.CDCTL_Init,"ax",%progbits
+ 369              		.align	1
+ 370              		.global	CDCTL_Init
+ 371              		.syntax unified
+ 372              		.thumb
+ 373              		.thumb_func
+ 375              	CDCTL_Init:
+ 376              	.LFB366:
+  60:componen/CDCTL/CDCTL.c **** 
+  61:componen/CDCTL/CDCTL.c **** 
+  62:componen/CDCTL/CDCTL.c **** void CDCTL_Init(void)
+  63:componen/CDCTL/CDCTL.c **** {
+ 377              		.loc 1 63 1 is_stmt 1 view -0
+ 378              		.cfi_startproc
+ 379              		@ args = 0, pretend = 0, frame = 0
+ 380              		@ frame_needed = 0, uses_anonymous_args = 0
+ 381 0000 70B5     		push	{r4, r5, r6, lr}
+ 382              	.LCFI3:
+ 383              		.cfi_def_cfa_offset 16
+ 384              		.cfi_offset 4, -16
+ 385              		.cfi_offset 5, -12
+ 386              		.cfi_offset 6, -8
+ 387              		.cfi_offset 14, -4
+ 388 0002 82B0     		sub	sp, sp, #8
+ 389              	.LCFI4:
+ 390              		.cfi_def_cfa_offset 24
+  64:componen/CDCTL/CDCTL.c ****     int dev_ret;
+ 391              		.loc 1 64 5 view .LVU90
+  65:componen/CDCTL/CDCTL.c ****     int intf_ret;
+ 392              		.loc 1 65 5 view .LVU91
+  66:componen/CDCTL/CDCTL.c ****     int sock_ret;
+ 393              		.loc 1 66 5 view .LVU92
+  67:componen/CDCTL/CDCTL.c **** 
+  68:componen/CDCTL/CDCTL.c ****     list_head_init(&frame_free_head);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 14
+
+
+ 394              		.loc 1 68 5 view .LVU93
+ 395 0004 344A     		ldr	r2, .L23
+ 396 0006 0024     		movs	r4, #0
+ 397 0008 1460     		str	r4, [r2]
+ 398 000a 5460     		str	r4, [r2, #4]
+ 399 000c 9460     		str	r4, [r2, #8]
+  69:componen/CDCTL/CDCTL.c ****     list_head_init(&packet_free_head);
+ 400              		.loc 1 69 5 view .LVU94
+ 401 000e 3349     		ldr	r1, .L23+4
+ 402 0010 0C60     		str	r4, [r1]
+ 403 0012 4C60     		str	r4, [r1, #4]
+ 404 0014 8C60     		str	r4, [r1, #8]
+  70:componen/CDCTL/CDCTL.c **** 
+  71:componen/CDCTL/CDCTL.c ****     cdn_init_ns(&cdn_ns, &packet_free_head, &frame_free_head);
+ 405              		.loc 1 71 5 view .LVU95
+ 406 0016 3248     		ldr	r0, .L23+8
+ 407 0018 FFF7FEFF 		bl	cdn_init_ns
+ 408              	.LVL26:
+  72:componen/CDCTL/CDCTL.c **** 
+  73:componen/CDCTL/CDCTL.c ****     for (int i = 0; i < CDCTL_FRAME_MAX; i++)
+ 409              		.loc 1 73 5 view .LVU96
+ 410              	.LBB45:
+ 411              		.loc 1 73 10 view .LVU97
+ 412              		.loc 1 73 5 is_stmt 0 view .LVU98
+ 413 001c 0DE0     		b	.L18
+ 414              	.LVL27:
+ 415              	.L19:
+  74:componen/CDCTL/CDCTL.c ****         cd_list_put(&frame_free_head, &frame_alloc[i]);
+ 416              		.loc 1 74 9 is_stmt 1 view .LVU99
+ 417 001e 04EB8413 		add	r3, r4, r4, lsl #6
+ 418 0022 3049     		ldr	r1, .L23+12
+ 419 0024 01EB8301 		add	r1, r1, r3, lsl #2
+ 420              	.LVL28:
+ 421              	.LBB46:
+ 422              	.LBI46:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 423              		.loc 3 77 20 view .LVU100
+ 424              	.LBB47:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 425              		.loc 3 79 5 view .LVU101
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 426              		.loc 3 80 5 view .LVU102
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 427              		.loc 3 80 5 view .LVU103
+ 428              	.LBB48:
+ 429              	.LBI48:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 430              		.loc 4 18 24 view .LVU104
+ 431              	.LBB49:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 432              		.loc 4 20 5 view .LVU105
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 433              		.loc 4 21 5 view .LVU106
+ 434              		.syntax unified
+ 435              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 436 0028 EFF31085 		    mrs r5, primask
+ 437 002c 72B6     	    cpsid i
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 15
+
+
+ 438              	@ 0 "" 2
+ 439              	.LVL29:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 440              		.loc 4 25 5 view .LVU107
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 441              		.loc 4 25 5 is_stmt 0 view .LVU108
+ 442              		.thumb
+ 443              		.syntax unified
+ 444              	.LBE49:
+ 445              	.LBE48:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 446              		.loc 3 80 5 is_stmt 1 discriminator 1 view .LVU109
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 447              		.loc 3 81 5 view .LVU110
+ 448 002e 2A48     		ldr	r0, .L23
+ 449 0030 FFF7FEFF 		bl	list_put
+ 450              	.LVL30:
+ 451              		.loc 3 82 5 view .LVU111
+ 452              	.LBB50:
+ 453              	.LBI50:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 454              		.loc 4 28 20 view .LVU112
+ 455              	.LBB51:
+ 456              		.loc 4 30 5 view .LVU113
+ 457              		.syntax unified
+ 458              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 459 0034 85F31088 		    msr primask, r5
+ 460              	@ 0 "" 2
+ 461              	.LVL31:
+ 462              		.loc 4 30 5 is_stmt 0 view .LVU114
+ 463              		.thumb
+ 464              		.syntax unified
+ 465              	.LBE51:
+ 466              	.LBE50:
+ 467              	.LBE47:
+ 468              	.LBE46:
+  73:componen/CDCTL/CDCTL.c ****         cd_list_put(&frame_free_head, &frame_alloc[i]);
+ 469              		.loc 1 73 43 is_stmt 1 discriminator 3 view .LVU115
+ 470 0038 0134     		adds	r4, r4, #1
+ 471              	.LVL32:
+ 472              	.L18:
+  73:componen/CDCTL/CDCTL.c ****         cd_list_put(&frame_free_head, &frame_alloc[i]);
+ 473              		.loc 1 73 23 discriminator 1 view .LVU116
+ 474 003a 3B2C     		cmp	r4, #59
+ 475 003c EFDD     		ble	.L19
+ 476              	.LBE45:
+ 477              	.LBB52:
+  75:componen/CDCTL/CDCTL.c ****     for (int i = 0; i < CDCTL_PACKET_MAX; i++)
+ 478              		.loc 1 75 14 is_stmt 0 view .LVU117
+ 479 003e 0024     		movs	r4, #0
+ 480              	.LVL33:
+ 481              		.loc 1 75 14 view .LVU118
+ 482 0040 0DE0     		b	.L20
+ 483              	.LVL34:
+ 484              	.L21:
+  76:componen/CDCTL/CDCTL.c ****         cdn_list_put(&packet_free_head, &packet_alloc[i]);
+ 485              		.loc 1 76 9 is_stmt 1 view .LVU119
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 16
+
+
+ 486 0042 04EBC403 		add	r3, r4, r4, lsl #3
+ 487 0046 2849     		ldr	r1, .L23+16
+ 488 0048 01EB8301 		add	r1, r1, r3, lsl #2
+ 489              	.LVL35:
+ 490              	.LBB53:
+ 491              	.LBI53:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 492              		.loc 3 77 20 view .LVU120
+ 493              	.LBB54:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 494              		.loc 3 79 5 view .LVU121
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 495              		.loc 3 80 5 view .LVU122
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 496              		.loc 3 80 5 view .LVU123
+ 497              	.LBB55:
+ 498              	.LBI55:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 499              		.loc 4 18 24 view .LVU124
+ 500              	.LBB56:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 501              		.loc 4 20 5 view .LVU125
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 502              		.loc 4 21 5 view .LVU126
+ 503              		.syntax unified
+ 504              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 505 004c EFF31085 		    mrs r5, primask
+ 506 0050 72B6     	    cpsid i
+ 507              	@ 0 "" 2
+ 508              	.LVL36:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 509              		.loc 4 25 5 view .LVU127
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 510              		.loc 4 25 5 is_stmt 0 view .LVU128
+ 511              		.thumb
+ 512              		.syntax unified
+ 513              	.LBE56:
+ 514              	.LBE55:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 515              		.loc 3 80 5 is_stmt 1 discriminator 1 view .LVU129
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 516              		.loc 3 81 5 view .LVU130
+ 517 0052 2248     		ldr	r0, .L23+4
+ 518 0054 FFF7FEFF 		bl	list_put
+ 519              	.LVL37:
+ 520              		.loc 3 82 5 view .LVU131
+ 521              	.LBB57:
+ 522              	.LBI57:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 523              		.loc 4 28 20 view .LVU132
+ 524              	.LBB58:
+ 525              		.loc 4 30 5 view .LVU133
+ 526              		.syntax unified
+ 527              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 528 0058 85F31088 		    msr primask, r5
+ 529              	@ 0 "" 2
+ 530              	.LVL38:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 17
+
+
+ 531              		.loc 4 30 5 is_stmt 0 view .LVU134
+ 532              		.thumb
+ 533              		.syntax unified
+ 534              	.LBE58:
+ 535              	.LBE57:
+ 536              	.LBE54:
+ 537              	.LBE53:
+  75:componen/CDCTL/CDCTL.c ****         cdn_list_put(&packet_free_head, &packet_alloc[i]);
+ 538              		.loc 1 75 44 is_stmt 1 discriminator 3 view .LVU135
+ 539 005c 0134     		adds	r4, r4, #1
+ 540              	.LVL39:
+ 541              	.L20:
+  75:componen/CDCTL/CDCTL.c ****         cdn_list_put(&packet_free_head, &packet_alloc[i]);
+ 542              		.loc 1 75 23 discriminator 1 view .LVU136
+ 543 005e 3B2C     		cmp	r4, #59
+ 544 0060 EFDD     		ble	.L21
+ 545              	.LBE52:
+  77:componen/CDCTL/CDCTL.c **** 
+  78:componen/CDCTL/CDCTL.c ****     spi_wr_init(&cd_spi);
+ 546              		.loc 1 78 5 view .LVU137
+ 547 0062 224E     		ldr	r6, .L23+20
+ 548 0064 3046     		mov	r0, r6
+ 549 0066 FFF7FEFF 		bl	spi_wr_init
+ 550              	.LVL40:
+  79:componen/CDCTL/CDCTL.c ****     Debug("cdctl: init start, mac=0x%02X baud=%lu/%lu spi=SPI2\r\n",
+ 551              		.loc 1 79 5 view .LVU138
+  80:componen/CDCTL/CDCTL.c ****           cdctl_cfg.mac,
+ 552              		.loc 1 80 20 is_stmt 0 view .LVU139
+ 553 006a 214C     		ldr	r4, .L23+24
+ 554              	.LVL41:
+  79:componen/CDCTL/CDCTL.c ****     Debug("cdctl: init start, mac=0x%02X baud=%lu/%lu spi=SPI2\r\n",
+ 555              		.loc 1 79 5 view .LVU140
+ 556 006c A368     		ldr	r3, [r4, #8]
+ 557 006e 6268     		ldr	r2, [r4, #4]
+ 558 0070 2178     		ldrb	r1, [r4]	@ zero_extendqisi2
+ 559 0072 2048     		ldr	r0, .L23+28
+ 560 0074 FFF7FEFF 		bl	Debug
+ 561              	.LVL42:
+  81:componen/CDCTL/CDCTL.c ****           (unsigned long)cdctl_cfg.baud_l,
+  82:componen/CDCTL/CDCTL.c ****           (unsigned long)cdctl_cfg.baud_h);
+  83:componen/CDCTL/CDCTL.c ****     dev_ret = cdctl_dev_init(&cdctl_dev, &frame_free_head, &cdctl_cfg, &cd_spi, &cd_int, EXTI9_5_IR
+ 562              		.loc 1 83 5 is_stmt 1 view .LVU141
+ 563              		.loc 1 83 15 is_stmt 0 view .LVU142
+ 564 0078 1F4D     		ldr	r5, .L23+32
+ 565 007a 1723     		movs	r3, #23
+ 566 007c 0193     		str	r3, [sp, #4]
+ 567 007e 1F4B     		ldr	r3, .L23+36
+ 568 0080 0093     		str	r3, [sp]
+ 569 0082 3346     		mov	r3, r6
+ 570 0084 2246     		mov	r2, r4
+ 571 0086 1449     		ldr	r1, .L23
+ 572 0088 2846     		mov	r0, r5
+ 573 008a FFF7FEFF 		bl	cdctl_dev_init
+ 574              	.LVL43:
+ 575 008e 0146     		mov	r1, r0
+ 576              	.LVL44:
+  84:componen/CDCTL/CDCTL.c ****     Debug("cdctl: dev init ret=%d baud_now=%lu/%lu\r\n",
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 18
+
+
+ 577              		.loc 1 84 5 is_stmt 1 view .LVU143
+ 578 0090 A368     		ldr	r3, [r4, #8]
+ 579 0092 6268     		ldr	r2, [r4, #4]
+ 580 0094 1A48     		ldr	r0, .L23+40
+ 581              	.LVL45:
+ 582              		.loc 1 84 5 is_stmt 0 view .LVU144
+ 583 0096 FFF7FEFF 		bl	Debug
+ 584              	.LVL46:
+  85:componen/CDCTL/CDCTL.c ****           dev_ret,
+  86:componen/CDCTL/CDCTL.c ****           (unsigned long)cdctl_cfg.baud_l,
+  87:componen/CDCTL/CDCTL.c ****           (unsigned long)cdctl_cfg.baud_h);
+  88:componen/CDCTL/CDCTL.c **** 
+  89:componen/CDCTL/CDCTL.c ****     intf_ret = cdn_add_intf(&cdn_ns, &cdctl_dev.cd_dev, 0, cdctl_cfg.mac);
+ 585              		.loc 1 89 5 is_stmt 1 view .LVU145
+ 586              		.loc 1 89 16 is_stmt 0 view .LVU146
+ 587 009a 114E     		ldr	r6, .L23+8
+ 588 009c 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 589 009e 0022     		movs	r2, #0
+ 590 00a0 2946     		mov	r1, r5
+ 591 00a2 3046     		mov	r0, r6
+ 592 00a4 FFF7FEFF 		bl	cdn_add_intf
+ 593              	.LVL47:
+ 594 00a8 0146     		mov	r1, r0
+ 595              	.LVL48:
+  90:componen/CDCTL/CDCTL.c ****     Debug("cdctl: add intf ret=%d net=0 mac=0x%02X\r\n", intf_ret, cdctl_cfg.mac);
+ 596              		.loc 1 90 5 is_stmt 1 view .LVU147
+ 597 00aa 2278     		ldrb	r2, [r4]	@ zero_extendqisi2
+ 598 00ac 1548     		ldr	r0, .L23+44
+ 599              	.LVL49:
+ 600              		.loc 1 90 5 is_stmt 0 view .LVU148
+ 601 00ae FFF7FEFF 		bl	Debug
+ 602              	.LVL50:
+  91:componen/CDCTL/CDCTL.c **** 
+  92:componen/CDCTL/CDCTL.c ****     sock_info.port = 1;
+ 603              		.loc 1 92 5 is_stmt 1 view .LVU149
+ 604              		.loc 1 92 20 is_stmt 0 view .LVU150
+ 605 00b2 154D     		ldr	r5, .L23+48
+ 606 00b4 0123     		movs	r3, #1
+ 607 00b6 2B81     		strh	r3, [r5, #8]	@ movhi
+  93:componen/CDCTL/CDCTL.c ****     sock_info.ns = &cdn_ns;
+ 608              		.loc 1 93 5 is_stmt 1 view .LVU151
+ 609              		.loc 1 93 18 is_stmt 0 view .LVU152
+ 610 00b8 6E60     		str	r6, [r5, #4]
+  94:componen/CDCTL/CDCTL.c ****     sock_ret = cdn_sock_bind(&sock_info);
+ 611              		.loc 1 94 5 is_stmt 1 view .LVU153
+ 612              		.loc 1 94 16 is_stmt 0 view .LVU154
+ 613 00ba 2846     		mov	r0, r5
+ 614 00bc FFF7FEFF 		bl	cdn_sock_bind
+ 615              	.LVL51:
+ 616 00c0 0146     		mov	r1, r0
+ 617              	.LVL52:
+  95:componen/CDCTL/CDCTL.c ****     Debug("cdctl: info sock bind ret=%d port=%u\r\n", sock_ret, sock_info.port);
+ 618              		.loc 1 95 5 is_stmt 1 view .LVU155
+ 619 00c2 2A89     		ldrh	r2, [r5, #8]
+ 620 00c4 1148     		ldr	r0, .L23+52
+ 621              	.LVL53:
+ 622              		.loc 1 95 5 is_stmt 0 view .LVU156
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 19
+
+
+ 623 00c6 FFF7FEFF 		bl	Debug
+ 624              	.LVL54:
+  96:componen/CDCTL/CDCTL.c **** 
+  97:componen/CDCTL/CDCTL.c ****     d_info("cdctl: init, mac %u\n", cdctl_cfg.mac);
+ 625              		.loc 1 97 5 is_stmt 1 view .LVU157
+ 626 00ca 2178     		ldrb	r1, [r4]	@ zero_extendqisi2
+ 627 00cc 1048     		ldr	r0, .L23+56
+ 628 00ce FFF7FEFF 		bl	printf
+ 629              	.LVL55:
+  98:componen/CDCTL/CDCTL.c **** }
+ 630              		.loc 1 98 1 is_stmt 0 view .LVU158
+ 631 00d2 02B0     		add	sp, sp, #8
+ 632              	.LCFI5:
+ 633              		.cfi_def_cfa_offset 16
+ 634              		@ sp needed
+ 635 00d4 70BD     		pop	{r4, r5, r6, pc}
+ 636              	.L24:
+ 637 00d6 00BF     		.align	2
+ 638              	.L23:
+ 639 00d8 00000000 		.word	frame_free_head
+ 640 00dc 00000000 		.word	packet_free_head
+ 641 00e0 00000000 		.word	cdn_ns
+ 642 00e4 00000000 		.word	frame_alloc
+ 643 00e8 00000000 		.word	packet_alloc
+ 644 00ec 00000000 		.word	cd_spi
+ 645 00f0 00000000 		.word	cdctl_cfg
+ 646 00f4 00000000 		.word	.LC2
+ 647 00f8 00000000 		.word	cdctl_dev
+ 648 00fc 00000000 		.word	cd_int
+ 649 0100 38000000 		.word	.LC3
+ 650 0104 64000000 		.word	.LC4
+ 651 0108 00000000 		.word	sock_info
+ 652 010c 90000000 		.word	.LC5
+ 653 0110 B8000000 		.word	.LC6
+ 654              		.cfi_endproc
+ 655              	.LFE366:
+ 657              		.section	.text.CDCTL_Routine,"ax",%progbits
+ 658              		.align	1
+ 659              		.global	CDCTL_Routine
+ 660              		.syntax unified
+ 661              		.thumb
+ 662              		.thumb_func
+ 664              	CDCTL_Routine:
+ 665              	.LFB367:
+  99:componen/CDCTL/CDCTL.c **** 
+ 100:componen/CDCTL/CDCTL.c **** void CDCTL_Routine(void)
+ 101:componen/CDCTL/CDCTL.c **** {
+ 666              		.loc 1 101 1 is_stmt 1 view -0
+ 667              		.cfi_startproc
+ 668              		@ args = 0, pretend = 0, frame = 0
+ 669              		@ frame_needed = 0, uses_anonymous_args = 0
+ 670 0000 08B5     		push	{r3, lr}
+ 671              	.LCFI6:
+ 672              		.cfi_def_cfa_offset 8
+ 673              		.cfi_offset 3, -8
+ 674              		.cfi_offset 14, -4
+ 102:componen/CDCTL/CDCTL.c ****     cdn_routine(&cdn_ns);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 20
+
+
+ 675              		.loc 1 102 5 view .LVU160
+ 676 0002 0348     		ldr	r0, .L27
+ 677 0004 FFF7FEFF 		bl	cdn_routine
+ 678              	.LVL56:
+ 103:componen/CDCTL/CDCTL.c ****     cdctl_service_routine();
+ 679              		.loc 1 103 5 view .LVU161
+ 680 0008 FFF7FEFF 		bl	cdctl_service_routine
+ 681              	.LVL57:
+ 104:componen/CDCTL/CDCTL.c **** }
+ 682              		.loc 1 104 1 is_stmt 0 view .LVU162
+ 683 000c 08BD     		pop	{r3, pc}
+ 684              	.L28:
+ 685 000e 00BF     		.align	2
+ 686              	.L27:
+ 687 0010 00000000 		.word	cdn_ns
+ 688              		.cfi_endproc
+ 689              	.LFE367:
+ 691              		.section	.text.CDCTL_EXTI_IRQHandler,"ax",%progbits
+ 692              		.align	1
+ 693              		.global	CDCTL_EXTI_IRQHandler
+ 694              		.syntax unified
+ 695              		.thumb
+ 696              		.thumb_func
+ 698              	CDCTL_EXTI_IRQHandler:
+ 699              	.LFB368:
+ 105:componen/CDCTL/CDCTL.c **** 
+ 106:componen/CDCTL/CDCTL.c **** void CDCTL_EXTI_IRQHandler(void)
+ 107:componen/CDCTL/CDCTL.c **** {
+ 700              		.loc 1 107 1 is_stmt 1 view -0
+ 701              		.cfi_startproc
+ 702              		@ args = 0, pretend = 0, frame = 0
+ 703              		@ frame_needed = 0, uses_anonymous_args = 0
+ 704 0000 08B5     		push	{r3, lr}
+ 705              	.LCFI7:
+ 706              		.cfi_def_cfa_offset 8
+ 707              		.cfi_offset 3, -8
+ 708              		.cfi_offset 14, -4
+ 108:componen/CDCTL/CDCTL.c ****     __HAL_GPIO_EXTI_CLEAR_IT(CD_INT_Pin);
+ 709              		.loc 1 108 5 view .LVU164
+ 710 0002 034B     		ldr	r3, .L31
+ 711 0004 4022     		movs	r2, #64
+ 712 0006 5A61     		str	r2, [r3, #20]
+ 109:componen/CDCTL/CDCTL.c ****     cdctl_int_isr(&cdctl_dev);
+ 713              		.loc 1 109 5 view .LVU165
+ 714 0008 0248     		ldr	r0, .L31+4
+ 715 000a FFF7FEFF 		bl	cdctl_int_isr
+ 716              	.LVL58:
+ 110:componen/CDCTL/CDCTL.c **** }
+ 717              		.loc 1 110 1 is_stmt 0 view .LVU166
+ 718 000e 08BD     		pop	{r3, pc}
+ 719              	.L32:
+ 720              		.align	2
+ 721              	.L31:
+ 722 0010 00040140 		.word	1073808384
+ 723 0014 00000000 		.word	cdctl_dev
+ 724              		.cfi_endproc
+ 725              	.LFE368:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 21
+
+
+ 727              		.section	.text.CDCTL_DMA_RX_IRQHandler,"ax",%progbits
+ 728              		.align	1
+ 729              		.global	CDCTL_DMA_RX_IRQHandler
+ 730              		.syntax unified
+ 731              		.thumb
+ 732              		.thumb_func
+ 734              	CDCTL_DMA_RX_IRQHandler:
+ 735              	.LFB369:
+ 111:componen/CDCTL/CDCTL.c **** 
+ 112:componen/CDCTL/CDCTL.c **** void CDCTL_DMA_RX_IRQHandler(void)
+ 113:componen/CDCTL/CDCTL.c **** {
+ 736              		.loc 1 113 1 is_stmt 1 view -0
+ 737              		.cfi_startproc
+ 738              		@ args = 0, pretend = 0, frame = 0
+ 739              		@ frame_needed = 0, uses_anonymous_args = 0
+ 740 0000 08B5     		push	{r3, lr}
+ 741              	.LCFI8:
+ 742              		.cfi_def_cfa_offset 8
+ 743              		.cfi_offset 3, -8
+ 744              		.cfi_offset 14, -4
+ 114:componen/CDCTL/CDCTL.c ****     cd_spi.dma_rx->IFCR = cd_spi.dma_mask;
+ 745              		.loc 1 114 5 view .LVU168
+ 746              		.loc 1 114 11 is_stmt 0 view .LVU169
+ 747 0002 044B     		ldr	r3, .L35
+ 748 0004 9A68     		ldr	r2, [r3, #8]
+ 749              		.loc 1 114 33 view .LVU170
+ 750 0006 5B69     		ldr	r3, [r3, #20]
+ 751              		.loc 1 114 25 view .LVU171
+ 752 0008 5360     		str	r3, [r2, #4]
+ 115:componen/CDCTL/CDCTL.c ****     cdctl_spi_isr(&cdctl_dev);
+ 753              		.loc 1 115 5 is_stmt 1 view .LVU172
+ 754 000a 0348     		ldr	r0, .L35+4
+ 755 000c FFF7FEFF 		bl	cdctl_spi_isr
+ 756              	.LVL59:
+ 116:componen/CDCTL/CDCTL.c **** }
+ 757              		.loc 1 116 1 is_stmt 0 view .LVU173
+ 758 0010 08BD     		pop	{r3, pc}
+ 759              	.L36:
+ 760 0012 00BF     		.align	2
+ 761              	.L35:
+ 762 0014 00000000 		.word	cd_spi
+ 763 0018 00000000 		.word	cdctl_dev
+ 764              		.cfi_endproc
+ 765              	.LFE369:
+ 767              		.section	.text.CDCTL_GetNamespace,"ax",%progbits
+ 768              		.align	1
+ 769              		.global	CDCTL_GetNamespace
+ 770              		.syntax unified
+ 771              		.thumb
+ 772              		.thumb_func
+ 774              	CDCTL_GetNamespace:
+ 775              	.LFB370:
+ 117:componen/CDCTL/CDCTL.c **** 
+ 118:componen/CDCTL/CDCTL.c **** cdn_ns_t *CDCTL_GetNamespace(void)
+ 119:componen/CDCTL/CDCTL.c **** {
+ 776              		.loc 1 119 1 is_stmt 1 view -0
+ 777              		.cfi_startproc
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 22
+
+
+ 778              		@ args = 0, pretend = 0, frame = 0
+ 779              		@ frame_needed = 0, uses_anonymous_args = 0
+ 780              		@ link register save eliminated.
+ 120:componen/CDCTL/CDCTL.c ****     return &cdn_ns;
+ 781              		.loc 1 120 5 view .LVU175
+ 121:componen/CDCTL/CDCTL.c **** }
+ 782              		.loc 1 121 1 is_stmt 0 view .LVU176
+ 783 0000 0048     		ldr	r0, .L38
+ 784 0002 7047     		bx	lr
+ 785              	.L39:
+ 786              		.align	2
+ 787              	.L38:
+ 788 0004 00000000 		.word	cdn_ns
+ 789              		.cfi_endproc
+ 790              	.LFE370:
+ 792              		.section	.bss.sock_info,"aw",%nobits
+ 793              		.align	2
+ 796              	sock_info:
+ 797 0000 00000000 		.space	28
+ 797      00000000 
+ 797      00000000 
+ 797      00000000 
+ 797      00000000 
+ 798              		.section	.data.cdctl_cfg,"aw"
+ 799              		.align	2
+ 802              	cdctl_cfg:
+ 803 0000 FE       		.byte	-2
+ 804 0001 000000   		.space	3
+ 805 0004 00C20100 		.word	115200
+ 806 0008 00C20100 		.word	115200
+ 807 000c FFFF     		.ascii	"\377\377"
+ 808 000e 01       		.byte	1
+ 809 000f 00       		.space	1
+ 810 0010 1400     		.short	20
+ 811 0012 C800     		.short	200
+ 812 0014 01       		.byte	1
+ 813 0015 000000   		.space	3
+ 814              		.section	.bss.cdn_ns,"aw",%nobits
+ 815              		.align	2
+ 818              	cdn_ns:
+ 819 0000 00000000 		.space	32
+ 819      00000000 
+ 819      00000000 
+ 819      00000000 
+ 819      00000000 
+ 820              		.section	.bss.cdctl_dev,"aw",%nobits
+ 821              		.align	2
+ 824              	cdctl_dev:
+ 825 0000 00000000 		.space	112
+ 825      00000000 
+ 825      00000000 
+ 825      00000000 
+ 825      00000000 
+ 826              		.section	.bss.packet_free_head,"aw",%nobits
+ 827              		.align	2
+ 830              	packet_free_head:
+ 831 0000 00000000 		.space	12
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 23
+
+
+ 831      00000000 
+ 831      00000000 
+ 832              		.section	.bss.packet_alloc,"aw",%nobits
+ 833              		.align	2
+ 836              	packet_alloc:
+ 837 0000 00000000 		.space	2160
+ 837      00000000 
+ 837      00000000 
+ 837      00000000 
+ 837      00000000 
+ 838              		.section	.bss.frame_free_head,"aw",%nobits
+ 839              		.align	2
+ 842              	frame_free_head:
+ 843 0000 00000000 		.space	12
+ 843      00000000 
+ 843      00000000 
+ 844              		.section	.bss.frame_alloc,"aw",%nobits
+ 845              		.align	2
+ 848              	frame_alloc:
+ 849 0000 00000000 		.space	15600
+ 849      00000000 
+ 849      00000000 
+ 849      00000000 
+ 849      00000000 
+ 850              		.section	.data.cd_spi,"aw"
+ 851              		.align	2
+ 854              	cd_spi:
+ 855 0000 00380040 		.word	1073756160
+ 856 0004 00000000 		.word	cd_cs
+ 857 0008 00040240 		.word	1073873920
+ 858 000c 08040240 		.word	1073873928
+ 859 0010 1C040240 		.word	1073873948
+ 860 0014 02000000 		.word	2
+ 861 0018 00000000 		.space	4
+ 862              		.section	.data.cd_cs,"aw"
+ 863              		.align	2
+ 866              	cd_cs:
+ 867 0000 00040048 		.word	1207960576
+ 868 0004 0010     		.short	4096
+ 869 0006 0000     		.space	2
+ 870              		.section	.data.cd_int,"aw"
+ 871              		.align	2
+ 874              	cd_int:
+ 875 0000 00080048 		.word	1207961600
+ 876 0004 4000     		.short	64
+ 877 0006 0000     		.space	2
+ 878              		.text
+ 879              	.Letext0:
+ 880              		.file 5 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 881              		.file 6 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 882              		.file 7 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 883              		.file 8 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 884              		.file 9 "componen/cdnet/dev/cdbus.h"
+ 885              		.file 10 "componen/cdnet/parser/cdnet.h"
+ 886              		.file 11 "componen/CDCTL/../cdnet/dev/cdctl_it.h"
+ 887              		.file 12 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/..
+ 888              		.file 13 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/..
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 24
+
+
+ 889              		.file 14 "componen/CDCTL/../Debug/Debug.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 25
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 CDCTL.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:21     .text.cdn_pkt_free:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:26     .text.cdn_pkt_free:00000000 cdn_pkt_free
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:166    .text.cdn_pkt_prepare:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:171    .text.cdn_pkt_prepare:00000000 cdn_pkt_prepare
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:237    .rodata.cdctl_service_routine.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:244    .text.cdctl_service_routine:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:249    .text.cdctl_service_routine:00000000 cdctl_service_routine
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:344    .text.cdctl_service_routine:00000064 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:818    .bss.cdn_ns:00000000 cdn_ns
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:796    .bss.sock_info:00000000 sock_info
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:352    .rodata.CDCTL_Init.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:369    .text.CDCTL_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:375    .text.CDCTL_Init:00000000 CDCTL_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:639    .text.CDCTL_Init:000000d8 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:842    .bss.frame_free_head:00000000 frame_free_head
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:830    .bss.packet_free_head:00000000 packet_free_head
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:848    .bss.frame_alloc:00000000 frame_alloc
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:836    .bss.packet_alloc:00000000 packet_alloc
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:854    .data.cd_spi:00000000 cd_spi
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:802    .data.cdctl_cfg:00000000 cdctl_cfg
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:824    .bss.cdctl_dev:00000000 cdctl_dev
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:874    .data.cd_int:00000000 cd_int
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:658    .text.CDCTL_Routine:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:664    .text.CDCTL_Routine:00000000 CDCTL_Routine
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:687    .text.CDCTL_Routine:00000010 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:692    .text.CDCTL_EXTI_IRQHandler:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:698    .text.CDCTL_EXTI_IRQHandler:00000000 CDCTL_EXTI_IRQHandler
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:722    .text.CDCTL_EXTI_IRQHandler:00000010 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:728    .text.CDCTL_DMA_RX_IRQHandler:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:734    .text.CDCTL_DMA_RX_IRQHandler:00000000 CDCTL_DMA_RX_IRQHandler
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:762    .text.CDCTL_DMA_RX_IRQHandler:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:768    .text.CDCTL_GetNamespace:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:774    .text.CDCTL_GetNamespace:00000000 CDCTL_GetNamespace
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:788    .text.CDCTL_GetNamespace:00000004 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:793    .bss.sock_info:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:799    .data.cdctl_cfg:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:815    .bss.cdn_ns:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:821    .bss.cdctl_dev:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:827    .bss.packet_free_head:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:833    .bss.packet_alloc:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:839    .bss.frame_free_head:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:845    .bss.frame_alloc:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:851    .data.cd_spi:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:866    .data.cd_cs:00000000 cd_cs
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:863    .data.cd_cs:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s:871    .data.cd_int:00000000 $d
+
+UNDEFINED SYMBOLS
+list_put
+cdn_route
+cdn_hdr_size_pkt
+cdn_sock_recvfrom
+Debug
+cdn_sock_sendto
+cdn_init_ns
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccsQSqvQ.s 			page 26
+
+
+spi_wr_init
+cdctl_dev_init
+cdn_add_intf
+cdn_sock_bind
+printf
+cdn_routine
+cdctl_int_isr
+cdctl_spi_isr

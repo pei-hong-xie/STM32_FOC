@@ -1,0 +1,2143 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"cdnet_core.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/core/cdnet_core.c"
+  20              		.section	.text.cdn_sock_search,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	cdn_sock_search:
+  27              	.LVL0:
+  28              	.LFB365:
+   1:componen/cdnet/core/cdnet_core.c **** /*
+   2:componen/cdnet/core/cdnet_core.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/core/cdnet_core.c ****  *
+   4:componen/cdnet/core/cdnet_core.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/core/cdnet_core.c ****  * All rights reserved.
+   6:componen/cdnet/core/cdnet_core.c ****  *
+   7:componen/cdnet/core/cdnet_core.c ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/core/cdnet_core.c ****  */
+   9:componen/cdnet/core/cdnet_core.c **** 
+  10:componen/cdnet/core/cdnet_core.c **** #include "cdnet_core.h"
+  11:componen/cdnet/core/cdnet_core.c **** #include "cd_debug.h"
+  12:componen/cdnet/core/cdnet_core.c **** 
+  13:componen/cdnet/core/cdnet_core.c **** 
+  14:componen/cdnet/core/cdnet_core.c **** // simplified for basic use, override for full processing
+  15:componen/cdnet/core/cdnet_core.c **** __weak cdn_intf_t *cdn_route(cdn_ns_t *ns, cdn_pkt_t *pkt)
+  16:componen/cdnet/core/cdnet_core.c **** {
+  17:componen/cdnet/core/cdnet_core.c ****     cdn_intf_t *intf = &ns->intfs[0];
+  18:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[0] = pkt->dst.addr[0] != 0xf0 ? pkt->dst.addr[0] : 0x80; // or 0xa0
+  19:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[1] = intf->net;
+  20:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[2] = intf->mac;
+  21:componen/cdnet/core/cdnet_core.c ****     pkt->_s_mac = intf->mac;
+  22:componen/cdnet/core/cdnet_core.c ****     pkt->_d_mac = pkt->dst.addr[2]; // or default route for unique local
+  23:componen/cdnet/core/cdnet_core.c ****     return intf;
+  24:componen/cdnet/core/cdnet_core.c **** }
+  25:componen/cdnet/core/cdnet_core.c **** 
+  26:componen/cdnet/core/cdnet_core.c **** static cdn_sock_t *cdn_sock_search(cdn_ns_t *ns, uint16_t port)
+  27:componen/cdnet/core/cdnet_core.c **** {
+  29              		.loc 1 27 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 2
+
+
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  28:componen/cdnet/core/cdnet_core.c ****     list_node_t *pos;
+  34              		.loc 1 28 5 view .LVU1
+  29:componen/cdnet/core/cdnet_core.c ****     list_for_each_ro(&ns->socks, pos) {
+  35              		.loc 1 29 5 view .LVU2
+  36 0000 8068     		ldr	r0, [r0, #8]
+  37              	.LVL1:
+  38              		.loc 1 29 5 is_stmt 0 view .LVU3
+  39 0002 00E0     		b	.L2
+  40              	.LVL2:
+  41              	.L5:
+  42              		.loc 1 29 5 is_stmt 1 view .LVU4
+  43              		.loc 1 29 5 is_stmt 0 discriminator 2 view .LVU5
+  44 0004 0068     		ldr	r0, [r0]
+  45              	.LVL3:
+  46              	.L2:
+  47              		.loc 1 29 5 is_stmt 1 discriminator 6 view .LVU6
+  48 0006 10B1     		cbz	r0, .L1
+  49              	.LBB53:
+  30:componen/cdnet/core/cdnet_core.c ****         cdn_sock_t *sock = list_entry(pos, cdn_sock_t);
+  50              		.loc 1 30 9 view .LVU7
+  51              	.LVL4:
+  31:componen/cdnet/core/cdnet_core.c ****         if (sock->port == port) {
+  52              		.loc 1 31 9 view .LVU8
+  53              		.loc 1 31 17 is_stmt 0 view .LVU9
+  54 0008 0389     		ldrh	r3, [r0, #8]
+  55              		.loc 1 31 12 view .LVU10
+  56 000a 8B42     		cmp	r3, r1
+  57 000c FAD1     		bne	.L5
+  58              	.LVL5:
+  59              	.L1:
+  60              		.loc 1 31 12 view .LVU11
+  61              	.LBE53:
+  32:componen/cdnet/core/cdnet_core.c ****             return sock;
+  33:componen/cdnet/core/cdnet_core.c ****         }
+  34:componen/cdnet/core/cdnet_core.c ****     }
+  35:componen/cdnet/core/cdnet_core.c ****     return NULL;
+  36:componen/cdnet/core/cdnet_core.c **** }
+  62              		.loc 1 36 1 view .LVU12
+  63 000e 7047     		bx	lr
+  64              		.cfi_endproc
+  65              	.LFE365:
+  67              		.section	.text.cdn_frame_r,"ax",%progbits
+  68              		.align	1
+  69              		.syntax unified
+  70              		.thumb
+  71              		.thumb_func
+  73              	cdn_frame_r:
+  74              	.LVL6:
+  75              	.LFB360:
+  76              		.file 2 "componen/cdnet/parser/cdnet.h"
+   1:componen/cdnet/parser/cdnet.h **** /*
+   2:componen/cdnet/parser/cdnet.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/parser/cdnet.h ****  *
+   4:componen/cdnet/parser/cdnet.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/parser/cdnet.h ****  * All rights reserved.
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 3
+
+
+   6:componen/cdnet/parser/cdnet.h ****  *
+   7:componen/cdnet/parser/cdnet.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/parser/cdnet.h ****  */
+   9:componen/cdnet/parser/cdnet.h **** 
+  10:componen/cdnet/parser/cdnet.h **** #ifndef __CDNET_H__
+  11:componen/cdnet/parser/cdnet.h **** #define __CDNET_H__
+  12:componen/cdnet/parser/cdnet.h **** 
+  13:componen/cdnet/parser/cdnet.h **** #include "cd_utils.h"
+  14:componen/cdnet/parser/cdnet.h **** #include "cd_list.h"
+  15:componen/cdnet/parser/cdnet.h **** 
+  16:componen/cdnet/parser/cdnet.h **** #ifndef cdn_assert
+  17:componen/cdnet/parser/cdnet.h **** #define CDN_ERR_ASSERT  -1
+  18:componen/cdnet/parser/cdnet.h **** #define cdn_assert(expr) { if (!(expr)) return CDN_ERR_ASSERT; }
+  19:componen/cdnet/parser/cdnet.h **** #endif
+  20:componen/cdnet/parser/cdnet.h **** 
+  21:componen/cdnet/parser/cdnet.h **** #if __BYTE_ORDER != __LITTLE_ENDIAN
+  22:componen/cdnet/parser/cdnet.h **** #error "This library currently only supports little-endian"
+  23:componen/cdnet/parser/cdnet.h **** #endif
+  24:componen/cdnet/parser/cdnet.h **** 
+  25:componen/cdnet/parser/cdnet.h **** typedef enum {
+  26:componen/cdnet/parser/cdnet.h ****     CDN_MULTI_NONE = 0,
+  27:componen/cdnet/parser/cdnet.h ****     CDN_MULTI_CAST,
+  28:componen/cdnet/parser/cdnet.h ****     CDN_MULTI_NET,
+  29:componen/cdnet/parser/cdnet.h ****     CDN_MULTI_CAST_NET
+  30:componen/cdnet/parser/cdnet.h **** } cdn_multi_t;
+  31:componen/cdnet/parser/cdnet.h **** 
+  32:componen/cdnet/parser/cdnet.h **** 
+  33:componen/cdnet/parser/cdnet.h **** typedef struct {
+  34:componen/cdnet/parser/cdnet.h ****     uint8_t  addr[3]; // [type, net, mac] or [type, mh, ml]
+  35:componen/cdnet/parser/cdnet.h ****     uint16_t port;
+  36:componen/cdnet/parser/cdnet.h **** } cdn_sockaddr_t;
+  37:componen/cdnet/parser/cdnet.h **** 
+  38:componen/cdnet/parser/cdnet.h **** 
+  39:componen/cdnet/parser/cdnet.h **** #ifndef CDN_MAX_DAT
+  40:componen/cdnet/parser/cdnet.h **** #define CDN_MAX_DAT         252      // allow smaller sizes to save memory
+  41:componen/cdnet/parser/cdnet.h **** #endif
+  42:componen/cdnet/parser/cdnet.h **** 
+  43:componen/cdnet/parser/cdnet.h **** #define CDN_CONF_NOT_FREE   (1 << 0) // not free packet after transmit
+  44:componen/cdnet/parser/cdnet.h **** 
+  45:componen/cdnet/parser/cdnet.h **** #define CDN_RET_FMT_ERR     (1 << 1)
+  46:componen/cdnet/parser/cdnet.h **** #define CDN_RET_ROUTE_ERR   (1 << 2)
+  47:componen/cdnet/parser/cdnet.h **** 
+  48:componen/cdnet/parser/cdnet.h **** typedef struct {
+  49:componen/cdnet/parser/cdnet.h ****     list_node_t     node;
+  50:componen/cdnet/parser/cdnet.h ****     uint8_t         _s_mac;
+  51:componen/cdnet/parser/cdnet.h ****     uint8_t         _d_mac;
+  52:componen/cdnet/parser/cdnet.h ****     uint8_t         _l_net; // local net
+  53:componen/cdnet/parser/cdnet.h **** 
+  54:componen/cdnet/parser/cdnet.h ****     uint8_t         conf;
+  55:componen/cdnet/parser/cdnet.h ****     uint8_t         ret;    // bit7: 0: init, 1: finished (bit6~0: error code)
+  56:componen/cdnet/parser/cdnet.h **** 
+  57:componen/cdnet/parser/cdnet.h ****     cdn_sockaddr_t  src;
+  58:componen/cdnet/parser/cdnet.h ****     cdn_sockaddr_t  dst;
+  59:componen/cdnet/parser/cdnet.h **** 
+  60:componen/cdnet/parser/cdnet.h ****     cd_frame_t      *frm;
+  61:componen/cdnet/parser/cdnet.h ****     uint8_t         *dat;
+  62:componen/cdnet/parser/cdnet.h ****     uint8_t         len;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 4
+
+
+  63:componen/cdnet/parser/cdnet.h **** } cdn_pkt_t;
+  64:componen/cdnet/parser/cdnet.h **** 
+  65:componen/cdnet/parser/cdnet.h **** #ifdef CDN_IRQ_SAFE
+  66:componen/cdnet/parser/cdnet.h **** #define cdn_list_get(head)               list_get_entry_it(head, cdn_pkt_t)
+  67:componen/cdnet/parser/cdnet.h **** #define cdn_list_put(head, frm)          list_put_it(head, &(frm)->node)
+  68:componen/cdnet/parser/cdnet.h **** #elif !defined(CDN_USER_LIST)
+  69:componen/cdnet/parser/cdnet.h **** #define cdn_list_get(head)               list_get_entry(head, cdn_pkt_t)
+  70:componen/cdnet/parser/cdnet.h **** #define cdn_list_put(head, frm)          list_put(head, &(frm)->node)
+  71:componen/cdnet/parser/cdnet.h **** #endif
+  72:componen/cdnet/parser/cdnet.h **** 
+  73:componen/cdnet/parser/cdnet.h **** int cdn_hdr_size_pkt(const cdn_pkt_t *pkt);
+  74:componen/cdnet/parser/cdnet.h **** int cdn_hdr_size_frm(const cd_frame_t *frm);
+  75:componen/cdnet/parser/cdnet.h **** 
+  76:componen/cdnet/parser/cdnet.h **** int cdn0_hdr_w(const cdn_pkt_t *pkt, uint8_t *hdr);
+  77:componen/cdnet/parser/cdnet.h **** int cdn0_hdr_r(cdn_pkt_t *pkt, const uint8_t *hdr);
+  78:componen/cdnet/parser/cdnet.h **** int cdn1_hdr_w(const cdn_pkt_t *pkt, uint8_t *hdr);
+  79:componen/cdnet/parser/cdnet.h **** int cdn1_hdr_r(cdn_pkt_t *pkt, const uint8_t *hdr);
+  80:componen/cdnet/parser/cdnet.h **** 
+  81:componen/cdnet/parser/cdnet.h **** int cdn0_frame_w(cdn_pkt_t *pkt);
+  82:componen/cdnet/parser/cdnet.h **** int cdn0_frame_r(cdn_pkt_t *pkt);
+  83:componen/cdnet/parser/cdnet.h **** int cdn1_frame_w(cdn_pkt_t *pkt);
+  84:componen/cdnet/parser/cdnet.h **** int cdn1_frame_r(cdn_pkt_t *pkt);
+  85:componen/cdnet/parser/cdnet.h **** 
+  86:componen/cdnet/parser/cdnet.h **** static inline void cdn_set_addr(uint8_t *addr, uint8_t a0, uint8_t a1, uint8_t a2)
+  87:componen/cdnet/parser/cdnet.h **** {
+  88:componen/cdnet/parser/cdnet.h ****     addr[0] = a0;
+  89:componen/cdnet/parser/cdnet.h ****     addr[1] = a1;
+  90:componen/cdnet/parser/cdnet.h ****     addr[2] = a2;
+  91:componen/cdnet/parser/cdnet.h **** }
+  92:componen/cdnet/parser/cdnet.h **** 
+  93:componen/cdnet/parser/cdnet.h **** static inline int cdn_frame_w(cdn_pkt_t *pkt)
+  94:componen/cdnet/parser/cdnet.h **** {
+  95:componen/cdnet/parser/cdnet.h ****     if (pkt->src.addr[0] == 0x10) // localhost
+  96:componen/cdnet/parser/cdnet.h ****         return -1;
+  97:componen/cdnet/parser/cdnet.h ****     if (pkt->src.addr[0] == 0x00)
+  98:componen/cdnet/parser/cdnet.h ****         return cdn0_frame_w(pkt);
+  99:componen/cdnet/parser/cdnet.h ****     return cdn1_frame_w(pkt);
+ 100:componen/cdnet/parser/cdnet.h **** }
+ 101:componen/cdnet/parser/cdnet.h **** 
+ 102:componen/cdnet/parser/cdnet.h **** static inline int cdn_frame_r(cdn_pkt_t *pkt)
+ 103:componen/cdnet/parser/cdnet.h **** {
+  77              		.loc 2 103 1 is_stmt 1 view -0
+  78              		.cfi_startproc
+  79              		@ args = 0, pretend = 0, frame = 0
+  80              		@ frame_needed = 0, uses_anonymous_args = 0
+  81              		.loc 2 103 1 is_stmt 0 view .LVU14
+  82 0000 08B5     		push	{r3, lr}
+  83              	.LCFI0:
+  84              		.cfi_def_cfa_offset 8
+  85              		.cfi_offset 3, -8
+  86              		.cfi_offset 14, -4
+ 104:componen/cdnet/parser/cdnet.h ****     if (pkt->frm->dat[3] & 0x80)
+  87              		.loc 2 104 5 is_stmt 1 view .LVU15
+  88              		.loc 2 104 12 is_stmt 0 view .LVU16
+  89 0002 8369     		ldr	r3, [r0, #24]
+  90              		.loc 2 104 9 view .LVU17
+  91 0004 93F90730 		ldrsb	r3, [r3, #7]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 5
+
+
+  92              		.loc 2 104 8 view .LVU18
+  93 0008 002B     		cmp	r3, #0
+  94 000a 02DB     		blt	.L10
+ 105:componen/cdnet/parser/cdnet.h ****         return cdn1_frame_r(pkt);
+ 106:componen/cdnet/parser/cdnet.h ****     return cdn0_frame_r(pkt);
+  95              		.loc 2 106 5 is_stmt 1 view .LVU19
+  96              		.loc 2 106 12 is_stmt 0 view .LVU20
+  97 000c FFF7FEFF 		bl	cdn0_frame_r
+  98              	.LVL7:
+  99              	.L6:
+ 107:componen/cdnet/parser/cdnet.h **** }
+ 100              		.loc 2 107 1 view .LVU21
+ 101 0010 08BD     		pop	{r3, pc}
+ 102              	.LVL8:
+ 103              	.L10:
+ 105:componen/cdnet/parser/cdnet.h ****         return cdn1_frame_r(pkt);
+ 104              		.loc 2 105 9 is_stmt 1 view .LVU22
+ 105:componen/cdnet/parser/cdnet.h ****         return cdn1_frame_r(pkt);
+ 105              		.loc 2 105 16 is_stmt 0 view .LVU23
+ 106 0012 FFF7FEFF 		bl	cdn1_frame_r
+ 107              	.LVL9:
+ 105:componen/cdnet/parser/cdnet.h ****         return cdn1_frame_r(pkt);
+ 108              		.loc 2 105 16 view .LVU24
+ 109 0016 FBE7     		b	.L6
+ 110              		.cfi_endproc
+ 111              	.LFE360:
+ 113              		.section	.text.cdn_pkt_free,"ax",%progbits
+ 114              		.align	1
+ 115              		.syntax unified
+ 116              		.thumb
+ 117              		.thumb_func
+ 119              	cdn_pkt_free:
+ 120              	.LVL10:
+ 121              	.LFB363:
+ 122              		.file 3 "componen/cdnet/core/cdnet_core.h"
+   1:componen/cdnet/core/cdnet_core.h **** /*
+   2:componen/cdnet/core/cdnet_core.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/core/cdnet_core.h ****  *
+   4:componen/cdnet/core/cdnet_core.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/core/cdnet_core.h ****  * All rights reserved.
+   6:componen/cdnet/core/cdnet_core.h ****  *
+   7:componen/cdnet/core/cdnet_core.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/core/cdnet_core.h ****  */
+   9:componen/cdnet/core/cdnet_core.h **** 
+  10:componen/cdnet/core/cdnet_core.h **** #ifndef __CDNET_CORE_H__
+  11:componen/cdnet/core/cdnet_core.h **** #define __CDNET_CORE_H__
+  12:componen/cdnet/core/cdnet_core.h **** 
+  13:componen/cdnet/core/cdnet_core.h **** #include "cdbus.h"
+  14:componen/cdnet/core/cdnet_core.h **** #include "cdnet.h"
+  15:componen/cdnet/core/cdnet_core.h **** 
+  16:componen/cdnet/core/cdnet_core.h **** #ifndef CDN_INTF_MAX
+  17:componen/cdnet/core/cdnet_core.h **** #define CDN_INTF_MAX            1
+  18:componen/cdnet/core/cdnet_core.h **** #endif
+  19:componen/cdnet/core/cdnet_core.h **** 
+  20:componen/cdnet/core/cdnet_core.h **** struct _cdn_ns;
+  21:componen/cdnet/core/cdnet_core.h **** 
+  22:componen/cdnet/core/cdnet_core.h **** typedef struct {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 6
+
+
+  23:componen/cdnet/core/cdnet_core.h ****     list_node_t     node;
+  24:componen/cdnet/core/cdnet_core.h ****     struct _cdn_ns  *ns;        // cdn_ns_t
+  25:componen/cdnet/core/cdnet_core.h ****     uint16_t        port;
+  26:componen/cdnet/core/cdnet_core.h ****     list_head_t     rx_head;
+  27:componen/cdnet/core/cdnet_core.h ****     bool            tx_only;
+  28:componen/cdnet/core/cdnet_core.h **** } cdn_sock_t;
+  29:componen/cdnet/core/cdnet_core.h **** 
+  30:componen/cdnet/core/cdnet_core.h **** typedef struct {
+  31:componen/cdnet/core/cdnet_core.h ****     cd_dev_t       *dev;
+  32:componen/cdnet/core/cdnet_core.h **** 
+  33:componen/cdnet/core/cdnet_core.h ****     // interface address
+  34:componen/cdnet/core/cdnet_core.h ****     uint8_t         net;
+  35:componen/cdnet/core/cdnet_core.h ****     uint8_t         mac;
+  36:componen/cdnet/core/cdnet_core.h **** } cdn_intf_t;
+  37:componen/cdnet/core/cdnet_core.h **** 
+  38:componen/cdnet/core/cdnet_core.h **** typedef struct _cdn_ns {
+  39:componen/cdnet/core/cdnet_core.h ****     list_head_t     *free_pkt;
+  40:componen/cdnet/core/cdnet_core.h ****     list_head_t     *free_frm;
+  41:componen/cdnet/core/cdnet_core.h ****     list_head_t     socks;
+  42:componen/cdnet/core/cdnet_core.h ****     cdn_intf_t      intfs[CDN_INTF_MAX];
+  43:componen/cdnet/core/cdnet_core.h ****     cdn_pkt_t       *rx_tmp;
+  44:componen/cdnet/core/cdnet_core.h **** } cdn_ns_t; // name space
+  45:componen/cdnet/core/cdnet_core.h **** 
+  46:componen/cdnet/core/cdnet_core.h **** 
+  47:componen/cdnet/core/cdnet_core.h **** cdn_intf_t *cdn_route(cdn_ns_t *ns, cdn_pkt_t *pkt); // set _s_mac, _d_mac
+  48:componen/cdnet/core/cdnet_core.h **** int cdn_send_frame(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  49:componen/cdnet/core/cdnet_core.h **** int cdn_send_pkt(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  50:componen/cdnet/core/cdnet_core.h **** 
+  51:componen/cdnet/core/cdnet_core.h **** int cdn_sock_bind(cdn_sock_t *sock);
+  52:componen/cdnet/core/cdnet_core.h **** int cdn_sock_sendto(cdn_sock_t *sock, cdn_pkt_t *pkt);
+  53:componen/cdnet/core/cdnet_core.h **** cdn_pkt_t *cdn_sock_recvfrom(cdn_sock_t *sock);
+  54:componen/cdnet/core/cdnet_core.h **** 
+  55:componen/cdnet/core/cdnet_core.h **** void cdn_routine(cdn_ns_t *ns);
+  56:componen/cdnet/core/cdnet_core.h **** void cdn_init_ns(cdn_ns_t *ns, list_head_t *free_pkt, list_head_t *free_frm);
+  57:componen/cdnet/core/cdnet_core.h **** int cdn_add_intf(cdn_ns_t *ns, cd_dev_t *dev, uint8_t net, uint8_t mac);
+  58:componen/cdnet/core/cdnet_core.h **** 
+  59:componen/cdnet/core/cdnet_core.h **** 
+  60:componen/cdnet/core/cdnet_core.h **** static inline void cdn_pkt_prepare(cdn_sock_t *sock, cdn_pkt_t *pkt)
+  61:componen/cdnet/core/cdnet_core.h **** {
+  62:componen/cdnet/core/cdnet_core.h ****     pkt->src.port = sock->port;
+  63:componen/cdnet/core/cdnet_core.h ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+  64:componen/cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3;
+  65:componen/cdnet/core/cdnet_core.h ****     } else {
+  66:componen/cdnet/core/cdnet_core.h ****         cdn_route(sock->ns, pkt);
+  67:componen/cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+  68:componen/cdnet/core/cdnet_core.h ****     }
+  69:componen/cdnet/core/cdnet_core.h **** }
+  70:componen/cdnet/core/cdnet_core.h **** 
+  71:componen/cdnet/core/cdnet_core.h **** static inline cdn_pkt_t *cdn_pkt_alloc(cdn_ns_t *ns)
+  72:componen/cdnet/core/cdnet_core.h **** {
+  73:componen/cdnet/core/cdnet_core.h ****     cd_frame_t *frame = cd_list_get(ns->free_frm);
+  74:componen/cdnet/core/cdnet_core.h ****     if (!frame)
+  75:componen/cdnet/core/cdnet_core.h ****         return NULL;
+  76:componen/cdnet/core/cdnet_core.h ****     cdn_pkt_t *pkt = cdn_list_get(ns->free_pkt);
+  77:componen/cdnet/core/cdnet_core.h ****     if (!pkt) {
+  78:componen/cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, frame);
+  79:componen/cdnet/core/cdnet_core.h ****         return NULL;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 7
+
+
+  80:componen/cdnet/core/cdnet_core.h ****     }
+  81:componen/cdnet/core/cdnet_core.h ****     memset(pkt, 0, sizeof(cdn_pkt_t));
+  82:componen/cdnet/core/cdnet_core.h ****     pkt->frm = frame;
+  83:componen/cdnet/core/cdnet_core.h ****     return pkt;
+  84:componen/cdnet/core/cdnet_core.h **** }
+  85:componen/cdnet/core/cdnet_core.h **** 
+  86:componen/cdnet/core/cdnet_core.h **** static inline void cdn_pkt_free(cdn_ns_t *ns, cdn_pkt_t *pkt)
+  87:componen/cdnet/core/cdnet_core.h **** {
+ 123              		.loc 3 87 1 is_stmt 1 view -0
+ 124              		.cfi_startproc
+ 125              		@ args = 0, pretend = 0, frame = 0
+ 126              		@ frame_needed = 0, uses_anonymous_args = 0
+ 127              		.loc 3 87 1 is_stmt 0 view .LVU26
+ 128 0000 70B5     		push	{r4, r5, r6, lr}
+ 129              	.LCFI1:
+ 130              		.cfi_def_cfa_offset 16
+ 131              		.cfi_offset 4, -16
+ 132              		.cfi_offset 5, -12
+ 133              		.cfi_offset 6, -8
+ 134              		.cfi_offset 14, -4
+ 135 0002 0546     		mov	r5, r0
+ 136 0004 0C46     		mov	r4, r1
+  88:componen/cdnet/core/cdnet_core.h ****     if (pkt->frm) {
+ 137              		.loc 3 88 5 is_stmt 1 view .LVU27
+ 138              		.loc 3 88 12 is_stmt 0 view .LVU28
+ 139 0006 8969     		ldr	r1, [r1, #24]
+ 140              	.LVL11:
+ 141              		.loc 3 88 8 view .LVU29
+ 142 0008 49B1     		cbz	r1, .L12
+  89:componen/cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, pkt->frm);
+ 143              		.loc 3 89 9 is_stmt 1 view .LVU30
+ 144 000a 4068     		ldr	r0, [r0, #4]
+ 145              	.LVL12:
+ 146              	.LBB54:
+ 147              	.LBI54:
+ 148              		.file 4 "componen/cdnet/utils/cd_list.h"
+   1:componen/cdnet/utils/cd_list.h **** /*
+   2:componen/cdnet/utils/cd_list.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/utils/cd_list.h ****  *
+   4:componen/cdnet/utils/cd_list.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/utils/cd_list.h ****  * All rights reserved.
+   6:componen/cdnet/utils/cd_list.h ****  *
+   7:componen/cdnet/utils/cd_list.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/utils/cd_list.h ****  */
+   9:componen/cdnet/utils/cd_list.h **** 
+  10:componen/cdnet/utils/cd_list.h **** #ifndef __CD_LIST_H__
+  11:componen/cdnet/utils/cd_list.h **** #define __CD_LIST_H__
+  12:componen/cdnet/utils/cd_list.h **** 
+  13:componen/cdnet/utils/cd_list.h **** typedef struct list_node {
+  14:componen/cdnet/utils/cd_list.h ****    struct list_node *next;
+  15:componen/cdnet/utils/cd_list.h **** } list_node_t;
+  16:componen/cdnet/utils/cd_list.h **** 
+  17:componen/cdnet/utils/cd_list.h **** typedef struct {
+  18:componen/cdnet/utils/cd_list.h ****     list_node_t *first;
+  19:componen/cdnet/utils/cd_list.h ****     list_node_t *last;
+  20:componen/cdnet/utils/cd_list.h ****     uint32_t    len;
+  21:componen/cdnet/utils/cd_list.h **** } list_head_t;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 8
+
+
+  22:componen/cdnet/utils/cd_list.h **** 
+  23:componen/cdnet/utils/cd_list.h **** 
+  24:componen/cdnet/utils/cd_list.h **** list_node_t *list_get(list_head_t *head);
+  25:componen/cdnet/utils/cd_list.h **** void list_put(list_head_t *head, list_node_t *node);
+  26:componen/cdnet/utils/cd_list.h **** 
+  27:componen/cdnet/utils/cd_list.h **** list_node_t *list_get_last(list_head_t *head);
+  28:componen/cdnet/utils/cd_list.h **** void list_put_begin(list_head_t *head, list_node_t *node);
+  29:componen/cdnet/utils/cd_list.h **** void list_pick(list_head_t *head, list_node_t *pre, list_node_t *node);
+  30:componen/cdnet/utils/cd_list.h **** void list_move_begin(list_head_t *head, list_node_t *pre, list_node_t *node);
+  31:componen/cdnet/utils/cd_list.h **** 
+  32:componen/cdnet/utils/cd_list.h **** 
+  33:componen/cdnet/utils/cd_list.h **** #define list_entry(ptr, type)                                   \
+  34:componen/cdnet/utils/cd_list.h ****     container_of(ptr, type, node)
+  35:componen/cdnet/utils/cd_list.h **** 
+  36:componen/cdnet/utils/cd_list.h **** #define list_entry_safe(ptr, type) ({                           \
+  37:componen/cdnet/utils/cd_list.h ****         list_node_t *__ptr = (ptr);                             \
+  38:componen/cdnet/utils/cd_list.h ****         __ptr ? container_of(__ptr, type, node) : NULL;         \
+  39:componen/cdnet/utils/cd_list.h ****     })
+  40:componen/cdnet/utils/cd_list.h **** 
+  41:componen/cdnet/utils/cd_list.h **** #define list_get_entry(head, type)                              \
+  42:componen/cdnet/utils/cd_list.h ****         list_entry_safe(list_get(head), type)
+  43:componen/cdnet/utils/cd_list.h **** 
+  44:componen/cdnet/utils/cd_list.h **** #ifdef CD_LIST_IT
+  45:componen/cdnet/utils/cd_list.h **** #define list_get_entry_it(head, type)                           \
+  46:componen/cdnet/utils/cd_list.h ****         list_entry_safe(list_get_it(head), type)
+  47:componen/cdnet/utils/cd_list.h **** #endif
+  48:componen/cdnet/utils/cd_list.h **** 
+  49:componen/cdnet/utils/cd_list.h **** #define list_for_each(head, pre, pos)                           \
+  50:componen/cdnet/utils/cd_list.h ****     for (pre = NULL, pos = (head)->first; pos != NULL;          \
+  51:componen/cdnet/utils/cd_list.h ****          pre = pos, pos = (pos ? (pos)->next : (head)->first))
+  52:componen/cdnet/utils/cd_list.h **** // you can remove a node during the loop:
+  53:componen/cdnet/utils/cd_list.h **** //      list_pick(head, pre, pos);
+  54:componen/cdnet/utils/cd_list.h **** //      pos = pre;
+  55:componen/cdnet/utils/cd_list.h **** 
+  56:componen/cdnet/utils/cd_list.h **** // read only version:
+  57:componen/cdnet/utils/cd_list.h **** #define list_for_each_ro(head, pos)                             \
+  58:componen/cdnet/utils/cd_list.h ****     for (pos = (head)->first; pos != NULL;                      \
+  59:componen/cdnet/utils/cd_list.h ****          pos = (pos ? (pos)->next : (head)->first))
+  60:componen/cdnet/utils/cd_list.h **** 
+  61:componen/cdnet/utils/cd_list.h **** #define list_head_init(head)                                    \
+  62:componen/cdnet/utils/cd_list.h ****     memset(head, 0, sizeof(list_head_t))
+  63:componen/cdnet/utils/cd_list.h **** 
+  64:componen/cdnet/utils/cd_list.h **** 
+  65:componen/cdnet/utils/cd_list.h **** #ifdef CD_LIST_IT
+  66:componen/cdnet/utils/cd_list.h **** 
+  67:componen/cdnet/utils/cd_list.h **** static inline list_node_t *list_get_it(list_head_t *head)
+  68:componen/cdnet/utils/cd_list.h **** {
+  69:componen/cdnet/utils/cd_list.h ****     uint32_t flags;
+  70:componen/cdnet/utils/cd_list.h ****     list_node_t *node;
+  71:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+  72:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+  73:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+  74:componen/cdnet/utils/cd_list.h ****     return node;
+  75:componen/cdnet/utils/cd_list.h **** }
+  76:componen/cdnet/utils/cd_list.h **** 
+  77:componen/cdnet/utils/cd_list.h **** static inline void list_put_it(list_head_t *head, list_node_t *node)
+ 149              		.loc 4 77 20 view .LVU31
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 9
+
+
+ 150              	.LBB55:
+  78:componen/cdnet/utils/cd_list.h **** {
+  79:componen/cdnet/utils/cd_list.h ****     uint32_t flags;
+ 151              		.loc 4 79 5 view .LVU32
+  80:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 152              		.loc 4 80 5 view .LVU33
+ 153              		.loc 4 80 5 view .LVU34
+ 154              	.LBB56:
+ 155              	.LBI56:
+ 156              		.file 5 "componen/cdnet/arch/stm32/arch_wrapper.h"
+   1:componen/cdnet/arch/stm32/arch_wrapper.h **** /*
+   2:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/arch/stm32/arch_wrapper.h ****  *
+   4:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/arch/stm32/arch_wrapper.h ****  * All rights reserved.
+   6:componen/cdnet/arch/stm32/arch_wrapper.h ****  *
+   7:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/arch/stm32/arch_wrapper.h ****  */
+   9:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  10:componen/cdnet/arch/stm32/arch_wrapper.h **** #ifndef __ARCH_WRAPPER_H__
+  11:componen/cdnet/arch/stm32/arch_wrapper.h **** #define __ARCH_WRAPPER_H__
+  12:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  13:componen/cdnet/arch/stm32/arch_wrapper.h **** #define local_irq_save(flags)       \
+  14:componen/cdnet/arch/stm32/arch_wrapper.h ****     do {                            \
+  15:componen/cdnet/arch/stm32/arch_wrapper.h ****         flags = _local_irq_save();  \
+  16:componen/cdnet/arch/stm32/arch_wrapper.h ****     } while (0)
+  17:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** static inline uint32_t _local_irq_save(void)
+ 157              		.loc 5 18 24 view .LVU35
+ 158              	.LBB57:
+  19:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     uint32_t flags;
+ 159              		.loc 5 20 5 view .LVU36
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 160              		.loc 5 21 5 view .LVU37
+ 161              		.syntax unified
+ 162              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 163 000c EFF31086 		    mrs r6, primask
+ 164 0010 72B6     	    cpsid i
+ 165              	@ 0 "" 2
+ 166              	.LVL13:
+  22:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+  23:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    cpsid i"
+  24:componen/cdnet/arch/stm32/arch_wrapper.h ****         : "=r" (flags) : : "memory", "cc");
+  25:componen/cdnet/arch/stm32/arch_wrapper.h ****     return flags;
+ 167              		.loc 5 25 5 view .LVU38
+ 168              		.loc 5 25 5 is_stmt 0 view .LVU39
+ 169              		.thumb
+ 170              		.syntax unified
+ 171              	.LBE57:
+ 172              	.LBE56:
+ 173              		.loc 4 80 5 is_stmt 1 discriminator 1 view .LVU40
+  81:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 174              		.loc 4 81 5 view .LVU41
+ 175 0012 FFF7FEFF 		bl	list_put
+ 176              	.LVL14:
+  82:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 10
+
+
+ 177              		.loc 4 82 5 view .LVU42
+ 178              	.LBB58:
+ 179              	.LBI58:
+  26:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+  27:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** static inline void local_irq_restore(uint32_t flags)
+ 180              		.loc 5 28 20 view .LVU43
+ 181              	.LBB59:
+  29:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+  30:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 182              		.loc 5 30 5 view .LVU44
+ 183              		.syntax unified
+ 184              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 185 0016 86F31088 		    msr primask, r6
+ 186              	@ 0 "" 2
+ 187              	.LVL15:
+ 188              		.loc 5 30 5 is_stmt 0 view .LVU45
+ 189              		.thumb
+ 190              		.syntax unified
+ 191              	.LBE59:
+ 192              	.LBE58:
+ 193              	.LBE55:
+ 194              	.LBE54:
+  90:componen/cdnet/core/cdnet_core.h ****         pkt->frm = NULL;
+ 195              		.loc 3 90 9 is_stmt 1 view .LVU46
+ 196              		.loc 3 90 18 is_stmt 0 view .LVU47
+ 197 001a 0023     		movs	r3, #0
+ 198 001c A361     		str	r3, [r4, #24]
+ 199              	.LVL16:
+ 200              	.L12:
+  91:componen/cdnet/core/cdnet_core.h ****     }
+  92:componen/cdnet/core/cdnet_core.h ****     cdn_list_put(ns->free_pkt, pkt);
+ 201              		.loc 3 92 5 is_stmt 1 view .LVU48
+ 202 001e 2868     		ldr	r0, [r5]
+ 203              	.LVL17:
+ 204              	.LBB60:
+ 205              	.LBI60:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 206              		.loc 4 77 20 view .LVU49
+ 207              	.LBB61:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 208              		.loc 4 79 5 view .LVU50
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 209              		.loc 4 80 5 view .LVU51
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 210              		.loc 4 80 5 view .LVU52
+ 211              	.LBB62:
+ 212              	.LBI62:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 213              		.loc 5 18 24 view .LVU53
+ 214              	.LBB63:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 215              		.loc 5 20 5 view .LVU54
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 216              		.loc 5 21 5 view .LVU55
+ 217              		.syntax unified
+ 218              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 11
+
+
+ 219 0020 EFF31085 		    mrs r5, primask
+ 220 0024 72B6     	    cpsid i
+ 221              	@ 0 "" 2
+ 222              	.LVL18:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 223              		.loc 5 25 5 view .LVU56
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 224              		.loc 5 25 5 is_stmt 0 view .LVU57
+ 225              		.thumb
+ 226              		.syntax unified
+ 227              	.LBE63:
+ 228              	.LBE62:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 229              		.loc 4 80 5 is_stmt 1 discriminator 1 view .LVU58
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 230              		.loc 4 81 5 view .LVU59
+ 231 0026 2146     		mov	r1, r4
+ 232 0028 FFF7FEFF 		bl	list_put
+ 233              	.LVL19:
+ 234              		.loc 4 82 5 view .LVU60
+ 235              	.LBB64:
+ 236              	.LBI64:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 237              		.loc 5 28 20 view .LVU61
+ 238              	.LBB65:
+ 239              		.loc 5 30 5 view .LVU62
+ 240              		.syntax unified
+ 241              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 242 002c 85F31088 		    msr primask, r5
+ 243              	@ 0 "" 2
+ 244              	.LVL20:
+ 245              		.loc 5 30 5 is_stmt 0 view .LVU63
+ 246              		.thumb
+ 247              		.syntax unified
+ 248              	.LBE65:
+ 249              	.LBE64:
+ 250              	.LBE61:
+ 251              	.LBE60:
+  93:componen/cdnet/core/cdnet_core.h **** }
+ 252              		.loc 3 93 1 view .LVU64
+ 253 0030 70BD     		pop	{r4, r5, r6, pc}
+ 254              		.loc 3 93 1 view .LVU65
+ 255              		.cfi_endproc
+ 256              	.LFE363:
+ 258              		.section	.text.cdn_sock_insert,"ax",%progbits
+ 259              		.align	1
+ 260              		.syntax unified
+ 261              		.thumb
+ 262              		.thumb_func
+ 264              	cdn_sock_insert:
+ 265              	.LVL21:
+ 266              	.LFB366:
+  37:componen/cdnet/core/cdnet_core.c **** 
+  38:componen/cdnet/core/cdnet_core.c **** static int cdn_sock_insert(cdn_sock_t *sock)
+  39:componen/cdnet/core/cdnet_core.c **** {
+ 267              		.loc 1 39 1 is_stmt 1 view -0
+ 268              		.cfi_startproc
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 12
+
+
+ 269              		@ args = 0, pretend = 0, frame = 0
+ 270              		@ frame_needed = 0, uses_anonymous_args = 0
+ 271              		.loc 1 39 1 is_stmt 0 view .LVU67
+ 272 0000 38B5     		push	{r3, r4, r5, lr}
+ 273              	.LCFI2:
+ 274              		.cfi_def_cfa_offset 16
+ 275              		.cfi_offset 3, -16
+ 276              		.cfi_offset 4, -12
+ 277              		.cfi_offset 5, -8
+ 278              		.cfi_offset 14, -4
+ 279 0002 0446     		mov	r4, r0
+  40:componen/cdnet/core/cdnet_core.c ****     if (cdn_sock_search(sock->ns, sock->port))
+ 280              		.loc 1 40 5 is_stmt 1 view .LVU68
+ 281              		.loc 1 40 29 is_stmt 0 view .LVU69
+ 282 0004 4568     		ldr	r5, [r0, #4]
+ 283              		.loc 1 40 9 view .LVU70
+ 284 0006 0189     		ldrh	r1, [r0, #8]
+ 285 0008 2846     		mov	r0, r5
+ 286              	.LVL22:
+ 287              		.loc 1 40 9 view .LVU71
+ 288 000a FFF7FEFF 		bl	cdn_sock_search
+ 289              	.LVL23:
+ 290              		.loc 1 40 8 discriminator 1 view .LVU72
+ 291 000e 30B9     		cbnz	r0, .L16
+  41:componen/cdnet/core/cdnet_core.c ****         return -1;
+  42:componen/cdnet/core/cdnet_core.c ****     list_put(&sock->ns->socks, &sock->node);
+ 292              		.loc 1 42 5 is_stmt 1 view .LVU73
+ 293 0010 2146     		mov	r1, r4
+ 294 0012 05F10800 		add	r0, r5, #8
+ 295 0016 FFF7FEFF 		bl	list_put
+ 296              	.LVL24:
+  43:componen/cdnet/core/cdnet_core.c ****     return 0;
+ 297              		.loc 1 43 5 view .LVU74
+ 298              		.loc 1 43 12 is_stmt 0 view .LVU75
+ 299 001a 0020     		movs	r0, #0
+ 300              	.L14:
+  44:componen/cdnet/core/cdnet_core.c **** }
+ 301              		.loc 1 44 1 view .LVU76
+ 302 001c 38BD     		pop	{r3, r4, r5, pc}
+ 303              	.LVL25:
+ 304              	.L16:
+  41:componen/cdnet/core/cdnet_core.c ****         return -1;
+ 305              		.loc 1 41 16 view .LVU77
+ 306 001e 4FF0FF30 		mov	r0, #-1
+ 307 0022 FBE7     		b	.L14
+ 308              		.cfi_endproc
+ 309              	.LFE366:
+ 311              		.section	.text.cdn_frame_w,"ax",%progbits
+ 312              		.align	1
+ 313              		.syntax unified
+ 314              		.thumb
+ 315              		.thumb_func
+ 317              	cdn_frame_w:
+ 318              	.LVL26:
+ 319              	.LFB359:
+  94:componen/cdnet/parser/cdnet.h ****     if (pkt->src.addr[0] == 0x10) // localhost
+ 320              		.loc 2 94 1 is_stmt 1 view -0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 13
+
+
+ 321              		.cfi_startproc
+ 322              		@ args = 0, pretend = 0, frame = 0
+ 323              		@ frame_needed = 0, uses_anonymous_args = 0
+  94:componen/cdnet/parser/cdnet.h ****     if (pkt->src.addr[0] == 0x10) // localhost
+ 324              		.loc 2 94 1 is_stmt 0 view .LVU79
+ 325 0000 08B5     		push	{r3, lr}
+ 326              	.LCFI3:
+ 327              		.cfi_def_cfa_offset 8
+ 328              		.cfi_offset 3, -8
+ 329              		.cfi_offset 14, -4
+  95:componen/cdnet/parser/cdnet.h ****         return -1;
+ 330              		.loc 2 95 5 is_stmt 1 view .LVU80
+  95:componen/cdnet/parser/cdnet.h ****         return -1;
+ 331              		.loc 2 95 22 is_stmt 0 view .LVU81
+ 332 0002 837A     		ldrb	r3, [r0, #10]	@ zero_extendqisi2
+  95:componen/cdnet/parser/cdnet.h ****         return -1;
+ 333              		.loc 2 95 8 view .LVU82
+ 334 0004 102B     		cmp	r3, #16
+ 335 0006 06D0     		beq	.L21
+  97:componen/cdnet/parser/cdnet.h ****         return cdn0_frame_w(pkt);
+ 336              		.loc 2 97 5 is_stmt 1 view .LVU83
+  97:componen/cdnet/parser/cdnet.h ****         return cdn0_frame_w(pkt);
+ 337              		.loc 2 97 8 is_stmt 0 view .LVU84
+ 338 0008 13B1     		cbz	r3, .L23
+  99:componen/cdnet/parser/cdnet.h **** }
+ 339              		.loc 2 99 5 is_stmt 1 view .LVU85
+  99:componen/cdnet/parser/cdnet.h **** }
+ 340              		.loc 2 99 12 is_stmt 0 view .LVU86
+ 341 000a FFF7FEFF 		bl	cdn1_frame_w
+ 342              	.LVL27:
+ 343              	.L18:
+ 100:componen/cdnet/parser/cdnet.h **** 
+ 344              		.loc 2 100 1 view .LVU87
+ 345 000e 08BD     		pop	{r3, pc}
+ 346              	.LVL28:
+ 347              	.L23:
+  98:componen/cdnet/parser/cdnet.h ****     return cdn1_frame_w(pkt);
+ 348              		.loc 2 98 9 is_stmt 1 view .LVU88
+  98:componen/cdnet/parser/cdnet.h ****     return cdn1_frame_w(pkt);
+ 349              		.loc 2 98 16 is_stmt 0 view .LVU89
+ 350 0010 FFF7FEFF 		bl	cdn0_frame_w
+ 351              	.LVL29:
+  98:componen/cdnet/parser/cdnet.h ****     return cdn1_frame_w(pkt);
+ 352              		.loc 2 98 16 view .LVU90
+ 353 0014 FBE7     		b	.L18
+ 354              	.LVL30:
+ 355              	.L21:
+  96:componen/cdnet/parser/cdnet.h ****     if (pkt->src.addr[0] == 0x00)
+ 356              		.loc 2 96 16 view .LVU91
+ 357 0016 4FF0FF30 		mov	r0, #-1
+ 358              	.LVL31:
+  96:componen/cdnet/parser/cdnet.h ****     if (pkt->src.addr[0] == 0x00)
+ 359              		.loc 2 96 16 view .LVU92
+ 360 001a F8E7     		b	.L18
+ 361              		.cfi_endproc
+ 362              	.LFE359:
+ 364              		.section	.text.cdn_route,"ax",%progbits
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 14
+
+
+ 365              		.align	1
+ 366              		.weak	cdn_route
+ 367              		.syntax unified
+ 368              		.thumb
+ 369              		.thumb_func
+ 371              	cdn_route:
+ 372              	.LVL32:
+ 373              	.LFB364:
+  16:componen/cdnet/core/cdnet_core.c ****     cdn_intf_t *intf = &ns->intfs[0];
+ 374              		.loc 1 16 1 is_stmt 1 view -0
+ 375              		.cfi_startproc
+ 376              		@ args = 0, pretend = 0, frame = 0
+ 377              		@ frame_needed = 0, uses_anonymous_args = 0
+ 378              		@ link register save eliminated.
+  16:componen/cdnet/core/cdnet_core.c ****     cdn_intf_t *intf = &ns->intfs[0];
+ 379              		.loc 1 16 1 is_stmt 0 view .LVU94
+ 380 0000 0346     		mov	r3, r0
+  17:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[0] = pkt->dst.addr[0] != 0xf0 ? pkt->dst.addr[0] : 0x80; // or 0xa0
+ 381              		.loc 1 17 5 is_stmt 1 view .LVU95
+  17:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[0] = pkt->dst.addr[0] != 0xf0 ? pkt->dst.addr[0] : 0x80; // or 0xa0
+ 382              		.loc 1 17 17 is_stmt 0 view .LVU96
+ 383 0002 1430     		adds	r0, r0, #20
+ 384              	.LVL33:
+  18:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[1] = intf->net;
+ 385              		.loc 1 18 5 is_stmt 1 view .LVU97
+  18:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[1] = intf->net;
+ 386              		.loc 1 18 37 is_stmt 0 view .LVU98
+ 387 0004 0A7C     		ldrb	r2, [r1, #16]	@ zero_extendqisi2
+  18:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[1] = intf->net;
+ 388              		.loc 1 18 22 view .LVU99
+ 389 0006 F02A     		cmp	r2, #240
+ 390 0008 08D0     		beq	.L26
+ 391              	.L25:
+  18:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[1] = intf->net;
+ 392              		.loc 1 18 22 discriminator 4 view .LVU100
+ 393 000a 8A72     		strb	r2, [r1, #10]
+  19:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[2] = intf->mac;
+ 394              		.loc 1 19 5 is_stmt 1 view .LVU101
+  19:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[2] = intf->mac;
+ 395              		.loc 1 19 28 is_stmt 0 view .LVU102
+ 396 000c 1A7E     		ldrb	r2, [r3, #24]	@ zero_extendqisi2
+  19:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[2] = intf->mac;
+ 397              		.loc 1 19 22 view .LVU103
+ 398 000e CA72     		strb	r2, [r1, #11]
+  20:componen/cdnet/core/cdnet_core.c ****     pkt->_s_mac = intf->mac;
+ 399              		.loc 1 20 5 is_stmt 1 view .LVU104
+  20:componen/cdnet/core/cdnet_core.c ****     pkt->_s_mac = intf->mac;
+ 400              		.loc 1 20 28 is_stmt 0 view .LVU105
+ 401 0010 5B7E     		ldrb	r3, [r3, #25]	@ zero_extendqisi2
+ 402              	.LVL34:
+  20:componen/cdnet/core/cdnet_core.c ****     pkt->_s_mac = intf->mac;
+ 403              		.loc 1 20 22 view .LVU106
+ 404 0012 0B73     		strb	r3, [r1, #12]
+  21:componen/cdnet/core/cdnet_core.c ****     pkt->_d_mac = pkt->dst.addr[2]; // or default route for unique local
+ 405              		.loc 1 21 5 is_stmt 1 view .LVU107
+  21:componen/cdnet/core/cdnet_core.c ****     pkt->_d_mac = pkt->dst.addr[2]; // or default route for unique local
+ 406              		.loc 1 21 17 is_stmt 0 view .LVU108
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 15
+
+
+ 407 0014 0B71     		strb	r3, [r1, #4]
+  22:componen/cdnet/core/cdnet_core.c ****     return intf;
+ 408              		.loc 1 22 5 is_stmt 1 view .LVU109
+  22:componen/cdnet/core/cdnet_core.c ****     return intf;
+ 409              		.loc 1 22 32 is_stmt 0 view .LVU110
+ 410 0016 8B7C     		ldrb	r3, [r1, #18]	@ zero_extendqisi2
+  22:componen/cdnet/core/cdnet_core.c ****     return intf;
+ 411              		.loc 1 22 17 view .LVU111
+ 412 0018 4B71     		strb	r3, [r1, #5]
+  23:componen/cdnet/core/cdnet_core.c **** }
+ 413              		.loc 1 23 5 is_stmt 1 view .LVU112
+  24:componen/cdnet/core/cdnet_core.c **** 
+ 414              		.loc 1 24 1 is_stmt 0 view .LVU113
+ 415 001a 7047     		bx	lr
+ 416              	.LVL35:
+ 417              	.L26:
+  18:componen/cdnet/core/cdnet_core.c ****     pkt->src.addr[1] = intf->net;
+ 418              		.loc 1 18 22 discriminator 2 view .LVU114
+ 419 001c 8022     		movs	r2, #128
+ 420 001e F4E7     		b	.L25
+ 421              		.cfi_endproc
+ 422              	.LFE364:
+ 424              		.section	.rodata.cdn_routine.str1.4,"aMS",%progbits,1
+ 425              		.align	2
+ 426              	.LC0:
+ 427 0000 573A2072 		.ascii	"W: rx: no free pkt\000"
+ 427      783A206E 
+ 427      6F206672 
+ 427      65652070 
+ 427      6B7400
+ 428 0013 00       		.align	2
+ 429              	.LC1:
+ 430 0014 563A2063 		.ascii	"V: cdn rx: no sock\000"
+ 430      646E2072 
+ 430      783A206E 
+ 430      6F20736F 
+ 430      636B00
+ 431 0027 00       		.align	2
+ 432              	.LC2:
+ 433 0028 563A2063 		.ascii	"V: cdn rx: frame err: %d\012\000"
+ 433      646E2072 
+ 433      783A2066 
+ 433      72616D65 
+ 433      20657272 
+ 434              		.section	.text.cdn_routine,"ax",%progbits
+ 435              		.align	1
+ 436              		.global	cdn_routine
+ 437              		.syntax unified
+ 438              		.thumb
+ 439              		.thumb_func
+ 441              	cdn_routine:
+ 442              	.LVL36:
+ 443              	.LFB367:
+  45:componen/cdnet/core/cdnet_core.c **** 
+  46:componen/cdnet/core/cdnet_core.c **** 
+  47:componen/cdnet/core/cdnet_core.c **** void cdn_routine(cdn_ns_t *ns)
+  48:componen/cdnet/core/cdnet_core.c **** {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 16
+
+
+ 444              		.loc 1 48 1 is_stmt 1 view -0
+ 445              		.cfi_startproc
+ 446              		@ args = 0, pretend = 0, frame = 0
+ 447              		@ frame_needed = 0, uses_anonymous_args = 0
+ 448              		.loc 1 48 1 is_stmt 0 view .LVU116
+ 449 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 450              	.LCFI4:
+ 451              		.cfi_def_cfa_offset 24
+ 452              		.cfi_offset 4, -24
+ 453              		.cfi_offset 5, -20
+ 454              		.cfi_offset 6, -16
+ 455              		.cfi_offset 7, -12
+ 456              		.cfi_offset 8, -8
+ 457              		.cfi_offset 14, -4
+ 458 0004 0446     		mov	r4, r0
+  49:componen/cdnet/core/cdnet_core.c ****     // rx
+  50:componen/cdnet/core/cdnet_core.c ****     for (int i = 0; i < CDN_INTF_MAX; i++) {
+ 459              		.loc 1 50 5 is_stmt 1 view .LVU117
+ 460              	.LBB66:
+ 461              		.loc 1 50 10 view .LVU118
+ 462              	.LVL37:
+ 463              		.loc 1 50 14 is_stmt 0 view .LVU119
+ 464 0006 0027     		movs	r7, #0
+ 465              		.loc 1 50 5 view .LVU120
+ 466 0008 12E0     		b	.L28
+ 467              	.LVL38:
+ 468              	.L36:
+ 469              	.LBB67:
+  51:componen/cdnet/core/cdnet_core.c ****         cdn_intf_t *intf = &ns->intfs[i];
+ 470              		.loc 1 51 9 is_stmt 1 view .LVU121
+  52:componen/cdnet/core/cdnet_core.c ****         cd_dev_t *dev = intf->dev;
+ 471              		.loc 1 52 9 view .LVU122
+ 472              		.loc 1 52 19 is_stmt 0 view .LVU123
+ 473 000a BB1C     		adds	r3, r7, #2
+ 474 000c 04EBC303 		add	r3, r4, r3, lsl #3
+ 475 0010 5E68     		ldr	r6, [r3, #4]
+ 476              	.LVL39:
+ 477              		.loc 1 52 19 view .LVU124
+ 478 0012 24E0     		b	.L35
+ 479              	.L38:
+ 480              	.LBB68:
+  53:componen/cdnet/core/cdnet_core.c **** 
+  54:componen/cdnet/core/cdnet_core.c ****         while (true) {
+  55:componen/cdnet/core/cdnet_core.c ****             if (!ns->rx_tmp)
+  56:componen/cdnet/core/cdnet_core.c ****                 ns->rx_tmp = cdn_list_get(ns->free_pkt);
+ 481              		.loc 1 56 17 is_stmt 1 view .LVU125
+ 482              	.LBB69:
+ 483              		.loc 1 56 30 view .LVU126
+ 484 0014 2068     		ldr	r0, [r4]
+ 485              	.LVL40:
+ 486              	.LBB70:
+ 487              	.LBI70:
+  67:componen/cdnet/utils/cd_list.h **** {
+ 488              		.loc 4 67 28 view .LVU127
+ 489              	.LBB71:
+  69:componen/cdnet/utils/cd_list.h ****     list_node_t *node;
+ 490              		.loc 4 69 5 view .LVU128
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 17
+
+
+  70:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 491              		.loc 4 70 5 view .LVU129
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 492              		.loc 4 71 5 view .LVU130
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 493              		.loc 4 71 5 view .LVU131
+ 494              	.LBB72:
+ 495              	.LBI72:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 496              		.loc 5 18 24 view .LVU132
+ 497              	.LBB73:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 498              		.loc 5 20 5 view .LVU133
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 499              		.loc 5 21 5 view .LVU134
+ 500              		.syntax unified
+ 501              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 502 0016 EFF31085 		    mrs r5, primask
+ 503 001a 72B6     	    cpsid i
+ 504              	@ 0 "" 2
+ 505              	.LVL41:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 506              		.loc 5 25 5 view .LVU135
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 507              		.loc 5 25 5 is_stmt 0 view .LVU136
+ 508              		.thumb
+ 509              		.syntax unified
+ 510              	.LBE73:
+ 511              	.LBE72:
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 512              		.loc 4 71 5 is_stmt 1 discriminator 1 view .LVU137
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 513              		.loc 4 72 5 view .LVU138
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 514              		.loc 4 72 12 is_stmt 0 view .LVU139
+ 515 001c FFF7FEFF 		bl	list_get
+ 516              	.LVL42:
+  73:componen/cdnet/utils/cd_list.h ****     return node;
+ 517              		.loc 4 73 5 is_stmt 1 view .LVU140
+ 518              	.LBB74:
+ 519              	.LBI74:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 520              		.loc 5 28 20 view .LVU141
+ 521              	.LBB75:
+ 522              		.loc 5 30 5 view .LVU142
+ 523              		.syntax unified
+ 524              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 525 0020 85F31088 		    msr primask, r5
+ 526              	@ 0 "" 2
+ 527              	.LVL43:
+ 528              		.loc 5 30 5 is_stmt 0 view .LVU143
+ 529              		.thumb
+ 530              		.syntax unified
+ 531              	.LBE75:
+ 532              	.LBE74:
+  74:componen/cdnet/utils/cd_list.h **** }
+ 533              		.loc 4 74 5 is_stmt 1 view .LVU144
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 18
+
+
+  74:componen/cdnet/utils/cd_list.h **** }
+ 534              		.loc 4 74 5 is_stmt 0 view .LVU145
+ 535              	.LBE71:
+ 536              	.LBE70:
+ 537              		.loc 1 56 30 is_stmt 1 discriminator 1 view .LVU146
+ 538              	.LBE69:
+ 539              		.loc 1 56 28 is_stmt 0 discriminator 1 view .LVU147
+ 540 0024 E061     		str	r0, [r4, #28]
+ 541 0026 1DE0     		b	.L29
+ 542              	.LVL44:
+ 543              	.L39:
+  57:componen/cdnet/core/cdnet_core.c ****             if (!ns->rx_tmp) {
+  58:componen/cdnet/core/cdnet_core.c ****                 d_warn("rx: no free pkt\n");
+ 544              		.loc 1 58 17 is_stmt 1 view .LVU148
+ 545 0028 2448     		ldr	r0, .L41
+ 546 002a FFF7FEFF 		bl	puts
+ 547              	.LVL45:
+  59:componen/cdnet/core/cdnet_core.c ****                 break;
+ 548              		.loc 1 59 17 view .LVU149
+ 549              	.L31:
+ 550              	.LBE68:
+ 551              	.LBE67:
+  50:componen/cdnet/core/cdnet_core.c ****         cdn_intf_t *intf = &ns->intfs[i];
+ 552              		.loc 1 50 40 discriminator 2 view .LVU150
+ 553 002e 0137     		adds	r7, r7, #1
+ 554              	.LVL46:
+ 555              	.L28:
+  50:componen/cdnet/core/cdnet_core.c ****         cdn_intf_t *intf = &ns->intfs[i];
+ 556              		.loc 1 50 23 discriminator 1 view .LVU151
+ 557 0030 002F     		cmp	r7, #0
+ 558 0032 EADD     		ble	.L36
+ 559              	.LBE66:
+  60:componen/cdnet/core/cdnet_core.c ****             }
+  61:componen/cdnet/core/cdnet_core.c **** 
+  62:componen/cdnet/core/cdnet_core.c ****             cd_frame_t *frame = dev->get_rx_frame(dev);
+  63:componen/cdnet/core/cdnet_core.c ****             if (!frame)
+  64:componen/cdnet/core/cdnet_core.c ****                 break;
+  65:componen/cdnet/core/cdnet_core.c ****             cdn_pkt_t *pkt = ns->rx_tmp;
+  66:componen/cdnet/core/cdnet_core.c ****             memset(pkt, 0, sizeof(cdn_pkt_t));
+  67:componen/cdnet/core/cdnet_core.c ****             pkt->frm = frame;
+  68:componen/cdnet/core/cdnet_core.c ****             pkt->_l_net = intf->net;
+  69:componen/cdnet/core/cdnet_core.c **** 
+  70:componen/cdnet/core/cdnet_core.c ****             int ret = cdn_frame_r(pkt);
+  71:componen/cdnet/core/cdnet_core.c ****             if (!ret) {
+  72:componen/cdnet/core/cdnet_core.c ****                 cdn_sock_t *sock = cdn_sock_search(ns, pkt->dst.port);
+  73:componen/cdnet/core/cdnet_core.c ****                 if (!ret && sock && !sock->tx_only) {
+  74:componen/cdnet/core/cdnet_core.c ****                     cdn_list_put(&sock->rx_head, pkt);
+  75:componen/cdnet/core/cdnet_core.c ****                 } else {
+  76:componen/cdnet/core/cdnet_core.c ****                     d_verbose("cdn rx: no sock\n");
+  77:componen/cdnet/core/cdnet_core.c ****                     cdn_pkt_free(ns, pkt);
+  78:componen/cdnet/core/cdnet_core.c ****                 }
+  79:componen/cdnet/core/cdnet_core.c ****             } else {
+  80:componen/cdnet/core/cdnet_core.c ****                 d_verbose("cdn rx: frame err: %d\n", ret);
+  81:componen/cdnet/core/cdnet_core.c ****                 cdn_pkt_free(ns, pkt);
+  82:componen/cdnet/core/cdnet_core.c ****             }
+  83:componen/cdnet/core/cdnet_core.c ****             ns->rx_tmp = NULL;
+  84:componen/cdnet/core/cdnet_core.c ****         }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 19
+
+
+  85:componen/cdnet/core/cdnet_core.c ****     }
+  86:componen/cdnet/core/cdnet_core.c **** }
+ 560              		.loc 1 86 1 is_stmt 0 view .LVU152
+ 561 0034 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 562              	.LVL47:
+ 563              	.L40:
+ 564              	.LBB87:
+ 565              	.LBB86:
+ 566              	.LBB84:
+ 567              	.LBB76:
+  74:componen/cdnet/core/cdnet_core.c ****                 } else {
+ 568              		.loc 1 74 21 is_stmt 1 view .LVU153
+ 569 0038 0C30     		adds	r0, r0, #12
+ 570              	.LVL48:
+ 571              	.LBB77:
+ 572              	.LBI77:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 573              		.loc 4 77 20 view .LVU154
+ 574              	.LBB78:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 575              		.loc 4 79 5 view .LVU155
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 576              		.loc 4 80 5 view .LVU156
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 577              		.loc 4 80 5 view .LVU157
+ 578              	.LBB79:
+ 579              	.LBI79:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 580              		.loc 5 18 24 view .LVU158
+ 581              	.LBB80:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 582              		.loc 5 20 5 view .LVU159
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 583              		.loc 5 21 5 view .LVU160
+ 584              		.syntax unified
+ 585              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 586 003a EFF31088 		    mrs r8, primask
+ 587 003e 72B6     	    cpsid i
+ 588              	@ 0 "" 2
+ 589              	.LVL49:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 590              		.loc 5 25 5 view .LVU161
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 591              		.loc 5 25 5 is_stmt 0 view .LVU162
+ 592              		.thumb
+ 593              		.syntax unified
+ 594              	.LBE80:
+ 595              	.LBE79:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 596              		.loc 4 80 5 is_stmt 1 discriminator 1 view .LVU163
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 597              		.loc 4 81 5 view .LVU164
+ 598 0040 2946     		mov	r1, r5
+ 599 0042 FFF7FEFF 		bl	list_put
+ 600              	.LVL50:
+ 601              		.loc 4 82 5 view .LVU165
+ 602              	.LBB81:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 20
+
+
+ 603              	.LBI81:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 604              		.loc 5 28 20 view .LVU166
+ 605              	.LBB82:
+ 606              		.loc 5 30 5 view .LVU167
+ 607              		.syntax unified
+ 608              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 609 0046 88F31088 		    msr primask, r8
+ 610              	@ 0 "" 2
+ 611              	.LVL51:
+ 612              		.loc 5 30 5 is_stmt 0 view .LVU168
+ 613              		.thumb
+ 614              		.syntax unified
+ 615              	.LBE82:
+ 616              	.LBE81:
+  83:componen/cdnet/utils/cd_list.h **** }
+ 617              		.loc 4 83 1 view .LVU169
+ 618 004a 06E0     		b	.L34
+ 619              	.LVL52:
+ 620              	.L32:
+ 621              		.loc 4 83 1 view .LVU170
+ 622              	.LBE78:
+ 623              	.LBE77:
+ 624              	.LBE76:
+  80:componen/cdnet/core/cdnet_core.c ****                 cdn_pkt_free(ns, pkt);
+ 625              		.loc 1 80 17 is_stmt 1 view .LVU171
+ 626 004c 1C48     		ldr	r0, .L41+4
+ 627              	.LVL53:
+  80:componen/cdnet/core/cdnet_core.c ****                 cdn_pkt_free(ns, pkt);
+ 628              		.loc 1 80 17 is_stmt 0 view .LVU172
+ 629 004e FFF7FEFF 		bl	printf
+ 630              	.LVL54:
+  81:componen/cdnet/core/cdnet_core.c ****             }
+ 631              		.loc 1 81 17 is_stmt 1 view .LVU173
+ 632 0052 2946     		mov	r1, r5
+ 633 0054 2046     		mov	r0, r4
+ 634 0056 FFF7FEFF 		bl	cdn_pkt_free
+ 635              	.LVL55:
+ 636              	.L34:
+  83:componen/cdnet/core/cdnet_core.c ****         }
+ 637              		.loc 1 83 13 view .LVU174
+  83:componen/cdnet/core/cdnet_core.c ****         }
+ 638              		.loc 1 83 24 is_stmt 0 view .LVU175
+ 639 005a 0023     		movs	r3, #0
+ 640 005c E361     		str	r3, [r4, #28]
+ 641              	.LBE84:
+  54:componen/cdnet/core/cdnet_core.c ****             if (!ns->rx_tmp)
+ 642              		.loc 1 54 15 is_stmt 1 view .LVU176
+ 643              	.LVL56:
+ 644              	.L35:
+  54:componen/cdnet/core/cdnet_core.c ****             if (!ns->rx_tmp)
+ 645              		.loc 1 54 9 view .LVU177
+ 646              	.LBB85:
+  55:componen/cdnet/core/cdnet_core.c ****                 ns->rx_tmp = cdn_list_get(ns->free_pkt);
+ 647              		.loc 1 55 13 view .LVU178
+  55:componen/cdnet/core/cdnet_core.c ****                 ns->rx_tmp = cdn_list_get(ns->free_pkt);
+ 648              		.loc 1 55 20 is_stmt 0 view .LVU179
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 21
+
+
+ 649 005e E369     		ldr	r3, [r4, #28]
+  55:componen/cdnet/core/cdnet_core.c ****                 ns->rx_tmp = cdn_list_get(ns->free_pkt);
+ 650              		.loc 1 55 16 view .LVU180
+ 651 0060 002B     		cmp	r3, #0
+ 652 0062 D7D0     		beq	.L38
+ 653              	.L29:
+  57:componen/cdnet/core/cdnet_core.c ****                 d_warn("rx: no free pkt\n");
+ 654              		.loc 1 57 13 is_stmt 1 view .LVU181
+  57:componen/cdnet/core/cdnet_core.c ****                 d_warn("rx: no free pkt\n");
+ 655              		.loc 1 57 20 is_stmt 0 view .LVU182
+ 656 0064 E369     		ldr	r3, [r4, #28]
+  57:componen/cdnet/core/cdnet_core.c ****                 d_warn("rx: no free pkt\n");
+ 657              		.loc 1 57 16 view .LVU183
+ 658 0066 002B     		cmp	r3, #0
+ 659 0068 DED0     		beq	.L39
+  62:componen/cdnet/core/cdnet_core.c ****             if (!frame)
+ 660              		.loc 1 62 13 is_stmt 1 view .LVU184
+  62:componen/cdnet/core/cdnet_core.c ****             if (!frame)
+ 661              		.loc 1 62 36 is_stmt 0 view .LVU185
+ 662 006a 3368     		ldr	r3, [r6]
+  62:componen/cdnet/core/cdnet_core.c ****             if (!frame)
+ 663              		.loc 1 62 33 view .LVU186
+ 664 006c 3046     		mov	r0, r6
+ 665 006e 9847     		blx	r3
+ 666              	.LVL57:
+  63:componen/cdnet/core/cdnet_core.c ****                 break;
+ 667              		.loc 1 63 13 is_stmt 1 view .LVU187
+  63:componen/cdnet/core/cdnet_core.c ****                 break;
+ 668              		.loc 1 63 16 is_stmt 0 view .LVU188
+ 669 0070 8046     		mov	r8, r0
+ 670 0072 0028     		cmp	r0, #0
+ 671 0074 DBD0     		beq	.L31
+  65:componen/cdnet/core/cdnet_core.c ****             memset(pkt, 0, sizeof(cdn_pkt_t));
+ 672              		.loc 1 65 13 is_stmt 1 view .LVU189
+  65:componen/cdnet/core/cdnet_core.c ****             memset(pkt, 0, sizeof(cdn_pkt_t));
+ 673              		.loc 1 65 24 is_stmt 0 view .LVU190
+ 674 0076 E569     		ldr	r5, [r4, #28]
+ 675              	.LVL58:
+  66:componen/cdnet/core/cdnet_core.c ****             pkt->frm = frame;
+ 676              		.loc 1 66 13 is_stmt 1 view .LVU191
+ 677 0078 2422     		movs	r2, #36
+ 678 007a 0021     		movs	r1, #0
+ 679 007c 2846     		mov	r0, r5
+ 680              	.LVL59:
+  66:componen/cdnet/core/cdnet_core.c ****             pkt->frm = frame;
+ 681              		.loc 1 66 13 is_stmt 0 view .LVU192
+ 682 007e FFF7FEFF 		bl	memset
+ 683              	.LVL60:
+  67:componen/cdnet/core/cdnet_core.c ****             pkt->_l_net = intf->net;
+ 684              		.loc 1 67 13 is_stmt 1 view .LVU193
+  67:componen/cdnet/core/cdnet_core.c ****             pkt->_l_net = intf->net;
+ 685              		.loc 1 67 22 is_stmt 0 view .LVU194
+ 686 0082 C5F81880 		str	r8, [r5, #24]
+  68:componen/cdnet/core/cdnet_core.c **** 
+ 687              		.loc 1 68 13 is_stmt 1 view .LVU195
+  68:componen/cdnet/core/cdnet_core.c **** 
+ 688              		.loc 1 68 31 is_stmt 0 view .LVU196
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 22
+
+
+ 689 0086 BB1C     		adds	r3, r7, #2
+ 690 0088 04EBC303 		add	r3, r4, r3, lsl #3
+ 691 008c 1B7A     		ldrb	r3, [r3, #8]	@ zero_extendqisi2
+  68:componen/cdnet/core/cdnet_core.c **** 
+ 692              		.loc 1 68 25 view .LVU197
+ 693 008e AB71     		strb	r3, [r5, #6]
+  70:componen/cdnet/core/cdnet_core.c ****             if (!ret) {
+ 694              		.loc 1 70 13 is_stmt 1 view .LVU198
+  70:componen/cdnet/core/cdnet_core.c ****             if (!ret) {
+ 695              		.loc 1 70 23 is_stmt 0 view .LVU199
+ 696 0090 2846     		mov	r0, r5
+ 697 0092 FFF7FEFF 		bl	cdn_frame_r
+ 698              	.LVL61:
+  71:componen/cdnet/core/cdnet_core.c ****                 cdn_sock_t *sock = cdn_sock_search(ns, pkt->dst.port);
+ 699              		.loc 1 71 13 is_stmt 1 view .LVU200
+  71:componen/cdnet/core/cdnet_core.c ****                 cdn_sock_t *sock = cdn_sock_search(ns, pkt->dst.port);
+ 700              		.loc 1 71 16 is_stmt 0 view .LVU201
+ 701 0096 0146     		mov	r1, r0
+ 702 0098 0028     		cmp	r0, #0
+ 703 009a D7D1     		bne	.L32
+ 704              	.LBB83:
+  72:componen/cdnet/core/cdnet_core.c ****                 if (!ret && sock && !sock->tx_only) {
+ 705              		.loc 1 72 17 is_stmt 1 view .LVU202
+  72:componen/cdnet/core/cdnet_core.c ****                 if (!ret && sock && !sock->tx_only) {
+ 706              		.loc 1 72 36 is_stmt 0 view .LVU203
+ 707 009c A98A     		ldrh	r1, [r5, #20]
+ 708 009e 2046     		mov	r0, r4
+ 709              	.LVL62:
+  72:componen/cdnet/core/cdnet_core.c ****                 if (!ret && sock && !sock->tx_only) {
+ 710              		.loc 1 72 36 view .LVU204
+ 711 00a0 FFF7FEFF 		bl	cdn_sock_search
+ 712              	.LVL63:
+  73:componen/cdnet/core/cdnet_core.c ****                     cdn_list_put(&sock->rx_head, pkt);
+ 713              		.loc 1 73 17 is_stmt 1 view .LVU205
+  73:componen/cdnet/core/cdnet_core.c ****                     cdn_list_put(&sock->rx_head, pkt);
+ 714              		.loc 1 73 26 is_stmt 0 discriminator 1 view .LVU206
+ 715 00a4 10B1     		cbz	r0, .L33
+  73:componen/cdnet/core/cdnet_core.c ****                     cdn_list_put(&sock->rx_head, pkt);
+ 716              		.loc 1 73 42 discriminator 2 view .LVU207
+ 717 00a6 027E     		ldrb	r2, [r0, #24]	@ zero_extendqisi2
+  73:componen/cdnet/core/cdnet_core.c ****                     cdn_list_put(&sock->rx_head, pkt);
+ 718              		.loc 1 73 34 discriminator 2 view .LVU208
+ 719 00a8 002A     		cmp	r2, #0
+ 720 00aa C5D0     		beq	.L40
+ 721              	.L33:
+  76:componen/cdnet/core/cdnet_core.c ****                     cdn_pkt_free(ns, pkt);
+ 722              		.loc 1 76 21 is_stmt 1 view .LVU209
+ 723 00ac 0548     		ldr	r0, .L41+8
+ 724              	.LVL64:
+  76:componen/cdnet/core/cdnet_core.c ****                     cdn_pkt_free(ns, pkt);
+ 725              		.loc 1 76 21 is_stmt 0 view .LVU210
+ 726 00ae FFF7FEFF 		bl	puts
+ 727              	.LVL65:
+  77:componen/cdnet/core/cdnet_core.c ****                 }
+ 728              		.loc 1 77 21 is_stmt 1 view .LVU211
+ 729 00b2 2946     		mov	r1, r5
+ 730 00b4 2046     		mov	r0, r4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 23
+
+
+ 731 00b6 FFF7FEFF 		bl	cdn_pkt_free
+ 732              	.LVL66:
+ 733 00ba CEE7     		b	.L34
+ 734              	.L42:
+ 735              		.align	2
+ 736              	.L41:
+ 737 00bc 00000000 		.word	.LC0
+ 738 00c0 28000000 		.word	.LC2
+ 739 00c4 14000000 		.word	.LC1
+ 740              	.LBE83:
+ 741              	.LBE85:
+ 742              	.LBE86:
+ 743              	.LBE87:
+ 744              		.cfi_endproc
+ 745              	.LFE367:
+ 747              		.section	.rodata.cdn_send_frame.str1.4,"aMS",%progbits,1
+ 748              		.align	2
+ 749              	.LC3:
+ 750 0000 563A2074 		.ascii	"V: tx: no intf found\000"
+ 750      783A206E 
+ 750      6F20696E 
+ 750      74662066 
+ 750      6F756E64 
+ 751              		.section	.text.cdn_send_frame,"ax",%progbits
+ 752              		.align	1
+ 753              		.global	cdn_send_frame
+ 754              		.syntax unified
+ 755              		.thumb
+ 756              		.thumb_func
+ 758              	cdn_send_frame:
+ 759              	.LVL67:
+ 760              	.LFB368:
+  87:componen/cdnet/core/cdnet_core.c **** 
+  88:componen/cdnet/core/cdnet_core.c **** 
+  89:componen/cdnet/core/cdnet_core.c **** int cdn_send_frame(cdn_ns_t *ns, cdn_pkt_t *pkt)
+  90:componen/cdnet/core/cdnet_core.c **** {
+ 761              		.loc 1 90 1 view -0
+ 762              		.cfi_startproc
+ 763              		@ args = 0, pretend = 0, frame = 0
+ 764              		@ frame_needed = 0, uses_anonymous_args = 0
+ 765              		.loc 1 90 1 is_stmt 0 view .LVU213
+ 766 0000 70B5     		push	{r4, r5, r6, lr}
+ 767              	.LCFI5:
+ 768              		.cfi_def_cfa_offset 16
+ 769              		.cfi_offset 4, -16
+ 770              		.cfi_offset 5, -12
+ 771              		.cfi_offset 6, -8
+ 772              		.cfi_offset 14, -4
+ 773 0002 0C46     		mov	r4, r1
+  91:componen/cdnet/core/cdnet_core.c ****     int ret;
+ 774              		.loc 1 91 5 is_stmt 1 view .LVU214
+  92:componen/cdnet/core/cdnet_core.c ****     cdn_intf_t *intf = cdn_route(ns, pkt);
+ 775              		.loc 1 92 5 view .LVU215
+ 776              		.loc 1 92 24 is_stmt 0 view .LVU216
+ 777 0004 FFF7FEFF 		bl	cdn_route
+ 778              	.LVL68:
+  93:componen/cdnet/core/cdnet_core.c ****     if (!intf) {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 24
+
+
+ 779              		.loc 1 93 5 is_stmt 1 view .LVU217
+ 780              		.loc 1 93 8 is_stmt 0 view .LVU218
+ 781 0008 70B1     		cbz	r0, .L48
+ 782 000a 0646     		mov	r6, r0
+  94:componen/cdnet/core/cdnet_core.c ****         d_verbose("tx: no intf found\n");
+  95:componen/cdnet/core/cdnet_core.c ****         return CDN_RET_ROUTE_ERR;
+  96:componen/cdnet/core/cdnet_core.c ****     }
+  97:componen/cdnet/core/cdnet_core.c **** 
+  98:componen/cdnet/core/cdnet_core.c ****     ret = cdn_frame_w(pkt);
+ 783              		.loc 1 98 5 is_stmt 1 view .LVU219
+ 784              		.loc 1 98 11 is_stmt 0 view .LVU220
+ 785 000c 2046     		mov	r0, r4
+ 786              	.LVL69:
+ 787              		.loc 1 98 11 view .LVU221
+ 788 000e FFF7FEFF 		bl	cdn_frame_w
+ 789              	.LVL70:
+  99:componen/cdnet/core/cdnet_core.c ****     if (ret)
+ 790              		.loc 1 99 5 is_stmt 1 view .LVU222
+ 791              		.loc 1 99 8 is_stmt 0 view .LVU223
+ 792 0012 0546     		mov	r5, r0
+ 793 0014 68B9     		cbnz	r0, .L46
+ 100:componen/cdnet/core/cdnet_core.c ****         return CDN_RET_FMT_ERR;
+ 101:componen/cdnet/core/cdnet_core.c ****     intf->dev->put_tx_frame(intf->dev, pkt->frm);
+ 794              		.loc 1 101 5 is_stmt 1 view .LVU224
+ 795              		.loc 1 101 9 is_stmt 0 view .LVU225
+ 796 0016 3068     		ldr	r0, [r6]
+ 797              	.LVL71:
+ 798              		.loc 1 101 14 view .LVU226
+ 799 0018 4368     		ldr	r3, [r0, #4]
+ 800              		.loc 1 101 5 view .LVU227
+ 801 001a A169     		ldr	r1, [r4, #24]
+ 802 001c 9847     		blx	r3
+ 803              	.LVL72:
+ 102:componen/cdnet/core/cdnet_core.c ****     pkt->frm = NULL;
+ 804              		.loc 1 102 5 is_stmt 1 view .LVU228
+ 805              		.loc 1 102 14 is_stmt 0 view .LVU229
+ 806 001e 0023     		movs	r3, #0
+ 807 0020 A361     		str	r3, [r4, #24]
+ 103:componen/cdnet/core/cdnet_core.c ****     pkt->dat = NULL;
+ 808              		.loc 1 103 5 is_stmt 1 view .LVU230
+ 809              		.loc 1 103 14 is_stmt 0 view .LVU231
+ 810 0022 E361     		str	r3, [r4, #28]
+ 104:componen/cdnet/core/cdnet_core.c ****     return 0;
+ 811              		.loc 1 104 5 is_stmt 1 view .LVU232
+ 812              	.LVL73:
+ 813              	.L43:
+ 105:componen/cdnet/core/cdnet_core.c **** }
+ 814              		.loc 1 105 1 is_stmt 0 view .LVU233
+ 815 0024 2846     		mov	r0, r5
+ 816 0026 70BD     		pop	{r4, r5, r6, pc}
+ 817              	.LVL74:
+ 818              	.L48:
+  94:componen/cdnet/core/cdnet_core.c ****         return CDN_RET_ROUTE_ERR;
+ 819              		.loc 1 94 9 is_stmt 1 view .LVU234
+ 820 0028 0348     		ldr	r0, .L49
+ 821              	.LVL75:
+  94:componen/cdnet/core/cdnet_core.c ****         return CDN_RET_ROUTE_ERR;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 25
+
+
+ 822              		.loc 1 94 9 is_stmt 0 view .LVU235
+ 823 002a FFF7FEFF 		bl	puts
+ 824              	.LVL76:
+  95:componen/cdnet/core/cdnet_core.c ****     }
+ 825              		.loc 1 95 9 is_stmt 1 view .LVU236
+  95:componen/cdnet/core/cdnet_core.c ****     }
+ 826              		.loc 1 95 16 is_stmt 0 view .LVU237
+ 827 002e 0425     		movs	r5, #4
+ 828 0030 F8E7     		b	.L43
+ 829              	.LVL77:
+ 830              	.L46:
+ 100:componen/cdnet/core/cdnet_core.c ****     intf->dev->put_tx_frame(intf->dev, pkt->frm);
+ 831              		.loc 1 100 16 view .LVU238
+ 832 0032 0225     		movs	r5, #2
+ 833 0034 F6E7     		b	.L43
+ 834              	.L50:
+ 835 0036 00BF     		.align	2
+ 836              	.L49:
+ 837 0038 00000000 		.word	.LC3
+ 838              		.cfi_endproc
+ 839              	.LFE368:
+ 841              		.section	.rodata.cdn_send_pkt.str1.4,"aMS",%progbits,1
+ 842              		.align	2
+ 843              	.LC4:
+ 844 0000 563A2074 		.ascii	"V: tx: localhost no sock\000"
+ 844      783A206C 
+ 844      6F63616C 
+ 844      686F7374 
+ 844      206E6F20 
+ 845              		.section	.text.cdn_send_pkt,"ax",%progbits
+ 846              		.align	1
+ 847              		.global	cdn_send_pkt
+ 848              		.syntax unified
+ 849              		.thumb
+ 850              		.thumb_func
+ 852              	cdn_send_pkt:
+ 853              	.LVL78:
+ 854              	.LFB369:
+ 106:componen/cdnet/core/cdnet_core.c **** 
+ 107:componen/cdnet/core/cdnet_core.c **** 
+ 108:componen/cdnet/core/cdnet_core.c **** int cdn_send_pkt(cdn_ns_t *ns, cdn_pkt_t *pkt)
+ 109:componen/cdnet/core/cdnet_core.c **** {
+ 855              		.loc 1 109 1 is_stmt 1 view -0
+ 856              		.cfi_startproc
+ 857              		@ args = 0, pretend = 0, frame = 0
+ 858              		@ frame_needed = 0, uses_anonymous_args = 0
+ 859              		.loc 1 109 1 is_stmt 0 view .LVU240
+ 860 0000 70B5     		push	{r4, r5, r6, lr}
+ 861              	.LCFI6:
+ 862              		.cfi_def_cfa_offset 16
+ 863              		.cfi_offset 4, -16
+ 864              		.cfi_offset 5, -12
+ 865              		.cfi_offset 6, -8
+ 866              		.cfi_offset 14, -4
+ 867 0002 0646     		mov	r6, r0
+ 868 0004 0C46     		mov	r4, r1
+ 110:componen/cdnet/core/cdnet_core.c ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 26
+
+
+ 869              		.loc 1 110 5 is_stmt 1 view .LVU241
+ 870              		.loc 1 110 22 is_stmt 0 view .LVU242
+ 871 0006 0B7C     		ldrb	r3, [r1, #16]	@ zero_extendqisi2
+ 872              		.loc 1 110 8 view .LVU243
+ 873 0008 102B     		cmp	r3, #16
+ 874 000a 0BD0     		beq	.L57
+ 111:componen/cdnet/core/cdnet_core.c ****         cdn_sock_t *sock = cdn_sock_search(ns, pkt->dst.port);
+ 112:componen/cdnet/core/cdnet_core.c ****         if (sock && !sock->tx_only) {
+ 113:componen/cdnet/core/cdnet_core.c ****             memcpy(pkt->src.addr, pkt->dst.addr, 3);
+ 114:componen/cdnet/core/cdnet_core.c ****             cdn_list_put(&sock->rx_head, pkt);
+ 115:componen/cdnet/core/cdnet_core.c ****         } else {
+ 116:componen/cdnet/core/cdnet_core.c ****             d_verbose("tx: localhost no sock\n");
+ 117:componen/cdnet/core/cdnet_core.c ****             cdn_pkt_free(ns, pkt);
+ 118:componen/cdnet/core/cdnet_core.c ****         }
+ 119:componen/cdnet/core/cdnet_core.c ****         return 0;
+ 120:componen/cdnet/core/cdnet_core.c ****     }
+ 121:componen/cdnet/core/cdnet_core.c **** 
+ 122:componen/cdnet/core/cdnet_core.c ****     int ret = cdn_send_frame(ns, pkt);
+ 875              		.loc 1 122 5 is_stmt 1 view .LVU244
+ 876              		.loc 1 122 15 is_stmt 0 view .LVU245
+ 877 000c FFF7FEFF 		bl	cdn_send_frame
+ 878              	.LVL79:
+ 879              		.loc 1 122 15 view .LVU246
+ 880 0010 0546     		mov	r5, r0
+ 881              	.LVL80:
+ 123:componen/cdnet/core/cdnet_core.c ****     pkt->ret = 0x80 | ret;
+ 882              		.loc 1 123 5 is_stmt 1 view .LVU247
+ 883              		.loc 1 123 21 is_stmt 0 view .LVU248
+ 884 0012 60F07F03 		orn	r3, r0, #127
+ 885              		.loc 1 123 14 view .LVU249
+ 886 0016 2372     		strb	r3, [r4, #8]
+ 124:componen/cdnet/core/cdnet_core.c ****     if (!(pkt->conf & CDN_CONF_NOT_FREE))
+ 887              		.loc 1 124 5 is_stmt 1 view .LVU250
+ 888              		.loc 1 124 14 is_stmt 0 view .LVU251
+ 889 0018 E379     		ldrb	r3, [r4, #7]	@ zero_extendqisi2
+ 890              		.loc 1 124 8 view .LVU252
+ 891 001a 13F0010F 		tst	r3, #1
+ 892 001e 1ED0     		beq	.L58
+ 893              	.LVL81:
+ 894              	.L51:
+ 125:componen/cdnet/core/cdnet_core.c ****         cdn_pkt_free(ns, pkt);
+ 126:componen/cdnet/core/cdnet_core.c ****     return ret;
+ 127:componen/cdnet/core/cdnet_core.c **** }
+ 895              		.loc 1 127 1 view .LVU253
+ 896 0020 2846     		mov	r0, r5
+ 897 0022 70BD     		pop	{r4, r5, r6, pc}
+ 898              	.LVL82:
+ 899              	.L57:
+ 900              	.LBB88:
+ 111:componen/cdnet/core/cdnet_core.c ****         if (sock && !sock->tx_only) {
+ 901              		.loc 1 111 9 is_stmt 1 view .LVU254
+ 111:componen/cdnet/core/cdnet_core.c ****         if (sock && !sock->tx_only) {
+ 902              		.loc 1 111 28 is_stmt 0 view .LVU255
+ 903 0024 898A     		ldrh	r1, [r1, #20]
+ 904              	.LVL83:
+ 111:componen/cdnet/core/cdnet_core.c ****         if (sock && !sock->tx_only) {
+ 905              		.loc 1 111 28 view .LVU256
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 27
+
+
+ 906 0026 FFF7FEFF 		bl	cdn_sock_search
+ 907              	.LVL84:
+ 112:componen/cdnet/core/cdnet_core.c ****             memcpy(pkt->src.addr, pkt->dst.addr, 3);
+ 908              		.loc 1 112 9 is_stmt 1 view .LVU257
+ 112:componen/cdnet/core/cdnet_core.c ****             memcpy(pkt->src.addr, pkt->dst.addr, 3);
+ 909              		.loc 1 112 12 is_stmt 0 view .LVU258
+ 910 002a 08B1     		cbz	r0, .L53
+ 112:componen/cdnet/core/cdnet_core.c ****             memcpy(pkt->src.addr, pkt->dst.addr, 3);
+ 911              		.loc 1 112 26 discriminator 1 view .LVU259
+ 912 002c 027E     		ldrb	r2, [r0, #24]	@ zero_extendqisi2
+ 112:componen/cdnet/core/cdnet_core.c ****             memcpy(pkt->src.addr, pkt->dst.addr, 3);
+ 913              		.loc 1 112 18 discriminator 1 view .LVU260
+ 914 002e 42B1     		cbz	r2, .L59
+ 915              	.L53:
+ 116:componen/cdnet/core/cdnet_core.c ****             cdn_pkt_free(ns, pkt);
+ 916              		.loc 1 116 13 is_stmt 1 view .LVU261
+ 917 0030 0D48     		ldr	r0, .L60
+ 918              	.LVL85:
+ 116:componen/cdnet/core/cdnet_core.c ****             cdn_pkt_free(ns, pkt);
+ 919              		.loc 1 116 13 is_stmt 0 view .LVU262
+ 920 0032 FFF7FEFF 		bl	puts
+ 921              	.LVL86:
+ 117:componen/cdnet/core/cdnet_core.c ****         }
+ 922              		.loc 1 117 13 is_stmt 1 view .LVU263
+ 923 0036 2146     		mov	r1, r4
+ 924 0038 3046     		mov	r0, r6
+ 925 003a FFF7FEFF 		bl	cdn_pkt_free
+ 926              	.LVL87:
+ 927              	.L54:
+ 119:componen/cdnet/core/cdnet_core.c ****     }
+ 928              		.loc 1 119 9 view .LVU264
+ 119:componen/cdnet/core/cdnet_core.c ****     }
+ 929              		.loc 1 119 16 is_stmt 0 view .LVU265
+ 930 003e 0025     		movs	r5, #0
+ 931 0040 EEE7     		b	.L51
+ 932              	.LVL88:
+ 933              	.L59:
+ 113:componen/cdnet/core/cdnet_core.c ****             cdn_list_put(&sock->rx_head, pkt);
+ 934              		.loc 1 113 13 is_stmt 1 view .LVU266
+ 935 0042 218A     		ldrh	r1, [r4, #16]	@ unaligned
+ 936 0044 A27C     		ldrb	r2, [r4, #18]	@ zero_extendqisi2
+ 937 0046 6181     		strh	r1, [r4, #10]	@ unaligned
+ 938 0048 2273     		strb	r2, [r4, #12]
+ 114:componen/cdnet/core/cdnet_core.c ****         } else {
+ 939              		.loc 1 114 13 view .LVU267
+ 940 004a 0C30     		adds	r0, r0, #12
+ 941              	.LVL89:
+ 942              	.LBB89:
+ 943              	.LBI89:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 944              		.loc 4 77 20 view .LVU268
+ 945              	.LBB90:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 946              		.loc 4 79 5 view .LVU269
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 947              		.loc 4 80 5 view .LVU270
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 28
+
+
+ 948              		.loc 4 80 5 view .LVU271
+ 949              	.LBB91:
+ 950              	.LBI91:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 951              		.loc 5 18 24 view .LVU272
+ 952              	.LBB92:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 953              		.loc 5 20 5 view .LVU273
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 954              		.loc 5 21 5 view .LVU274
+ 955              		.syntax unified
+ 956              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 957 004c EFF31085 		    mrs r5, primask
+ 958 0050 72B6     	    cpsid i
+ 959              	@ 0 "" 2
+ 960              	.LVL90:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 961              		.loc 5 25 5 view .LVU275
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 962              		.loc 5 25 5 is_stmt 0 view .LVU276
+ 963              		.thumb
+ 964              		.syntax unified
+ 965              	.LBE92:
+ 966              	.LBE91:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 967              		.loc 4 80 5 is_stmt 1 discriminator 1 view .LVU277
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 968              		.loc 4 81 5 view .LVU278
+ 969 0052 2146     		mov	r1, r4
+ 970 0054 FFF7FEFF 		bl	list_put
+ 971              	.LVL91:
+  82:componen/cdnet/utils/cd_list.h **** }
+ 972              		.loc 4 82 5 view .LVU279
+ 973              	.LBB93:
+ 974              	.LBI93:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 975              		.loc 5 28 20 view .LVU280
+ 976              	.LBB94:
+ 977              		.loc 5 30 5 view .LVU281
+ 978              		.syntax unified
+ 979              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 980 0058 85F31088 		    msr primask, r5
+ 981              	@ 0 "" 2
+ 982              	.LVL92:
+ 983              		.loc 5 30 5 is_stmt 0 view .LVU282
+ 984              		.thumb
+ 985              		.syntax unified
+ 986              	.LBE94:
+ 987              	.LBE93:
+ 988              		.loc 4 83 1 view .LVU283
+ 989 005c EFE7     		b	.L54
+ 990              	.LVL93:
+ 991              	.L58:
+ 992              		.loc 4 83 1 view .LVU284
+ 993              	.LBE90:
+ 994              	.LBE89:
+ 995              	.LBE88:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 29
+
+
+ 125:componen/cdnet/core/cdnet_core.c ****     return ret;
+ 996              		.loc 1 125 9 is_stmt 1 view .LVU285
+ 997 005e 2146     		mov	r1, r4
+ 998 0060 3046     		mov	r0, r6
+ 999              	.LVL94:
+ 125:componen/cdnet/core/cdnet_core.c ****     return ret;
+ 1000              		.loc 1 125 9 is_stmt 0 view .LVU286
+ 1001 0062 FFF7FEFF 		bl	cdn_pkt_free
+ 1002              	.LVL95:
+ 1003 0066 DBE7     		b	.L51
+ 1004              	.L61:
+ 1005              		.align	2
+ 1006              	.L60:
+ 1007 0068 00000000 		.word	.LC4
+ 1008              		.cfi_endproc
+ 1009              	.LFE369:
+ 1011              		.section	.text.cdn_sock_sendto,"ax",%progbits
+ 1012              		.align	1
+ 1013              		.global	cdn_sock_sendto
+ 1014              		.syntax unified
+ 1015              		.thumb
+ 1016              		.thumb_func
+ 1018              	cdn_sock_sendto:
+ 1019              	.LVL96:
+ 1020              	.LFB370:
+ 128:componen/cdnet/core/cdnet_core.c **** 
+ 129:componen/cdnet/core/cdnet_core.c **** 
+ 130:componen/cdnet/core/cdnet_core.c **** int cdn_sock_sendto(cdn_sock_t *sock, cdn_pkt_t *pkt)
+ 131:componen/cdnet/core/cdnet_core.c **** {
+ 1021              		.loc 1 131 1 is_stmt 1 view -0
+ 1022              		.cfi_startproc
+ 1023              		@ args = 0, pretend = 0, frame = 0
+ 1024              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1025              		.loc 1 131 1 is_stmt 0 view .LVU288
+ 1026 0000 08B5     		push	{r3, lr}
+ 1027              	.LCFI7:
+ 1028              		.cfi_def_cfa_offset 8
+ 1029              		.cfi_offset 3, -8
+ 1030              		.cfi_offset 14, -4
+ 132:componen/cdnet/core/cdnet_core.c ****     pkt->src.port = sock->port;
+ 1031              		.loc 1 132 5 is_stmt 1 view .LVU289
+ 1032              		.loc 1 132 25 is_stmt 0 view .LVU290
+ 1033 0002 0389     		ldrh	r3, [r0, #8]
+ 1034              		.loc 1 132 19 view .LVU291
+ 1035 0004 CB81     		strh	r3, [r1, #14]	@ movhi
+ 133:componen/cdnet/core/cdnet_core.c ****     return cdn_send_pkt(sock->ns, pkt);
+ 1036              		.loc 1 133 5 is_stmt 1 view .LVU292
+ 1037              		.loc 1 133 12 is_stmt 0 view .LVU293
+ 1038 0006 4068     		ldr	r0, [r0, #4]
+ 1039              	.LVL97:
+ 1040              		.loc 1 133 12 view .LVU294
+ 1041 0008 FFF7FEFF 		bl	cdn_send_pkt
+ 1042              	.LVL98:
+ 134:componen/cdnet/core/cdnet_core.c **** }
+ 1043              		.loc 1 134 1 view .LVU295
+ 1044 000c 08BD     		pop	{r3, pc}
+ 1045              		.cfi_endproc
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 30
+
+
+ 1046              	.LFE370:
+ 1048              		.section	.text.cdn_sock_recvfrom,"ax",%progbits
+ 1049              		.align	1
+ 1050              		.global	cdn_sock_recvfrom
+ 1051              		.syntax unified
+ 1052              		.thumb
+ 1053              		.thumb_func
+ 1055              	cdn_sock_recvfrom:
+ 1056              	.LVL99:
+ 1057              	.LFB371:
+ 135:componen/cdnet/core/cdnet_core.c **** 
+ 136:componen/cdnet/core/cdnet_core.c **** cdn_pkt_t *cdn_sock_recvfrom(cdn_sock_t *sock)
+ 137:componen/cdnet/core/cdnet_core.c **** {
+ 1058              		.loc 1 137 1 is_stmt 1 view -0
+ 1059              		.cfi_startproc
+ 1060              		@ args = 0, pretend = 0, frame = 0
+ 1061              		@ frame_needed = 0, uses_anonymous_args = 0
+ 138:componen/cdnet/core/cdnet_core.c ****     if (!sock->rx_head.len)
+ 1062              		.loc 1 138 5 view .LVU297
+ 1063              		.loc 1 138 23 is_stmt 0 view .LVU298
+ 1064 0000 4369     		ldr	r3, [r0, #20]
+ 1065              		.loc 1 138 8 view .LVU299
+ 1066 0002 4BB1     		cbz	r3, .L66
+ 137:componen/cdnet/core/cdnet_core.c ****     if (!sock->rx_head.len)
+ 1067              		.loc 1 137 1 view .LVU300
+ 1068 0004 10B5     		push	{r4, lr}
+ 1069              	.LCFI8:
+ 1070              		.cfi_def_cfa_offset 8
+ 1071              		.cfi_offset 4, -8
+ 1072              		.cfi_offset 14, -4
+ 139:componen/cdnet/core/cdnet_core.c ****         return NULL;
+ 140:componen/cdnet/core/cdnet_core.c ****     return cdn_list_get(&sock->rx_head);
+ 1073              		.loc 1 140 5 is_stmt 1 view .LVU301
+ 1074              	.LBB95:
+ 1075              		.loc 1 140 12 view .LVU302
+ 1076 0006 0C30     		adds	r0, r0, #12
+ 1077              	.LVL100:
+ 1078              	.LBB96:
+ 1079              	.LBI96:
+  67:componen/cdnet/utils/cd_list.h **** {
+ 1080              		.loc 4 67 28 view .LVU303
+ 1081              	.LBB97:
+  69:componen/cdnet/utils/cd_list.h ****     list_node_t *node;
+ 1082              		.loc 4 69 5 view .LVU304
+  70:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 1083              		.loc 4 70 5 view .LVU305
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 1084              		.loc 4 71 5 view .LVU306
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 1085              		.loc 4 71 5 view .LVU307
+ 1086              	.LBB98:
+ 1087              	.LBI98:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 1088              		.loc 5 18 24 view .LVU308
+ 1089              	.LBB99:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 1090              		.loc 5 20 5 view .LVU309
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 31
+
+
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 1091              		.loc 5 21 5 view .LVU310
+ 1092              		.syntax unified
+ 1093              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 1094 0008 EFF31084 		    mrs r4, primask
+ 1095 000c 72B6     	    cpsid i
+ 1096              	@ 0 "" 2
+ 1097              	.LVL101:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 1098              		.loc 5 25 5 view .LVU311
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 1099              		.loc 5 25 5 is_stmt 0 view .LVU312
+ 1100              		.thumb
+ 1101              		.syntax unified
+ 1102              	.LBE99:
+ 1103              	.LBE98:
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 1104              		.loc 4 71 5 is_stmt 1 discriminator 1 view .LVU313
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 1105              		.loc 4 72 5 view .LVU314
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 1106              		.loc 4 72 12 is_stmt 0 view .LVU315
+ 1107 000e FFF7FEFF 		bl	list_get
+ 1108              	.LVL102:
+  73:componen/cdnet/utils/cd_list.h ****     return node;
+ 1109              		.loc 4 73 5 is_stmt 1 view .LVU316
+ 1110              	.LBB100:
+ 1111              	.LBI100:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 1112              		.loc 5 28 20 view .LVU317
+ 1113              	.LBB101:
+ 1114              		.loc 5 30 5 view .LVU318
+ 1115              		.syntax unified
+ 1116              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 1117 0012 84F31088 		    msr primask, r4
+ 1118              	@ 0 "" 2
+ 1119              	.LVL103:
+ 1120              		.loc 5 30 5 is_stmt 0 view .LVU319
+ 1121              		.thumb
+ 1122              		.syntax unified
+ 1123              	.LBE101:
+ 1124              	.LBE100:
+  74:componen/cdnet/utils/cd_list.h **** }
+ 1125              		.loc 4 74 5 is_stmt 1 view .LVU320
+  74:componen/cdnet/utils/cd_list.h **** }
+ 1126              		.loc 4 74 5 is_stmt 0 view .LVU321
+ 1127              	.LBE97:
+ 1128              	.LBE96:
+ 1129              		.loc 1 140 12 is_stmt 1 discriminator 1 view .LVU322
+ 1130              	.LBE95:
+ 141:componen/cdnet/core/cdnet_core.c **** }
+ 1131              		.loc 1 141 1 is_stmt 0 view .LVU323
+ 1132 0016 10BD     		pop	{r4, pc}
+ 1133              	.LVL104:
+ 1134              	.L66:
+ 1135              	.LCFI9:
+ 1136              		.cfi_def_cfa_offset 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 32
+
+
+ 1137              		.cfi_restore 4
+ 1138              		.cfi_restore 14
+ 139:componen/cdnet/core/cdnet_core.c ****     return cdn_list_get(&sock->rx_head);
+ 1139              		.loc 1 139 16 view .LVU324
+ 1140 0018 0020     		movs	r0, #0
+ 1141              	.LVL105:
+ 1142              		.loc 1 141 1 view .LVU325
+ 1143 001a 7047     		bx	lr
+ 1144              		.cfi_endproc
+ 1145              	.LFE371:
+ 1147              		.section	.text.cdn_sock_bind,"ax",%progbits
+ 1148              		.align	1
+ 1149              		.global	cdn_sock_bind
+ 1150              		.syntax unified
+ 1151              		.thumb
+ 1152              		.thumb_func
+ 1154              	cdn_sock_bind:
+ 1155              	.LVL106:
+ 1156              	.LFB372:
+ 142:componen/cdnet/core/cdnet_core.c **** 
+ 143:componen/cdnet/core/cdnet_core.c **** int cdn_sock_bind(cdn_sock_t *sock)
+ 144:componen/cdnet/core/cdnet_core.c **** {
+ 1157              		.loc 1 144 1 is_stmt 1 view -0
+ 1158              		.cfi_startproc
+ 1159              		@ args = 0, pretend = 0, frame = 0
+ 1160              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1161              		.loc 1 144 1 is_stmt 0 view .LVU327
+ 1162 0000 08B5     		push	{r3, lr}
+ 1163              	.LCFI10:
+ 1164              		.cfi_def_cfa_offset 8
+ 1165              		.cfi_offset 3, -8
+ 1166              		.cfi_offset 14, -4
+ 145:componen/cdnet/core/cdnet_core.c ****     return cdn_sock_insert(sock);
+ 1167              		.loc 1 145 5 is_stmt 1 view .LVU328
+ 1168              		.loc 1 145 12 is_stmt 0 view .LVU329
+ 1169 0002 FFF7FEFF 		bl	cdn_sock_insert
+ 1170              	.LVL107:
+ 146:componen/cdnet/core/cdnet_core.c **** }
+ 1171              		.loc 1 146 1 view .LVU330
+ 1172 0006 08BD     		pop	{r3, pc}
+ 1173              		.cfi_endproc
+ 1174              	.LFE372:
+ 1176              		.section	.text.cdn_add_intf,"ax",%progbits
+ 1177              		.align	1
+ 1178              		.global	cdn_add_intf
+ 1179              		.syntax unified
+ 1180              		.thumb
+ 1181              		.thumb_func
+ 1183              	cdn_add_intf:
+ 1184              	.LVL108:
+ 1185              	.LFB373:
+ 147:componen/cdnet/core/cdnet_core.c **** 
+ 148:componen/cdnet/core/cdnet_core.c **** int cdn_add_intf(cdn_ns_t *ns, cd_dev_t *dev, uint8_t net, uint8_t mac)
+ 149:componen/cdnet/core/cdnet_core.c **** {
+ 1186              		.loc 1 149 1 is_stmt 1 view -0
+ 1187              		.cfi_startproc
+ 1188              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 33
+
+
+ 1189              		@ frame_needed = 0, uses_anonymous_args = 0
+ 150:componen/cdnet/core/cdnet_core.c ****     for (int i = 0; i < CDN_INTF_MAX; i++) {
+ 1190              		.loc 1 150 5 view .LVU332
+ 1191              	.LBB102:
+ 1192              		.loc 1 150 10 view .LVU333
+ 1193              		.loc 1 150 14 is_stmt 0 view .LVU334
+ 1194 0000 4FF0000C 		mov	ip, #0
+ 1195              	.LVL109:
+ 1196              		.loc 1 150 23 is_stmt 1 discriminator 1 view .LVU335
+ 1197 0004 BCF1000F 		cmp	ip, #0
+ 1198 0008 0ADD     		ble	.L82
+ 1199              	.LBE102:
+ 151:componen/cdnet/core/cdnet_core.c ****         if (!ns->intfs[i].dev) {
+ 152:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].dev = dev;
+ 153:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].net = net;
+ 154:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].mac = mac;
+ 155:componen/cdnet/core/cdnet_core.c ****             return 0;
+ 156:componen/cdnet/core/cdnet_core.c ****         }
+ 157:componen/cdnet/core/cdnet_core.c ****     }
+ 158:componen/cdnet/core/cdnet_core.c ****     return -1;
+ 1200              		.loc 1 158 12 is_stmt 0 view .LVU336
+ 1201 000a 4FF0FF30 		mov	r0, #-1
+ 1202              	.LVL110:
+ 159:componen/cdnet/core/cdnet_core.c **** }
+ 1203              		.loc 1 159 1 view .LVU337
+ 1204 000e 7047     		bx	lr
+ 1205              	.LVL111:
+ 1206              	.L83:
+ 1207              	.LCFI11:
+ 1208              		.cfi_def_cfa_offset 8
+ 1209              		.cfi_offset 4, -8
+ 1210              		.cfi_offset 14, -4
+ 1211              	.LBB103:
+ 152:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].net = net;
+ 1212              		.loc 1 152 13 is_stmt 1 view .LVU338
+ 152:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].net = net;
+ 1213              		.loc 1 152 30 is_stmt 0 view .LVU339
+ 1214 0010 CEF80410 		str	r1, [lr, #4]
+ 153:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].mac = mac;
+ 1215              		.loc 1 153 13 is_stmt 1 view .LVU340
+ 153:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].mac = mac;
+ 1216              		.loc 1 153 30 is_stmt 0 view .LVU341
+ 1217 0014 8EF80820 		strb	r2, [lr, #8]
+ 154:componen/cdnet/core/cdnet_core.c ****             return 0;
+ 1218              		.loc 1 154 13 is_stmt 1 view .LVU342
+ 154:componen/cdnet/core/cdnet_core.c ****             return 0;
+ 1219              		.loc 1 154 30 is_stmt 0 view .LVU343
+ 1220 0018 8EF80930 		strb	r3, [lr, #9]
+ 155:componen/cdnet/core/cdnet_core.c ****         }
+ 1221              		.loc 1 155 13 is_stmt 1 view .LVU344
+ 155:componen/cdnet/core/cdnet_core.c ****         }
+ 1222              		.loc 1 155 20 is_stmt 0 view .LVU345
+ 1223 001c 0020     		movs	r0, #0
+ 1224              	.LVL112:
+ 155:componen/cdnet/core/cdnet_core.c ****         }
+ 1225              		.loc 1 155 20 view .LVU346
+ 1226 001e 0FE0     		b	.L73
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 34
+
+
+ 1227              	.LVL113:
+ 1228              	.L82:
+ 1229              	.LCFI12:
+ 1230              		.cfi_def_cfa_offset 0
+ 1231              		.cfi_restore 4
+ 1232              		.cfi_restore 14
+ 155:componen/cdnet/core/cdnet_core.c ****         }
+ 1233              		.loc 1 155 20 view .LVU347
+ 1234              	.LBE103:
+ 149:componen/cdnet/core/cdnet_core.c ****     for (int i = 0; i < CDN_INTF_MAX; i++) {
+ 1235              		.loc 1 149 1 view .LVU348
+ 1236 0020 10B5     		push	{r4, lr}
+ 1237              	.LCFI13:
+ 1238              		.cfi_def_cfa_offset 8
+ 1239              		.cfi_offset 4, -8
+ 1240              		.cfi_offset 14, -4
+ 1241              	.L77:
+ 1242              	.LBB104:
+ 151:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].dev = dev;
+ 1243              		.loc 1 151 9 is_stmt 1 view .LVU349
+ 151:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].dev = dev;
+ 1244              		.loc 1 151 26 is_stmt 0 view .LVU350
+ 1245 0022 0CF1020E 		add	lr, ip, #2
+ 1246 0026 00EBCE0E 		add	lr, r0, lr, lsl #3
+ 1247 002a DEF80440 		ldr	r4, [lr, #4]
+ 151:componen/cdnet/core/cdnet_core.c ****             ns->intfs[i].dev = dev;
+ 1248              		.loc 1 151 12 view .LVU351
+ 1249 002e 002C     		cmp	r4, #0
+ 1250 0030 EED0     		beq	.L83
+ 150:componen/cdnet/core/cdnet_core.c ****         if (!ns->intfs[i].dev) {
+ 1251              		.loc 1 150 40 is_stmt 1 discriminator 2 view .LVU352
+ 1252 0032 0CF1010C 		add	ip, ip, #1
+ 1253              	.LVL114:
+ 150:componen/cdnet/core/cdnet_core.c ****         if (!ns->intfs[i].dev) {
+ 1254              		.loc 1 150 23 discriminator 1 view .LVU353
+ 1255 0036 BCF1000F 		cmp	ip, #0
+ 1256 003a F2DD     		ble	.L77
+ 1257              	.LBE104:
+ 158:componen/cdnet/core/cdnet_core.c **** }
+ 1258              		.loc 1 158 12 is_stmt 0 view .LVU354
+ 1259 003c 4FF0FF30 		mov	r0, #-1
+ 1260              	.LVL115:
+ 1261              	.L73:
+ 1262              		.loc 1 159 1 view .LVU355
+ 1263 0040 10BD     		pop	{r4, pc}
+ 1264              		.cfi_endproc
+ 1265              	.LFE373:
+ 1267              		.section	.text.cdn_init_ns,"ax",%progbits
+ 1268              		.align	1
+ 1269              		.global	cdn_init_ns
+ 1270              		.syntax unified
+ 1271              		.thumb
+ 1272              		.thumb_func
+ 1274              	cdn_init_ns:
+ 1275              	.LVL116:
+ 1276              	.LFB374:
+ 160:componen/cdnet/core/cdnet_core.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 35
+
+
+ 161:componen/cdnet/core/cdnet_core.c **** void cdn_init_ns(cdn_ns_t *ns, list_head_t *free_pkt, list_head_t *free_frm)
+ 162:componen/cdnet/core/cdnet_core.c **** {
+ 1277              		.loc 1 162 1 is_stmt 1 view -0
+ 1278              		.cfi_startproc
+ 1279              		@ args = 0, pretend = 0, frame = 0
+ 1280              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1281              		.loc 1 162 1 is_stmt 0 view .LVU357
+ 1282 0000 70B5     		push	{r4, r5, r6, lr}
+ 1283              	.LCFI14:
+ 1284              		.cfi_def_cfa_offset 16
+ 1285              		.cfi_offset 4, -16
+ 1286              		.cfi_offset 5, -12
+ 1287              		.cfi_offset 6, -8
+ 1288              		.cfi_offset 14, -4
+ 1289 0002 0446     		mov	r4, r0
+ 1290 0004 0E46     		mov	r6, r1
+ 1291 0006 1546     		mov	r5, r2
+ 163:componen/cdnet/core/cdnet_core.c ****     memset(ns, 0, sizeof(cdn_ns_t));
+ 1292              		.loc 1 163 5 is_stmt 1 view .LVU358
+ 1293 0008 2022     		movs	r2, #32
+ 1294              	.LVL117:
+ 1295              		.loc 1 163 5 is_stmt 0 view .LVU359
+ 1296 000a 0021     		movs	r1, #0
+ 1297              	.LVL118:
+ 1298              		.loc 1 163 5 view .LVU360
+ 1299 000c FFF7FEFF 		bl	memset
+ 1300              	.LVL119:
+ 164:componen/cdnet/core/cdnet_core.c ****     ns->free_pkt = free_pkt;
+ 1301              		.loc 1 164 5 is_stmt 1 view .LVU361
+ 1302              		.loc 1 164 18 is_stmt 0 view .LVU362
+ 1303 0010 2660     		str	r6, [r4]
+ 165:componen/cdnet/core/cdnet_core.c ****     ns->free_frm = free_frm;
+ 1304              		.loc 1 165 5 is_stmt 1 view .LVU363
+ 1305              		.loc 1 165 18 is_stmt 0 view .LVU364
+ 1306 0012 6560     		str	r5, [r4, #4]
+ 166:componen/cdnet/core/cdnet_core.c **** }
+ 1307              		.loc 1 166 1 view .LVU365
+ 1308 0014 70BD     		pop	{r4, r5, r6, pc}
+ 1309              		.loc 1 166 1 view .LVU366
+ 1310              		.cfi_endproc
+ 1311              	.LFE374:
+ 1313              		.text
+ 1314              	.Letext0:
+ 1315              		.file 6 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 1316              		.file 7 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 1317              		.file 8 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 1318              		.file 9 "componen/cdnet/dev/cdbus.h"
+ 1319              		.file 10 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/..
+ 1320              		.file 11 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/..
+ 1321              		.file 12 "<built-in>"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s 			page 36
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 cdnet_core.c
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:21     .text.cdn_sock_search:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:26     .text.cdn_sock_search:00000000 cdn_sock_search
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:68     .text.cdn_frame_r:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:73     .text.cdn_frame_r:00000000 cdn_frame_r
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:114    .text.cdn_pkt_free:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:119    .text.cdn_pkt_free:00000000 cdn_pkt_free
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:259    .text.cdn_sock_insert:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:264    .text.cdn_sock_insert:00000000 cdn_sock_insert
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:312    .text.cdn_frame_w:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:317    .text.cdn_frame_w:00000000 cdn_frame_w
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:365    .text.cdn_route:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:371    .text.cdn_route:00000000 cdn_route
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:425    .rodata.cdn_routine.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:435    .text.cdn_routine:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:441    .text.cdn_routine:00000000 cdn_routine
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:737    .text.cdn_routine:000000bc $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:748    .rodata.cdn_send_frame.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:752    .text.cdn_send_frame:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:758    .text.cdn_send_frame:00000000 cdn_send_frame
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:837    .text.cdn_send_frame:00000038 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:842    .rodata.cdn_send_pkt.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:846    .text.cdn_send_pkt:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:852    .text.cdn_send_pkt:00000000 cdn_send_pkt
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1007   .text.cdn_send_pkt:00000068 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1012   .text.cdn_sock_sendto:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1018   .text.cdn_sock_sendto:00000000 cdn_sock_sendto
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1049   .text.cdn_sock_recvfrom:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1055   .text.cdn_sock_recvfrom:00000000 cdn_sock_recvfrom
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1148   .text.cdn_sock_bind:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1154   .text.cdn_sock_bind:00000000 cdn_sock_bind
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1177   .text.cdn_add_intf:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1183   .text.cdn_add_intf:00000000 cdn_add_intf
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1268   .text.cdn_init_ns:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cczjHsJn.s:1274   .text.cdn_init_ns:00000000 cdn_init_ns
+
+UNDEFINED SYMBOLS
+cdn0_frame_r
+cdn1_frame_r
+list_put
+cdn1_frame_w
+cdn0_frame_w
+list_get
+puts
+printf
+memset

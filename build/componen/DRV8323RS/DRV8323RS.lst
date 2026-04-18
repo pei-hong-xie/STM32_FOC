@@ -1,0 +1,562 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"DRV8323RS.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/DRV8323RS/DRV8323RS.c"
+  20              		.section	.text.DRV8323RS_ReadReg,"ax",%progbits
+  21              		.align	1
+  22              		.global	DRV8323RS_ReadReg
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	DRV8323RS_ReadReg:
+  28              	.LVL0:
+  29              	.LFB329:
+   1:componen/DRV8323RS/DRV8323RS.c **** #include "DRV8323RS.h"
+   2:componen/DRV8323RS/DRV8323RS.c **** #include "spi.h"
+   3:componen/DRV8323RS/DRV8323RS.c **** #include "../Debug/Debug.h"
+   4:componen/DRV8323RS/DRV8323RS.c **** 
+   5:componen/DRV8323RS/DRV8323RS.c **** uint16_t DRV8323RS_ReadReg(uint8_t addr)
+   6:componen/DRV8323RS/DRV8323RS.c **** {
+  30              		.loc 1 6 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 8
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 6 1 is_stmt 0 view .LVU1
+  35 0000 10B5     		push	{r4, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 8
+  38              		.cfi_offset 4, -8
+  39              		.cfi_offset 14, -4
+  40 0002 84B0     		sub	sp, sp, #16
+  41              	.LCFI1:
+  42              		.cfi_def_cfa_offset 24
+   7:componen/DRV8323RS/DRV8323RS.c ****   uint16_t rx_val = 0;
+  43              		.loc 1 7 3 is_stmt 1 view .LVU2
+  44              		.loc 1 7 12 is_stmt 0 view .LVU3
+  45 0004 0022     		movs	r2, #0
+  46 0006 ADF80E20 		strh	r2, [sp, #14]	@ movhi
+   8:componen/DRV8323RS/DRV8323RS.c ****   uint16_t val = 0x8000U | ((uint16_t)addr << 11);
+  47              		.loc 1 8 3 is_stmt 1 view .LVU4
+  48              		.loc 1 8 26 is_stmt 0 view .LVU5
+  49 000a 6FEA0070 		mvn	r0, r0, lsl #28
+  50              	.LVL1:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 2
+
+
+  51              		.loc 1 8 26 view .LVU6
+  52 000e 6FEA5040 		mvn	r0, r0, lsr #17
+  53              		.loc 1 8 12 view .LVU7
+  54 0012 ADF80C00 		strh	r0, [sp, #12]	@ movhi
+   9:componen/DRV8323RS/DRV8323RS.c **** 
+  10:componen/DRV8323RS/DRV8323RS.c ****   HAL_GPIO_WritePin(DRV_CS_GPIO_Port, DRV_CS_Pin, GPIO_PIN_RESET);
+  55              		.loc 1 10 3 is_stmt 1 view .LVU8
+  56 0016 0D4C     		ldr	r4, .L3
+  57 0018 4FF40061 		mov	r1, #2048
+  58 001c 2046     		mov	r0, r4
+  59 001e FFF7FEFF 		bl	HAL_GPIO_WritePin
+  60              	.LVL2:
+  11:componen/DRV8323RS/DRV8323RS.c ****   (void)HAL_SPI_TransmitReceive(&hspi3, (uint8_t *)&val, (uint8_t *)&rx_val, 1, HAL_MAX_DELAY);
+  61              		.loc 1 11 3 view .LVU9
+  62              		.loc 1 11 9 is_stmt 0 view .LVU10
+  63 0022 4FF0FF33 		mov	r3, #-1
+  64 0026 0093     		str	r3, [sp]
+  65 0028 0123     		movs	r3, #1
+  66 002a 0DF10E02 		add	r2, sp, #14
+  67 002e 03A9     		add	r1, sp, #12
+  68 0030 0748     		ldr	r0, .L3+4
+  69 0032 FFF7FEFF 		bl	HAL_SPI_TransmitReceive
+  70              	.LVL3:
+  12:componen/DRV8323RS/DRV8323RS.c ****   HAL_GPIO_WritePin(DRV_CS_GPIO_Port, DRV_CS_Pin, GPIO_PIN_SET);
+  71              		.loc 1 12 3 is_stmt 1 view .LVU11
+  72 0036 0122     		movs	r2, #1
+  73 0038 4FF40061 		mov	r1, #2048
+  74 003c 2046     		mov	r0, r4
+  75 003e FFF7FEFF 		bl	HAL_GPIO_WritePin
+  76              	.LVL4:
+  13:componen/DRV8323RS/DRV8323RS.c **** 
+  14:componen/DRV8323RS/DRV8323RS.c ****   return rx_val;
+  77              		.loc 1 14 3 view .LVU12
+  15:componen/DRV8323RS/DRV8323RS.c **** }
+  78              		.loc 1 15 1 is_stmt 0 view .LVU13
+  79 0042 BDF80E00 		ldrh	r0, [sp, #14]
+  80 0046 04B0     		add	sp, sp, #16
+  81              	.LCFI2:
+  82              		.cfi_def_cfa_offset 8
+  83              		@ sp needed
+  84 0048 10BD     		pop	{r4, pc}
+  85              	.L4:
+  86 004a 00BF     		.align	2
+  87              	.L3:
+  88 004c 00080048 		.word	1207961600
+  89 0050 00000000 		.word	hspi3
+  90              		.cfi_endproc
+  91              	.LFE329:
+  93              		.section	.text.DRV8323RS_WriteReg,"ax",%progbits
+  94              		.align	1
+  95              		.global	DRV8323RS_WriteReg
+  96              		.syntax unified
+  97              		.thumb
+  98              		.thumb_func
+ 100              	DRV8323RS_WriteReg:
+ 101              	.LVL5:
+ 102              	.LFB330:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 3
+
+
+  16:componen/DRV8323RS/DRV8323RS.c **** 
+  17:componen/DRV8323RS/DRV8323RS.c **** void DRV8323RS_WriteReg(uint8_t addr, uint16_t data)
+  18:componen/DRV8323RS/DRV8323RS.c **** {
+ 103              		.loc 1 18 1 is_stmt 1 view -0
+ 104              		.cfi_startproc
+ 105              		@ args = 0, pretend = 0, frame = 8
+ 106              		@ frame_needed = 0, uses_anonymous_args = 0
+ 107              		.loc 1 18 1 is_stmt 0 view .LVU15
+ 108 0000 10B5     		push	{r4, lr}
+ 109              	.LCFI3:
+ 110              		.cfi_def_cfa_offset 8
+ 111              		.cfi_offset 4, -8
+ 112              		.cfi_offset 14, -4
+ 113 0002 82B0     		sub	sp, sp, #8
+ 114              	.LCFI4:
+ 115              		.cfi_def_cfa_offset 16
+  19:componen/DRV8323RS/DRV8323RS.c ****   uint16_t val = ((uint16_t)addr << 11) | data;
+ 116              		.loc 1 19 3 is_stmt 1 view .LVU16
+ 117              		.loc 1 19 41 is_stmt 0 view .LVU17
+ 118 0004 41EAC021 		orr	r1, r1, r0, lsl #11
+ 119              	.LVL6:
+ 120              		.loc 1 19 12 view .LVU18
+ 121 0008 ADF80610 		strh	r1, [sp, #6]	@ movhi
+  20:componen/DRV8323RS/DRV8323RS.c **** 
+  21:componen/DRV8323RS/DRV8323RS.c ****   HAL_GPIO_WritePin(DRV_CS_GPIO_Port, DRV_CS_Pin, GPIO_PIN_RESET);
+ 122              		.loc 1 21 3 is_stmt 1 view .LVU19
+ 123 000c 0B4C     		ldr	r4, .L7
+ 124 000e 0022     		movs	r2, #0
+ 125 0010 4FF40061 		mov	r1, #2048
+ 126 0014 2046     		mov	r0, r4
+ 127              	.LVL7:
+ 128              		.loc 1 21 3 is_stmt 0 view .LVU20
+ 129 0016 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 130              	.LVL8:
+  22:componen/DRV8323RS/DRV8323RS.c ****   (void)HAL_SPI_Transmit(&hspi3, (uint8_t *)&val, 1, HAL_MAX_DELAY);
+ 131              		.loc 1 22 3 is_stmt 1 view .LVU21
+ 132              		.loc 1 22 9 is_stmt 0 view .LVU22
+ 133 001a 4FF0FF33 		mov	r3, #-1
+ 134 001e 0122     		movs	r2, #1
+ 135 0020 0DF10601 		add	r1, sp, #6
+ 136 0024 0648     		ldr	r0, .L7+4
+ 137 0026 FFF7FEFF 		bl	HAL_SPI_Transmit
+ 138              	.LVL9:
+  23:componen/DRV8323RS/DRV8323RS.c ****   HAL_GPIO_WritePin(DRV_CS_GPIO_Port, DRV_CS_Pin, GPIO_PIN_SET);
+ 139              		.loc 1 23 3 is_stmt 1 view .LVU23
+ 140 002a 0122     		movs	r2, #1
+ 141 002c 4FF40061 		mov	r1, #2048
+ 142 0030 2046     		mov	r0, r4
+ 143 0032 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 144              	.LVL10:
+  24:componen/DRV8323RS/DRV8323RS.c **** }
+ 145              		.loc 1 24 1 is_stmt 0 view .LVU24
+ 146 0036 02B0     		add	sp, sp, #8
+ 147              	.LCFI5:
+ 148              		.cfi_def_cfa_offset 8
+ 149              		@ sp needed
+ 150 0038 10BD     		pop	{r4, pc}
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 4
+
+
+ 151              	.L8:
+ 152 003a 00BF     		.align	2
+ 153              	.L7:
+ 154 003c 00080048 		.word	1207961600
+ 155 0040 00000000 		.word	hspi3
+ 156              		.cfi_endproc
+ 157              	.LFE330:
+ 159              		.section	.text.DRV8323RS_FaultActive,"ax",%progbits
+ 160              		.align	1
+ 161              		.global	DRV8323RS_FaultActive
+ 162              		.syntax unified
+ 163              		.thumb
+ 164              		.thumb_func
+ 166              	DRV8323RS_FaultActive:
+ 167              	.LFB331:
+  25:componen/DRV8323RS/DRV8323RS.c **** 
+  26:componen/DRV8323RS/DRV8323RS.c **** bool DRV8323RS_FaultActive(void)
+  27:componen/DRV8323RS/DRV8323RS.c **** {
+ 168              		.loc 1 27 1 is_stmt 1 view -0
+ 169              		.cfi_startproc
+ 170              		@ args = 0, pretend = 0, frame = 0
+ 171              		@ frame_needed = 0, uses_anonymous_args = 0
+ 172 0000 08B5     		push	{r3, lr}
+ 173              	.LCFI6:
+ 174              		.cfi_def_cfa_offset 8
+ 175              		.cfi_offset 3, -8
+ 176              		.cfi_offset 14, -4
+  28:componen/DRV8323RS/DRV8323RS.c ****   return (HAL_GPIO_ReadPin(DRV_FAULT_GPIO_Port, DRV_FAULT_Pin) == GPIO_PIN_RESET);
+ 177              		.loc 1 28 3 view .LVU26
+ 178              		.loc 1 28 11 is_stmt 0 view .LVU27
+ 179 0002 4021     		movs	r1, #64
+ 180 0004 0348     		ldr	r0, .L11
+ 181 0006 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+ 182              	.LVL11:
+  29:componen/DRV8323RS/DRV8323RS.c **** }
+ 183              		.loc 1 29 1 view .LVU28
+ 184 000a B0FA80F0 		clz	r0, r0
+ 185 000e 4009     		lsrs	r0, r0, #5
+ 186 0010 08BD     		pop	{r3, pc}
+ 187              	.L12:
+ 188 0012 00BF     		.align	2
+ 189              	.L11:
+ 190 0014 00040048 		.word	1207960576
+ 191              		.cfi_endproc
+ 192              	.LFE331:
+ 194              		.section	.text.DRV8323RS_SetEnable,"ax",%progbits
+ 195              		.align	1
+ 196              		.global	DRV8323RS_SetEnable
+ 197              		.syntax unified
+ 198              		.thumb
+ 199              		.thumb_func
+ 201              	DRV8323RS_SetEnable:
+ 202              	.LVL12:
+ 203              	.LFB332:
+  30:componen/DRV8323RS/DRV8323RS.c **** 
+  31:componen/DRV8323RS/DRV8323RS.c **** void DRV8323RS_SetEnable(bool enable)
+  32:componen/DRV8323RS/DRV8323RS.c **** {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 5
+
+
+ 204              		.loc 1 32 1 is_stmt 1 view -0
+ 205              		.cfi_startproc
+ 206              		@ args = 0, pretend = 0, frame = 0
+ 207              		@ frame_needed = 0, uses_anonymous_args = 0
+ 208              		.loc 1 32 1 is_stmt 0 view .LVU30
+ 209 0000 08B5     		push	{r3, lr}
+ 210              	.LCFI7:
+ 211              		.cfi_def_cfa_offset 8
+ 212              		.cfi_offset 3, -8
+ 213              		.cfi_offset 14, -4
+ 214 0002 0246     		mov	r2, r0
+  33:componen/DRV8323RS/DRV8323RS.c ****   HAL_GPIO_WritePin(DRV_EN_GPIO_Port, DRV_EN_Pin, enable ? GPIO_PIN_SET : GPIO_PIN_RESET);
+ 215              		.loc 1 33 3 is_stmt 1 view .LVU31
+ 216 0004 4FF40041 		mov	r1, #32768
+ 217 0008 4FF09040 		mov	r0, #1207959552
+ 218              	.LVL13:
+ 219              		.loc 1 33 3 is_stmt 0 view .LVU32
+ 220 000c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 221              	.LVL14:
+  34:componen/DRV8323RS/DRV8323RS.c **** }
+ 222              		.loc 1 34 1 view .LVU33
+ 223 0010 08BD     		pop	{r3, pc}
+ 224              		.cfi_endproc
+ 225              	.LFE332:
+ 227              		.section	.rodata.DRV8323RS_Init.str1.4,"aMS",%progbits,1
+ 228              		.align	2
+ 229              	.LC0:
+ 230 0000 64727620 		.ascii	"drv 05: %04x\012\000"
+ 230      30353A20 
+ 230      25303478 
+ 230      0A00
+ 231 000e 0000     		.align	2
+ 232              	.LC1:
+ 233 0010 64727620 		.ascii	"drv 03: %04x\012\000"
+ 233      30333A20 
+ 233      25303478 
+ 233      0A00
+ 234 001e 0000     		.align	2
+ 235              	.LC2:
+ 236 0020 64727620 		.ascii	"drv 04: %04x\012\000"
+ 236      30343A20 
+ 236      25303478 
+ 236      0A00
+ 237 002e 0000     		.align	2
+ 238              	.LC3:
+ 239 0030 64727620 		.ascii	"drv 02: %04x\012\000"
+ 239      30323A20 
+ 239      25303478 
+ 239      0A00
+ 240 003e 0000     		.align	2
+ 241              	.LC4:
+ 242 0040 64727620 		.ascii	"drv 06: %04x\012\000"
+ 242      30363A20 
+ 242      25303478 
+ 242      0A00
+ 243              		.section	.text.DRV8323RS_Init,"ax",%progbits
+ 244              		.align	1
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 6
+
+
+ 245              		.global	DRV8323RS_Init
+ 246              		.syntax unified
+ 247              		.thumb
+ 248              		.thumb_func
+ 250              	DRV8323RS_Init:
+ 251              	.LFB333:
+  35:componen/DRV8323RS/DRV8323RS.c **** 
+  36:componen/DRV8323RS/DRV8323RS.c **** void DRV8323RS_Init(void)
+  37:componen/DRV8323RS/DRV8323RS.c **** {
+ 252              		.loc 1 37 1 is_stmt 1 view -0
+ 253              		.cfi_startproc
+ 254              		@ args = 0, pretend = 0, frame = 0
+ 255              		@ frame_needed = 0, uses_anonymous_args = 0
+ 256 0000 38B5     		push	{r3, r4, r5, lr}
+ 257              	.LCFI8:
+ 258              		.cfi_def_cfa_offset 16
+ 259              		.cfi_offset 3, -16
+ 260              		.cfi_offset 4, -12
+ 261              		.cfi_offset 5, -8
+ 262              		.cfi_offset 14, -4
+  38:componen/DRV8323RS/DRV8323RS.c ****   HAL_GPIO_WritePin(DRV_CS_GPIO_Port, DRV_CS_Pin, GPIO_PIN_SET);
+ 263              		.loc 1 38 3 view .LVU35
+ 264 0002 0122     		movs	r2, #1
+ 265 0004 4FF40061 		mov	r1, #2048
+ 266 0008 3948     		ldr	r0, .L17
+ 267 000a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 268              	.LVL15:
+  39:componen/DRV8323RS/DRV8323RS.c ****   DRV8323RS_SetEnable(true);
+ 269              		.loc 1 39 3 view .LVU36
+ 270 000e 0120     		movs	r0, #1
+ 271 0010 FFF7FEFF 		bl	DRV8323RS_SetEnable
+ 272              	.LVL16:
+  40:componen/DRV8323RS/DRV8323RS.c **** 
+  41:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 05: %04x\n", DRV8323RS_ReadReg(0x05));
+ 273              		.loc 1 41 3 view .LVU37
+ 274              		.loc 1 41 27 is_stmt 0 view .LVU38
+ 275 0014 0520     		movs	r0, #5
+ 276 0016 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 277              	.LVL17:
+ 278 001a 0146     		mov	r1, r0
+ 279              		.loc 1 41 3 discriminator 1 view .LVU39
+ 280 001c 3548     		ldr	r0, .L17+4
+ 281 001e FFF7FEFF 		bl	Debug
+ 282              	.LVL18:
+  42:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 03: %04x\n", DRV8323RS_ReadReg(0x03));
+ 283              		.loc 1 42 3 is_stmt 1 view .LVU40
+ 284              		.loc 1 42 27 is_stmt 0 view .LVU41
+ 285 0022 0320     		movs	r0, #3
+ 286 0024 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 287              	.LVL19:
+ 288 0028 0146     		mov	r1, r0
+ 289              		.loc 1 42 3 discriminator 1 view .LVU42
+ 290 002a 334D     		ldr	r5, .L17+8
+ 291 002c 2846     		mov	r0, r5
+ 292 002e FFF7FEFF 		bl	Debug
+ 293              	.LVL20:
+  43:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 04: %04x\n", DRV8323RS_ReadReg(0x04));
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 7
+
+
+ 294              		.loc 1 43 3 is_stmt 1 view .LVU43
+ 295              		.loc 1 43 27 is_stmt 0 view .LVU44
+ 296 0032 0420     		movs	r0, #4
+ 297 0034 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 298              	.LVL21:
+ 299 0038 0146     		mov	r1, r0
+ 300              		.loc 1 43 3 discriminator 1 view .LVU45
+ 301 003a 304C     		ldr	r4, .L17+12
+ 302 003c 2046     		mov	r0, r4
+ 303 003e FFF7FEFF 		bl	Debug
+ 304              	.LVL22:
+  44:componen/DRV8323RS/DRV8323RS.c ****   DRV8323RS_WriteReg(0x03, 0x0388);
+ 305              		.loc 1 44 3 is_stmt 1 view .LVU46
+ 306 0042 4FF46271 		mov	r1, #904
+ 307 0046 0320     		movs	r0, #3
+ 308 0048 FFF7FEFF 		bl	DRV8323RS_WriteReg
+ 309              	.LVL23:
+  45:componen/DRV8323RS/DRV8323RS.c ****   DRV8323RS_WriteReg(0x04, 0x0788);
+ 310              		.loc 1 45 3 view .LVU47
+ 311 004c 4FF4F161 		mov	r1, #1928
+ 312 0050 0420     		movs	r0, #4
+ 313 0052 FFF7FEFF 		bl	DRV8323RS_WriteReg
+ 314              	.LVL24:
+  46:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 03: %04x\n", DRV8323RS_ReadReg(0x03));
+ 315              		.loc 1 46 3 view .LVU48
+ 316              		.loc 1 46 27 is_stmt 0 view .LVU49
+ 317 0056 0320     		movs	r0, #3
+ 318 0058 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 319              	.LVL25:
+ 320 005c 0146     		mov	r1, r0
+ 321              		.loc 1 46 3 discriminator 1 view .LVU50
+ 322 005e 2846     		mov	r0, r5
+ 323 0060 FFF7FEFF 		bl	Debug
+ 324              	.LVL26:
+  47:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 04: %04x\n", DRV8323RS_ReadReg(0x04));
+ 325              		.loc 1 47 3 is_stmt 1 view .LVU51
+ 326              		.loc 1 47 27 is_stmt 0 view .LVU52
+ 327 0064 0420     		movs	r0, #4
+ 328 0066 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 329              	.LVL27:
+ 330 006a 0146     		mov	r1, r0
+ 331              		.loc 1 47 3 discriminator 1 view .LVU53
+ 332 006c 2046     		mov	r0, r4
+ 333 006e FFF7FEFF 		bl	Debug
+ 334              	.LVL28:
+  48:componen/DRV8323RS/DRV8323RS.c **** 
+  49:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 02: %04x\n", DRV8323RS_ReadReg(0x02));
+ 335              		.loc 1 49 3 is_stmt 1 view .LVU54
+ 336              		.loc 1 49 27 is_stmt 0 view .LVU55
+ 337 0072 0220     		movs	r0, #2
+ 338 0074 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 339              	.LVL29:
+ 340 0078 0146     		mov	r1, r0
+ 341              		.loc 1 49 3 discriminator 1 view .LVU56
+ 342 007a 214C     		ldr	r4, .L17+16
+ 343 007c 2046     		mov	r0, r4
+ 344 007e FFF7FEFF 		bl	Debug
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 8
+
+
+ 345              	.LVL30:
+  50:componen/DRV8323RS/DRV8323RS.c ****   DRV8323RS_WriteReg(0x02, 0x1 << 2);
+ 346              		.loc 1 50 3 is_stmt 1 view .LVU57
+ 347 0082 0421     		movs	r1, #4
+ 348 0084 0220     		movs	r0, #2
+ 349 0086 FFF7FEFF 		bl	DRV8323RS_WriteReg
+ 350              	.LVL31:
+  51:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 02: %04x\n", DRV8323RS_ReadReg(0x02));
+ 351              		.loc 1 51 3 view .LVU58
+ 352              		.loc 1 51 27 is_stmt 0 view .LVU59
+ 353 008a 0220     		movs	r0, #2
+ 354 008c FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 355              	.LVL32:
+ 356 0090 0146     		mov	r1, r0
+ 357              		.loc 1 51 3 discriminator 1 view .LVU60
+ 358 0092 2046     		mov	r0, r4
+ 359 0094 FFF7FEFF 		bl	Debug
+ 360              	.LVL33:
+  52:componen/DRV8323RS/DRV8323RS.c **** 
+  53:componen/DRV8323RS/DRV8323RS.c ****   HAL_Delay(5);
+ 361              		.loc 1 53 3 is_stmt 1 view .LVU61
+ 362 0098 0520     		movs	r0, #5
+ 363 009a FFF7FEFF 		bl	HAL_Delay
+ 364              	.LVL34:
+  54:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 06: %04x\n", DRV8323RS_ReadReg(0x06));
+ 365              		.loc 1 54 3 view .LVU62
+ 366              		.loc 1 54 27 is_stmt 0 view .LVU63
+ 367 009e 0620     		movs	r0, #6
+ 368 00a0 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 369              	.LVL35:
+ 370 00a4 0146     		mov	r1, r0
+ 371              		.loc 1 54 3 discriminator 1 view .LVU64
+ 372 00a6 174C     		ldr	r4, .L17+20
+ 373 00a8 2046     		mov	r0, r4
+ 374 00aa FFF7FEFF 		bl	Debug
+ 375              	.LVL36:
+  55:componen/DRV8323RS/DRV8323RS.c ****   DRV8323RS_WriteReg(0x06, 0x0283 | (7 << 2));
+ 376              		.loc 1 55 3 is_stmt 1 view .LVU65
+ 377 00ae 40F29F21 		movw	r1, #671
+ 378 00b2 0620     		movs	r0, #6
+ 379 00b4 FFF7FEFF 		bl	DRV8323RS_WriteReg
+ 380              	.LVL37:
+  56:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 06: %04x\n", DRV8323RS_ReadReg(0x06));
+ 381              		.loc 1 56 3 view .LVU66
+ 382              		.loc 1 56 27 is_stmt 0 view .LVU67
+ 383 00b8 0620     		movs	r0, #6
+ 384 00ba FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 385              	.LVL38:
+ 386 00be 0146     		mov	r1, r0
+ 387              		.loc 1 56 3 discriminator 1 view .LVU68
+ 388 00c0 2046     		mov	r0, r4
+ 389 00c2 FFF7FEFF 		bl	Debug
+ 390              	.LVL39:
+  57:componen/DRV8323RS/DRV8323RS.c ****   HAL_Delay(5);
+ 391              		.loc 1 57 3 is_stmt 1 view .LVU69
+ 392 00c6 0520     		movs	r0, #5
+ 393 00c8 FFF7FEFF 		bl	HAL_Delay
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 9
+
+
+ 394              	.LVL40:
+  58:componen/DRV8323RS/DRV8323RS.c ****   DRV8323RS_WriteReg(0x06, 0x0283);
+ 395              		.loc 1 58 3 view .LVU70
+ 396 00cc 40F28321 		movw	r1, #643
+ 397 00d0 0620     		movs	r0, #6
+ 398 00d2 FFF7FEFF 		bl	DRV8323RS_WriteReg
+ 399              	.LVL41:
+  59:componen/DRV8323RS/DRV8323RS.c ****   Debug("drv 06: %04x\n", DRV8323RS_ReadReg(0x06));
+ 400              		.loc 1 59 3 view .LVU71
+ 401              		.loc 1 59 27 is_stmt 0 view .LVU72
+ 402 00d6 0620     		movs	r0, #6
+ 403 00d8 FFF7FEFF 		bl	DRV8323RS_ReadReg
+ 404              	.LVL42:
+ 405 00dc 0146     		mov	r1, r0
+ 406              		.loc 1 59 3 discriminator 1 view .LVU73
+ 407 00de 2046     		mov	r0, r4
+ 408 00e0 FFF7FEFF 		bl	Debug
+ 409              	.LVL43:
+  60:componen/DRV8323RS/DRV8323RS.c ****   DRV8323RS_WriteReg(0x02, (1 << 7) | (1 << 5)); // otw err, 3x pwm mode
+ 410              		.loc 1 60 3 is_stmt 1 view .LVU74
+ 411 00e4 A021     		movs	r1, #160
+ 412 00e6 0220     		movs	r0, #2
+ 413 00e8 FFF7FEFF 		bl	DRV8323RS_WriteReg
+ 414              	.LVL44:
+  61:componen/DRV8323RS/DRV8323RS.c **** }
+ 415              		.loc 1 61 1 is_stmt 0 view .LVU75
+ 416 00ec 38BD     		pop	{r3, r4, r5, pc}
+ 417              	.L18:
+ 418 00ee 00BF     		.align	2
+ 419              	.L17:
+ 420 00f0 00080048 		.word	1207961600
+ 421 00f4 00000000 		.word	.LC0
+ 422 00f8 10000000 		.word	.LC1
+ 423 00fc 20000000 		.word	.LC2
+ 424 0100 30000000 		.word	.LC3
+ 425 0104 40000000 		.word	.LC4
+ 426              		.cfi_endproc
+ 427              	.LFE333:
+ 429              		.text
+ 430              	.Letext0:
+ 431              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 432              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 433              		.file 4 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 434              		.file 5 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h"
+ 435              		.file 6 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h"
+ 436              		.file 7 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h"
+ 437              		.file 8 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi.h"
+ 438              		.file 9 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h"
+ 439              		.file 10 "componen/DRV8323RS/../Debug/Debug.h"
+ 440              		.file 11 "Core/Inc/spi.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 DRV8323RS.c
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:21     .text.DRV8323RS_ReadReg:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:27     .text.DRV8323RS_ReadReg:00000000 DRV8323RS_ReadReg
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:88     .text.DRV8323RS_ReadReg:0000004c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:94     .text.DRV8323RS_WriteReg:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:100    .text.DRV8323RS_WriteReg:00000000 DRV8323RS_WriteReg
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:154    .text.DRV8323RS_WriteReg:0000003c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:160    .text.DRV8323RS_FaultActive:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:166    .text.DRV8323RS_FaultActive:00000000 DRV8323RS_FaultActive
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:190    .text.DRV8323RS_FaultActive:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:195    .text.DRV8323RS_SetEnable:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:201    .text.DRV8323RS_SetEnable:00000000 DRV8323RS_SetEnable
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:228    .rodata.DRV8323RS_Init.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:244    .text.DRV8323RS_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:250    .text.DRV8323RS_Init:00000000 DRV8323RS_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\cclwOoGh.s:420    .text.DRV8323RS_Init:000000f0 $d
+
+UNDEFINED SYMBOLS
+HAL_GPIO_WritePin
+HAL_SPI_TransmitReceive
+hspi3
+HAL_SPI_Transmit
+HAL_GPIO_ReadPin
+Debug
+HAL_Delay

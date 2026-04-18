@@ -1,0 +1,696 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"FOC.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/FOC/FOC.c"
+  20              		.section	.text.FOC_Clamp,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	FOC_Clamp:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:componen/FOC/FOC.c **** #include "FOC.h"
+   2:componen/FOC/FOC.c **** 
+   3:componen/FOC/FOC.c **** #include <math.h>
+   4:componen/FOC/FOC.c **** 
+   5:componen/FOC/FOC.c **** #define FOC_SQRT3 1.732050808f
+   6:componen/FOC/FOC.c **** #define FOC_INV_SQRT3 0.577350269f
+   7:componen/FOC/FOC.c **** 
+   8:componen/FOC/FOC.c **** static float FOC_Clamp(float val, float min_val, float max_val)
+   9:componen/FOC/FOC.c **** {
+  29              		.loc 1 9 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  10:componen/FOC/FOC.c ****     if (val > max_val)
+  34              		.loc 1 10 5 view .LVU1
+  35              		.loc 1 10 8 is_stmt 0 view .LVU2
+  36 0000 B4EEC10A 		vcmpe.f32	s0, s2
+  37 0004 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  38 0008 05DC     		bgt	.L3
+  11:componen/FOC/FOC.c ****     {
+  12:componen/FOC/FOC.c ****         return max_val;
+  13:componen/FOC/FOC.c ****     }
+  14:componen/FOC/FOC.c ****     if (val < min_val)
+  39              		.loc 1 14 5 is_stmt 1 view .LVU3
+  40              		.loc 1 14 8 is_stmt 0 view .LVU4
+  41 000a B4EEE00A 		vcmpe.f32	s0, s1
+  42 000e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  43 0012 03D4     		bmi	.L4
+  44 0014 7047     		bx	lr
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 2
+
+
+  45              	.L3:
+  12:componen/FOC/FOC.c ****     }
+  46              		.loc 1 12 16 view .LVU5
+  47 0016 B0EE410A 		vmov.f32	s0, s2
+  48              	.LVL1:
+  12:componen/FOC/FOC.c ****     }
+  49              		.loc 1 12 16 view .LVU6
+  50 001a 7047     		bx	lr
+  51              	.LVL2:
+  52              	.L4:
+  15:componen/FOC/FOC.c ****     {
+  16:componen/FOC/FOC.c ****         return min_val;
+  53              		.loc 1 16 16 view .LVU7
+  54 001c B0EE600A 		vmov.f32	s0, s1
+  55              	.LVL3:
+  17:componen/FOC/FOC.c ****     }
+  18:componen/FOC/FOC.c ****     return val;
+  19:componen/FOC/FOC.c **** }
+  56              		.loc 1 19 1 view .LVU8
+  57 0020 7047     		bx	lr
+  58              		.cfi_endproc
+  59              	.LFE0:
+  61              		.section	.text.FOC_Clarke,"ax",%progbits
+  62              		.align	1
+  63              		.global	FOC_Clarke
+  64              		.syntax unified
+  65              		.thumb
+  66              		.thumb_func
+  68              	FOC_Clarke:
+  69              	.LVL4:
+  70              	.LFB1:
+  20:componen/FOC/FOC.c **** 
+  21:componen/FOC/FOC.c **** void FOC_Clarke(float i_a, float i_b, FOC_AlphaBeta *out)
+  22:componen/FOC/FOC.c **** {
+  71              		.loc 1 22 1 is_stmt 1 view -0
+  72              		.cfi_startproc
+  73              		@ args = 0, pretend = 0, frame = 0
+  74              		@ frame_needed = 0, uses_anonymous_args = 0
+  75              		@ link register save eliminated.
+  23:componen/FOC/FOC.c ****     if (out == NULL)
+  76              		.loc 1 23 5 view .LVU10
+  77              		.loc 1 23 8 is_stmt 0 view .LVU11
+  78 0000 58B1     		cbz	r0, .L5
+  24:componen/FOC/FOC.c ****     {
+  25:componen/FOC/FOC.c ****         return;
+  26:componen/FOC/FOC.c ****     }
+  27:componen/FOC/FOC.c ****     out->alpha = i_a;
+  79              		.loc 1 27 5 is_stmt 1 view .LVU12
+  80              		.loc 1 27 16 is_stmt 0 view .LVU13
+  81 0002 80ED000A 		vstr.32	s0, [r0]
+  28:componen/FOC/FOC.c ****     out->beta = (i_a + 2.0f * i_b) * FOC_INV_SQRT3;
+  82              		.loc 1 28 5 is_stmt 1 view .LVU14
+  83              		.loc 1 28 29 is_stmt 0 view .LVU15
+  84 0006 70EEA00A 		vadd.f32	s1, s1, s1
+  85              	.LVL5:
+  86              		.loc 1 28 22 view .LVU16
+  87 000a 30EE800A 		vadd.f32	s0, s1, s0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 3
+
+
+  88              	.LVL6:
+  89              		.loc 1 28 36 view .LVU17
+  90 000e DFED037A 		vldr.32	s15, .L7
+  91 0012 20EE270A 		vmul.f32	s0, s0, s15
+  92              		.loc 1 28 15 view .LVU18
+  93 0016 80ED010A 		vstr.32	s0, [r0, #4]
+  94              	.LVL7:
+  95              	.L5:
+  29:componen/FOC/FOC.c **** }
+  96              		.loc 1 29 1 view .LVU19
+  97 001a 7047     		bx	lr
+  98              	.L8:
+  99              		.align	2
+ 100              	.L7:
+ 101 001c 3ACD133F 		.word	1058262330
+ 102              		.cfi_endproc
+ 103              	.LFE1:
+ 105              		.section	.text.FOC_Park,"ax",%progbits
+ 106              		.align	1
+ 107              		.global	FOC_Park
+ 108              		.syntax unified
+ 109              		.thumb
+ 110              		.thumb_func
+ 112              	FOC_Park:
+ 113              	.LVL8:
+ 114              	.LFB2:
+  30:componen/FOC/FOC.c **** 
+  31:componen/FOC/FOC.c **** void FOC_Park(const FOC_AlphaBeta *in, float sin_theta, float cos_theta, FOC_DQ *out)
+  32:componen/FOC/FOC.c **** {
+ 115              		.loc 1 32 1 is_stmt 1 view -0
+ 116              		.cfi_startproc
+ 117              		@ args = 0, pretend = 0, frame = 0
+ 118              		@ frame_needed = 0, uses_anonymous_args = 0
+ 119              		@ link register save eliminated.
+  33:componen/FOC/FOC.c ****     if (in == NULL || out == NULL)
+ 120              		.loc 1 33 5 view .LVU21
+ 121              		.loc 1 33 8 is_stmt 0 view .LVU22
+ 122 0000 C0B1     		cbz	r0, .L9
+ 123              		.loc 1 33 20 discriminator 1 view .LVU23
+ 124 0002 B9B1     		cbz	r1, .L9
+  34:componen/FOC/FOC.c ****     {
+  35:componen/FOC/FOC.c ****         return;
+  36:componen/FOC/FOC.c ****     }
+  37:componen/FOC/FOC.c ****     out->d = in->alpha * cos_theta + in->beta * sin_theta;
+ 125              		.loc 1 37 5 is_stmt 1 view .LVU24
+ 126              		.loc 1 37 16 is_stmt 0 view .LVU25
+ 127 0004 D0ED007A 		vldr.32	s15, [r0]
+ 128              		.loc 1 37 24 view .LVU26
+ 129 0008 67EEA07A 		vmul.f32	s15, s15, s1
+ 130              		.loc 1 37 40 view .LVU27
+ 131 000c 90ED017A 		vldr.32	s14, [r0, #4]
+ 132              		.loc 1 37 47 view .LVU28
+ 133 0010 27EE007A 		vmul.f32	s14, s14, s0
+ 134              		.loc 1 37 36 view .LVU29
+ 135 0014 77EE877A 		vadd.f32	s15, s15, s14
+ 136              		.loc 1 37 12 view .LVU30
+ 137 0018 C1ED007A 		vstr.32	s15, [r1]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 4
+
+
+  38:componen/FOC/FOC.c ****     out->q = -in->alpha * sin_theta + in->beta * cos_theta;
+ 138              		.loc 1 38 5 is_stmt 1 view .LVU31
+ 139              		.loc 1 38 17 is_stmt 0 view .LVU32
+ 140 001c D0ED007A 		vldr.32	s15, [r0]
+ 141              		.loc 1 38 25 view .LVU33
+ 142 0020 67EEC07A 		vnmul.f32	s15, s15, s0
+ 143              		.loc 1 38 41 view .LVU34
+ 144 0024 90ED017A 		vldr.32	s14, [r0, #4]
+ 145              		.loc 1 38 48 view .LVU35
+ 146 0028 27EE207A 		vmul.f32	s14, s14, s1
+ 147              		.loc 1 38 37 view .LVU36
+ 148 002c 77EE877A 		vadd.f32	s15, s15, s14
+ 149              		.loc 1 38 12 view .LVU37
+ 150 0030 C1ED017A 		vstr.32	s15, [r1, #4]
+ 151              	.L9:
+  39:componen/FOC/FOC.c **** }
+ 152              		.loc 1 39 1 view .LVU38
+ 153 0034 7047     		bx	lr
+ 154              		.cfi_endproc
+ 155              	.LFE2:
+ 157              		.section	.text.FOC_InvPark,"ax",%progbits
+ 158              		.align	1
+ 159              		.global	FOC_InvPark
+ 160              		.syntax unified
+ 161              		.thumb
+ 162              		.thumb_func
+ 164              	FOC_InvPark:
+ 165              	.LVL9:
+ 166              	.LFB3:
+  40:componen/FOC/FOC.c **** 
+  41:componen/FOC/FOC.c **** void FOC_InvPark(const FOC_DQ *in, float sin_theta, float cos_theta, FOC_AlphaBeta *out)
+  42:componen/FOC/FOC.c **** {
+ 167              		.loc 1 42 1 is_stmt 1 view -0
+ 168              		.cfi_startproc
+ 169              		@ args = 0, pretend = 0, frame = 0
+ 170              		@ frame_needed = 0, uses_anonymous_args = 0
+ 171              		@ link register save eliminated.
+  43:componen/FOC/FOC.c ****     if (in == NULL || out == NULL)
+ 172              		.loc 1 43 5 view .LVU40
+ 173              		.loc 1 43 8 is_stmt 0 view .LVU41
+ 174 0000 C0B1     		cbz	r0, .L11
+ 175              		.loc 1 43 20 discriminator 1 view .LVU42
+ 176 0002 B9B1     		cbz	r1, .L11
+  44:componen/FOC/FOC.c ****     {
+  45:componen/FOC/FOC.c ****         return;
+  46:componen/FOC/FOC.c ****     }
+  47:componen/FOC/FOC.c ****     out->alpha = in->d * cos_theta - in->q * sin_theta;
+ 177              		.loc 1 47 5 is_stmt 1 view .LVU43
+ 178              		.loc 1 47 20 is_stmt 0 view .LVU44
+ 179 0004 D0ED007A 		vldr.32	s15, [r0]
+ 180              		.loc 1 47 24 view .LVU45
+ 181 0008 67EEA07A 		vmul.f32	s15, s15, s1
+ 182              		.loc 1 47 40 view .LVU46
+ 183 000c 90ED017A 		vldr.32	s14, [r0, #4]
+ 184              		.loc 1 47 44 view .LVU47
+ 185 0010 27EE007A 		vmul.f32	s14, s14, s0
+ 186              		.loc 1 47 36 view .LVU48
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 5
+
+
+ 187 0014 77EEC77A 		vsub.f32	s15, s15, s14
+ 188              		.loc 1 47 16 view .LVU49
+ 189 0018 C1ED007A 		vstr.32	s15, [r1]
+  48:componen/FOC/FOC.c ****     out->beta = in->d * sin_theta + in->q * cos_theta;
+ 190              		.loc 1 48 5 is_stmt 1 view .LVU50
+ 191              		.loc 1 48 19 is_stmt 0 view .LVU51
+ 192 001c D0ED007A 		vldr.32	s15, [r0]
+ 193              		.loc 1 48 23 view .LVU52
+ 194 0020 67EE807A 		vmul.f32	s15, s15, s0
+ 195              		.loc 1 48 39 view .LVU53
+ 196 0024 90ED017A 		vldr.32	s14, [r0, #4]
+ 197              		.loc 1 48 43 view .LVU54
+ 198 0028 27EE207A 		vmul.f32	s14, s14, s1
+ 199              		.loc 1 48 35 view .LVU55
+ 200 002c 77EE877A 		vadd.f32	s15, s15, s14
+ 201              		.loc 1 48 15 view .LVU56
+ 202 0030 C1ED017A 		vstr.32	s15, [r1, #4]
+ 203              	.L11:
+  49:componen/FOC/FOC.c **** }
+ 204              		.loc 1 49 1 view .LVU57
+ 205 0034 7047     		bx	lr
+ 206              		.cfi_endproc
+ 207              	.LFE3:
+ 209              		.section	.text.FOC_Svpwm,"ax",%progbits
+ 210              		.align	1
+ 211              		.global	FOC_Svpwm
+ 212              		.syntax unified
+ 213              		.thumb
+ 214              		.thumb_func
+ 216              	FOC_Svpwm:
+ 217              	.LVL10:
+ 218              	.LFB4:
+  50:componen/FOC/FOC.c **** 
+  51:componen/FOC/FOC.c **** void FOC_Svpwm(const FOC_AlphaBeta *in, float limit, FOC_ABC *out)
+  52:componen/FOC/FOC.c **** {
+ 219              		.loc 1 52 1 is_stmt 1 view -0
+ 220              		.cfi_startproc
+ 221              		@ args = 0, pretend = 0, frame = 0
+ 222              		@ frame_needed = 0, uses_anonymous_args = 0
+  53:componen/FOC/FOC.c ****     if (in == NULL || out == NULL)
+ 223              		.loc 1 53 5 view .LVU59
+ 224              		.loc 1 53 8 is_stmt 0 view .LVU60
+ 225 0000 0028     		cmp	r0, #0
+ 226 0002 00F0A380 		beq	.L36
+  52:componen/FOC/FOC.c ****     if (in == NULL || out == NULL)
+ 227              		.loc 1 52 1 view .LVU61
+ 228 0006 38B5     		push	{r3, r4, r5, lr}
+ 229              	.LCFI0:
+ 230              		.cfi_def_cfa_offset 16
+ 231              		.cfi_offset 3, -16
+ 232              		.cfi_offset 4, -12
+ 233              		.cfi_offset 5, -8
+ 234              		.cfi_offset 14, -4
+ 235 0008 2DED068B 		vpush.64	{d8, d9, d10}
+ 236              	.LCFI1:
+ 237              		.cfi_def_cfa_offset 40
+ 238              		.cfi_offset 80, -40
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 6
+
+
+ 239              		.cfi_offset 81, -36
+ 240              		.cfi_offset 82, -32
+ 241              		.cfi_offset 83, -28
+ 242              		.cfi_offset 84, -24
+ 243              		.cfi_offset 85, -20
+ 244 000c F0EE409A 		vmov.f32	s19, s0
+ 245 0010 0C46     		mov	r4, r1
+ 246 0012 0546     		mov	r5, r0
+ 247              		.loc 1 53 20 discriminator 1 view .LVU62
+ 248 0014 0029     		cmp	r1, #0
+ 249 0016 6DD0     		beq	.L13
+  54:componen/FOC/FOC.c ****     {
+  55:componen/FOC/FOC.c ****         return;
+  56:componen/FOC/FOC.c ****     }
+  57:componen/FOC/FOC.c **** 
+  58:componen/FOC/FOC.c ****     if (limit > 0.0f)
+ 250              		.loc 1 58 5 is_stmt 1 view .LVU63
+ 251              		.loc 1 58 8 is_stmt 0 view .LVU64
+ 252 0018 B5EEC00A 		vcmpe.f32	s0, #0
+ 253 001c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 254 0020 6BDC     		bgt	.L39
+  59:componen/FOC/FOC.c ****     {
+  60:componen/FOC/FOC.c ****         float norm = sqrtf(in->alpha * in->alpha + in->beta * in->beta);
+  61:componen/FOC/FOC.c ****         if (norm > limit)
+  62:componen/FOC/FOC.c ****         {
+  63:componen/FOC/FOC.c ****             float scale = limit / norm;
+  64:componen/FOC/FOC.c ****             out->a = in->alpha * scale;
+  65:componen/FOC/FOC.c ****             out->b = in->beta * scale;
+  66:componen/FOC/FOC.c ****         }
+  67:componen/FOC/FOC.c ****         else
+  68:componen/FOC/FOC.c ****         {
+  69:componen/FOC/FOC.c ****             out->a = in->alpha;
+  70:componen/FOC/FOC.c ****             out->b = in->beta;
+  71:componen/FOC/FOC.c ****         }
+  72:componen/FOC/FOC.c ****     }
+  73:componen/FOC/FOC.c ****     else
+  74:componen/FOC/FOC.c ****     {
+  75:componen/FOC/FOC.c ****         out->a = in->alpha;
+ 255              		.loc 1 75 9 is_stmt 1 view .LVU65
+ 256              		.loc 1 75 20 is_stmt 0 view .LVU66
+ 257 0022 0368     		ldr	r3, [r0]	@ float
+ 258              		.loc 1 75 16 view .LVU67
+ 259 0024 0B60     		str	r3, [r1]	@ float
+  76:componen/FOC/FOC.c ****         out->b = in->beta;
+ 260              		.loc 1 76 9 is_stmt 1 view .LVU68
+ 261              		.loc 1 76 20 is_stmt 0 view .LVU69
+ 262 0026 4368     		ldr	r3, [r0, #4]	@ float
+ 263              		.loc 1 76 16 view .LVU70
+ 264 0028 4B60     		str	r3, [r1, #4]	@ float
+ 265              	.LVL11:
+ 266              	.L19:
+  77:componen/FOC/FOC.c ****     }
+  78:componen/FOC/FOC.c **** 
+  79:componen/FOC/FOC.c ****     float v_a = out->a;
+ 267              		.loc 1 79 5 is_stmt 1 view .LVU71
+ 268              		.loc 1 79 11 is_stmt 0 view .LVU72
+ 269 002a D4ED006A 		vldr.32	s13, [r4]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 7
+
+
+ 270              	.LVL12:
+  80:componen/FOC/FOC.c ****     float v_b = -0.5f * out->a + 0.866025404f * out->b;
+ 271              		.loc 1 80 5 is_stmt 1 view .LVU73
+ 272              		.loc 1 80 23 is_stmt 0 view .LVU74
+ 273 002e FEEE007A 		vmov.f32	s15, #-5.0e-1
+ 274 0032 66EEA77A 		vmul.f32	s15, s13, s15
+ 275              		.loc 1 80 52 view .LVU75
+ 276 0036 94ED017A 		vldr.32	s14, [r4, #4]
+ 277              		.loc 1 80 47 view .LVU76
+ 278 003a 9FED456A 		vldr.32	s12, .L40
+ 279 003e 27EE067A 		vmul.f32	s14, s14, s12
+ 280              		.loc 1 80 11 view .LVU77
+ 281 0042 77EE877A 		vadd.f32	s15, s15, s14
+ 282              	.LVL13:
+  81:componen/FOC/FOC.c ****     float v_c = -v_a - v_b;
+ 283              		.loc 1 81 5 is_stmt 1 view .LVU78
+ 284              		.loc 1 81 17 is_stmt 0 view .LVU79
+ 285 0046 B1EE667A 		vneg.f32	s14, s13
+ 286              		.loc 1 81 11 view .LVU80
+ 287 004a 37EE677A 		vsub.f32	s14, s14, s15
+ 288              	.LVL14:
+  82:componen/FOC/FOC.c **** 
+  83:componen/FOC/FOC.c ****     float v_max = v_a;
+ 289              		.loc 1 83 5 is_stmt 1 view .LVU81
+  84:componen/FOC/FOC.c ****     if (v_b > v_max)
+ 290              		.loc 1 84 5 view .LVU82
+ 291              		.loc 1 84 8 is_stmt 0 view .LVU83
+ 292 004e F4EEE76A 		vcmpe.f32	s13, s15
+ 293 0052 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 294 0056 73D4     		bmi	.L26
+  83:componen/FOC/FOC.c ****     if (v_b > v_max)
+ 295              		.loc 1 83 11 view .LVU84
+ 296 0058 B0EE666A 		vmov.f32	s12, s13
+ 297              	.L20:
+ 298              	.LVL15:
+  85:componen/FOC/FOC.c ****     {
+  86:componen/FOC/FOC.c ****         v_max = v_b;
+  87:componen/FOC/FOC.c ****     }
+  88:componen/FOC/FOC.c ****     if (v_c > v_max)
+ 299              		.loc 1 88 5 is_stmt 1 view .LVU85
+ 300              		.loc 1 88 8 is_stmt 0 view .LVU86
+ 301 005c B4EEC76A 		vcmpe.f32	s12, s14
+ 302 0060 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 303 0064 01D5     		bpl	.L21
+  89:componen/FOC/FOC.c ****     {
+  90:componen/FOC/FOC.c ****         v_max = v_c;
+ 304              		.loc 1 90 15 view .LVU87
+ 305 0066 B0EE476A 		vmov.f32	s12, s14
+ 306              	.LVL16:
+ 307              	.L21:
+  91:componen/FOC/FOC.c ****     }
+  92:componen/FOC/FOC.c ****     float v_min = v_a;
+ 308              		.loc 1 92 5 is_stmt 1 view .LVU88
+  93:componen/FOC/FOC.c ****     if (v_b < v_min)
+ 309              		.loc 1 93 5 view .LVU89
+ 310              		.loc 1 93 8 is_stmt 0 view .LVU90
+ 311 006a F4EEE76A 		vcmpe.f32	s13, s15
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 8
+
+
+ 312 006e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 313 0072 68DC     		bgt	.L28
+  92:componen/FOC/FOC.c ****     if (v_b < v_min)
+ 314              		.loc 1 92 11 view .LVU91
+ 315 0074 F0EE665A 		vmov.f32	s11, s13
+ 316              	.L22:
+ 317              	.LVL17:
+  94:componen/FOC/FOC.c ****     {
+  95:componen/FOC/FOC.c ****         v_min = v_b;
+  96:componen/FOC/FOC.c ****     }
+  97:componen/FOC/FOC.c ****     if (v_c < v_min)
+ 318              		.loc 1 97 5 is_stmt 1 view .LVU92
+ 319              		.loc 1 97 8 is_stmt 0 view .LVU93
+ 320 0078 F4EEC75A 		vcmpe.f32	s11, s14
+ 321 007c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 322 0080 01DD     		ble	.L23
+  98:componen/FOC/FOC.c ****     {
+  99:componen/FOC/FOC.c ****         v_min = v_c;
+ 323              		.loc 1 99 15 view .LVU94
+ 324 0082 F0EE475A 		vmov.f32	s11, s14
+ 325              	.LVL18:
+ 326              	.L23:
+ 100:componen/FOC/FOC.c ****     }
+ 101:componen/FOC/FOC.c ****     float v_offset = -0.5f * (v_max + v_min);
+ 327              		.loc 1 101 5 is_stmt 1 view .LVU95
+ 328              		.loc 1 101 37 is_stmt 0 view .LVU96
+ 329 0086 36EE256A 		vadd.f32	s12, s12, s11
+ 330              	.LVL19:
+ 331              		.loc 1 101 11 view .LVU97
+ 332 008a FEEE005A 		vmov.f32	s11, #-5.0e-1
+ 333              	.LVL20:
+ 334              		.loc 1 101 11 view .LVU98
+ 335 008e 26EE256A 		vmul.f32	s12, s12, s11
+ 336              	.LVL21:
+ 102:componen/FOC/FOC.c ****     v_a += v_offset;
+ 337              		.loc 1 102 5 is_stmt 1 view .LVU99
+ 338              		.loc 1 102 9 is_stmt 0 view .LVU100
+ 339 0092 36EE869A 		vadd.f32	s18, s13, s12
+ 340              	.LVL22:
+ 103:componen/FOC/FOC.c ****     v_b += v_offset;
+ 341              		.loc 1 103 5 is_stmt 1 view .LVU101
+ 342              		.loc 1 103 9 is_stmt 0 view .LVU102
+ 343 0096 37EE868A 		vadd.f32	s16, s15, s12
+ 344              	.LVL23:
+ 104:componen/FOC/FOC.c ****     v_c += v_offset;
+ 345              		.loc 1 104 5 is_stmt 1 view .LVU103
+ 346              		.loc 1 104 9 is_stmt 0 view .LVU104
+ 347 009a 77EE068A 		vadd.f32	s17, s14, s12
+ 348              	.LVL24:
+ 105:componen/FOC/FOC.c **** 
+ 106:componen/FOC/FOC.c ****     if (limit > 0.0f)
+ 349              		.loc 1 106 5 is_stmt 1 view .LVU105
+ 350              		.loc 1 106 8 is_stmt 0 view .LVU106
+ 351 009e F5EEC09A 		vcmpe.f32	s19, #0
+ 352 00a2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 353 00a6 1FDD     		ble	.L24
+ 107:componen/FOC/FOC.c ****     {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 9
+
+
+ 108:componen/FOC/FOC.c ****         v_a = FOC_Clamp(v_a, -limit, limit);
+ 354              		.loc 1 108 9 is_stmt 1 view .LVU107
+ 355              		.loc 1 108 15 is_stmt 0 view .LVU108
+ 356 00a8 B1EE69AA 		vneg.f32	s20, s19
+ 357 00ac B0EE691A 		vmov.f32	s2, s19
+ 358 00b0 F0EE4A0A 		vmov.f32	s1, s20
+ 359 00b4 B0EE490A 		vmov.f32	s0, s18
+ 360 00b8 FFF7FEFF 		bl	FOC_Clamp
+ 361              	.LVL25:
+ 362              		.loc 1 108 15 view .LVU109
+ 363 00bc B0EE409A 		vmov.f32	s18, s0
+ 364              	.LVL26:
+ 109:componen/FOC/FOC.c ****         v_b = FOC_Clamp(v_b, -limit, limit);
+ 365              		.loc 1 109 9 is_stmt 1 view .LVU110
+ 366              		.loc 1 109 15 is_stmt 0 view .LVU111
+ 367 00c0 B0EE691A 		vmov.f32	s2, s19
+ 368 00c4 F0EE4A0A 		vmov.f32	s1, s20
+ 369 00c8 B0EE480A 		vmov.f32	s0, s16
+ 370              	.LVL27:
+ 371              		.loc 1 109 15 view .LVU112
+ 372 00cc FFF7FEFF 		bl	FOC_Clamp
+ 373              	.LVL28:
+ 374 00d0 B0EE408A 		vmov.f32	s16, s0
+ 375              	.LVL29:
+ 110:componen/FOC/FOC.c ****         v_c = FOC_Clamp(v_c, -limit, limit);
+ 376              		.loc 1 110 9 is_stmt 1 view .LVU113
+ 377              		.loc 1 110 15 is_stmt 0 view .LVU114
+ 378 00d4 B0EE691A 		vmov.f32	s2, s19
+ 379 00d8 F0EE4A0A 		vmov.f32	s1, s20
+ 380 00dc B0EE680A 		vmov.f32	s0, s17
+ 381              	.LVL30:
+ 382              		.loc 1 110 15 view .LVU115
+ 383 00e0 FFF7FEFF 		bl	FOC_Clamp
+ 384              	.LVL31:
+ 385 00e4 F0EE408A 		vmov.f32	s17, s0
+ 386              	.LVL32:
+ 387              	.L24:
+ 111:componen/FOC/FOC.c ****     }
+ 112:componen/FOC/FOC.c **** 
+ 113:componen/FOC/FOC.c ****     out->a = v_a;
+ 388              		.loc 1 113 5 is_stmt 1 view .LVU116
+ 389              		.loc 1 113 12 is_stmt 0 view .LVU117
+ 390 00e8 84ED009A 		vstr.32	s18, [r4]
+ 114:componen/FOC/FOC.c ****     out->b = v_b;
+ 391              		.loc 1 114 5 is_stmt 1 view .LVU118
+ 392              		.loc 1 114 12 is_stmt 0 view .LVU119
+ 393 00ec 84ED018A 		vstr.32	s16, [r4, #4]
+ 115:componen/FOC/FOC.c ****     out->c = v_c;
+ 394              		.loc 1 115 5 is_stmt 1 view .LVU120
+ 395              		.loc 1 115 12 is_stmt 0 view .LVU121
+ 396 00f0 C4ED028A 		vstr.32	s17, [r4, #8]
+ 397              	.LVL33:
+ 398              	.L13:
+ 116:componen/FOC/FOC.c **** }
+ 399              		.loc 1 116 1 view .LVU122
+ 400 00f4 BDEC068B 		vldm	sp!, {d8-d10}
+ 401              	.LCFI2:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 10
+
+
+ 402              		.cfi_remember_state
+ 403              		.cfi_restore 84
+ 404              		.cfi_restore 85
+ 405              		.cfi_restore 82
+ 406              		.cfi_restore 83
+ 407              		.cfi_restore 80
+ 408              		.cfi_restore 81
+ 409              		.cfi_def_cfa_offset 16
+ 410 00f8 38BD     		pop	{r3, r4, r5, pc}
+ 411              	.LVL34:
+ 412              	.L39:
+ 413              	.LCFI3:
+ 414              		.cfi_restore_state
+ 415              	.LBB2:
+  60:componen/FOC/FOC.c ****         if (norm > limit)
+ 416              		.loc 1 60 9 is_stmt 1 view .LVU123
+  60:componen/FOC/FOC.c ****         if (norm > limit)
+ 417              		.loc 1 60 30 is_stmt 0 view .LVU124
+ 418 00fa 90ED008A 		vldr.32	s16, [r0]
+  60:componen/FOC/FOC.c ****         if (norm > limit)
+ 419              		.loc 1 60 38 view .LVU125
+ 420 00fe 28EE080A 		vmul.f32	s0, s16, s16
+ 421              	.LVL35:
+  60:componen/FOC/FOC.c ****         if (norm > limit)
+ 422              		.loc 1 60 54 view .LVU126
+ 423 0102 D0ED017A 		vldr.32	s15, [r0, #4]
+  60:componen/FOC/FOC.c ****         if (norm > limit)
+ 424              		.loc 1 60 61 view .LVU127
+ 425 0106 67EEA77A 		vmul.f32	s15, s15, s15
+  60:componen/FOC/FOC.c ****         if (norm > limit)
+ 426              		.loc 1 60 22 view .LVU128
+ 427 010a 30EE270A 		vadd.f32	s0, s0, s15
+ 428 010e FFF7FEFF 		bl	sqrtf
+ 429              	.LVL36:
+  61:componen/FOC/FOC.c ****         {
+ 430              		.loc 1 61 9 is_stmt 1 view .LVU129
+  61:componen/FOC/FOC.c ****         {
+ 431              		.loc 1 61 12 is_stmt 0 view .LVU130
+ 432 0112 F4EEC09A 		vcmpe.f32	s19, s0
+ 433 0116 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 434 011a 0CD5     		bpl	.L34
+ 435              	.LBB3:
+  63:componen/FOC/FOC.c ****             out->a = in->alpha * scale;
+ 436              		.loc 1 63 13 is_stmt 1 view .LVU131
+  63:componen/FOC/FOC.c ****             out->a = in->alpha * scale;
+ 437              		.loc 1 63 19 is_stmt 0 view .LVU132
+ 438 011c 89EE807A 		vdiv.f32	s14, s19, s0
+ 439              	.LVL37:
+  64:componen/FOC/FOC.c ****             out->b = in->beta * scale;
+ 440              		.loc 1 64 13 is_stmt 1 view .LVU133
+  64:componen/FOC/FOC.c ****             out->b = in->beta * scale;
+ 441              		.loc 1 64 32 is_stmt 0 view .LVU134
+ 442 0120 28EE078A 		vmul.f32	s16, s16, s14
+  64:componen/FOC/FOC.c ****             out->b = in->beta * scale;
+ 443              		.loc 1 64 20 view .LVU135
+ 444 0124 84ED008A 		vstr.32	s16, [r4]
+  65:componen/FOC/FOC.c ****         }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 11
+
+
+ 445              		.loc 1 65 13 is_stmt 1 view .LVU136
+  65:componen/FOC/FOC.c ****         }
+ 446              		.loc 1 65 24 is_stmt 0 view .LVU137
+ 447 0128 D5ED017A 		vldr.32	s15, [r5, #4]
+  65:componen/FOC/FOC.c ****         }
+ 448              		.loc 1 65 31 view .LVU138
+ 449 012c 67EE877A 		vmul.f32	s15, s15, s14
+  65:componen/FOC/FOC.c ****         }
+ 450              		.loc 1 65 20 view .LVU139
+ 451 0130 C4ED017A 		vstr.32	s15, [r4, #4]
+ 452              	.LBE3:
+ 453 0134 79E7     		b	.L19
+ 454              	.LVL38:
+ 455              	.L34:
+  69:componen/FOC/FOC.c ****             out->b = in->beta;
+ 456              		.loc 1 69 13 is_stmt 1 view .LVU140
+  69:componen/FOC/FOC.c ****             out->b = in->beta;
+ 457              		.loc 1 69 20 is_stmt 0 view .LVU141
+ 458 0136 84ED008A 		vstr.32	s16, [r4]
+  70:componen/FOC/FOC.c ****         }
+ 459              		.loc 1 70 13 is_stmt 1 view .LVU142
+  70:componen/FOC/FOC.c ****         }
+ 460              		.loc 1 70 24 is_stmt 0 view .LVU143
+ 461 013a 6B68     		ldr	r3, [r5, #4]	@ float
+  70:componen/FOC/FOC.c ****         }
+ 462              		.loc 1 70 20 view .LVU144
+ 463 013c 6360     		str	r3, [r4, #4]	@ float
+ 464 013e 74E7     		b	.L19
+ 465              	.LVL39:
+ 466              	.L26:
+  70:componen/FOC/FOC.c ****         }
+ 467              		.loc 1 70 20 view .LVU145
+ 468              	.LBE2:
+  86:componen/FOC/FOC.c ****     }
+ 469              		.loc 1 86 15 view .LVU146
+ 470 0140 B0EE676A 		vmov.f32	s12, s15
+ 471 0144 8AE7     		b	.L20
+ 472              	.LVL40:
+ 473              	.L28:
+  95:componen/FOC/FOC.c ****     }
+ 474              		.loc 1 95 15 view .LVU147
+ 475 0146 F0EE675A 		vmov.f32	s11, s15
+ 476 014a 95E7     		b	.L22
+ 477              	.LVL41:
+ 478              	.L36:
+ 479              	.LCFI4:
+ 480              		.cfi_def_cfa_offset 0
+ 481              		.cfi_restore 3
+ 482              		.cfi_restore 4
+ 483              		.cfi_restore 5
+ 484              		.cfi_restore 14
+ 485              		.cfi_restore 80
+ 486              		.cfi_restore 81
+ 487              		.cfi_restore 82
+ 488              		.cfi_restore 83
+ 489              		.cfi_restore 84
+ 490              		.cfi_restore 85
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 12
+
+
+  95:componen/FOC/FOC.c ****     }
+ 491              		.loc 1 95 15 view .LVU148
+ 492 014c 7047     		bx	lr
+ 493              	.L41:
+ 494 014e 00BF     		.align	2
+ 495              	.L40:
+ 496 0150 D7B35D3F 		.word	1063105495
+ 497              		.cfi_endproc
+ 498              	.LFE4:
+ 500              		.text
+ 501              	.Letext0:
+ 502              		.file 2 "componen/FOC/FOC.h"
+ 503              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 FOC.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:21     .text.FOC_Clamp:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:26     .text.FOC_Clamp:00000000 FOC_Clamp
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:62     .text.FOC_Clarke:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:68     .text.FOC_Clarke:00000000 FOC_Clarke
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:101    .text.FOC_Clarke:0000001c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:106    .text.FOC_Park:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:112    .text.FOC_Park:00000000 FOC_Park
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:158    .text.FOC_InvPark:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:164    .text.FOC_InvPark:00000000 FOC_InvPark
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:210    .text.FOC_Svpwm:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:216    .text.FOC_Svpwm:00000000 FOC_Svpwm
+C:\Users\ADMINI~1\AppData\Local\Temp\ccWmLAXp.s:496    .text.FOC_Svpwm:00000150 $d
+
+UNDEFINED SYMBOLS
+sqrtf

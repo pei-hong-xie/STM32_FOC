@@ -1,0 +1,532 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"Debug.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/Debug/Debug.c"
+  20              		.section	.text.Debug,"ax",%progbits
+  21              		.align	1
+  22              		.weak	Debug
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	Debug:
+  28              	.LVL0:
+  29              	.LFB332:
+   1:componen/Debug/Debug.c **** #include "Debug.h"
+   2:componen/Debug/Debug.c **** #include "../Current_Sensor/Current_Sensor.h"
+   3:componen/Debug/Debug.c **** #include "usart.h"
+   4:componen/Debug/Debug.c **** #include <stdarg.h>
+   5:componen/Debug/Debug.c **** #include <stdio.h>
+   6:componen/Debug/Debug.c **** 
+   7:componen/Debug/Debug.c **** __weak void Debug(const char *fmt, ...)
+   8:componen/Debug/Debug.c **** {
+  30              		.loc 1 8 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 4, pretend = 16, frame = 520
+  33              		@ frame_needed = 0, uses_anonymous_args = 1
+  34              		.loc 1 8 1 is_stmt 0 view .LVU1
+  35 0000 0FB4     		push	{r0, r1, r2, r3}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 16
+  38              		.cfi_offset 0, -16
+  39              		.cfi_offset 1, -12
+  40              		.cfi_offset 2, -8
+  41              		.cfi_offset 3, -4
+  42 0002 00B5     		push	{lr}
+  43              	.LCFI1:
+  44              		.cfi_def_cfa_offset 20
+  45              		.cfi_offset 14, -20
+  46 0004 ADF5037D 		sub	sp, sp, #524
+  47              	.LCFI2:
+  48              		.cfi_def_cfa_offset 544
+  49 0008 84AB     		add	r3, sp, #528
+  50 000a 53F8042B 		ldr	r2, [r3], #4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 2
+
+
+   9:componen/Debug/Debug.c ****   char buffer[512];
+  51              		.loc 1 9 3 is_stmt 1 view .LVU2
+  10:componen/Debug/Debug.c ****   va_list args;
+  52              		.loc 1 10 3 view .LVU3
+  11:componen/Debug/Debug.c ****   int length;
+  53              		.loc 1 11 3 view .LVU4
+  12:componen/Debug/Debug.c **** 
+  13:componen/Debug/Debug.c ****   va_start(args, fmt);
+  54              		.loc 1 13 3 view .LVU5
+  55 000e 0193     		str	r3, [sp, #4]
+  14:componen/Debug/Debug.c ****   length = vsnprintf(buffer, sizeof(buffer), fmt, args);
+  56              		.loc 1 14 3 view .LVU6
+  57              		.loc 1 14 12 is_stmt 0 view .LVU7
+  58 0010 4FF40071 		mov	r1, #512
+  59 0014 02A8     		add	r0, sp, #8
+  60 0016 FFF7FEFF 		bl	vsnprintf
+  61              	.LVL1:
+  15:componen/Debug/Debug.c ****   va_end(args);
+  62              		.loc 1 15 3 is_stmt 1 view .LVU8
+  16:componen/Debug/Debug.c **** 
+  17:componen/Debug/Debug.c ****   if (length <= 0)
+  63              		.loc 1 17 3 view .LVU9
+  64              		.loc 1 17 6 is_stmt 0 view .LVU10
+  65 001a 0028     		cmp	r0, #0
+  66              		.loc 1 17 6 view .LVU11
+  67 001c 0BDD     		ble	.L1
+  18:componen/Debug/Debug.c ****   {
+  19:componen/Debug/Debug.c ****     return;
+  20:componen/Debug/Debug.c ****   }
+  21:componen/Debug/Debug.c **** 
+  22:componen/Debug/Debug.c ****   if (length >= (int)sizeof(buffer))
+  68              		.loc 1 22 3 is_stmt 1 view .LVU12
+  69              		.loc 1 22 6 is_stmt 0 view .LVU13
+  70 001e B0F5007F 		cmp	r0, #512
+  71 0022 01DB     		blt	.L4
+  23:componen/Debug/Debug.c ****   {
+  24:componen/Debug/Debug.c ****     length = (int)sizeof(buffer) - 1;
+  72              		.loc 1 24 12 view .LVU14
+  73 0024 40F2FF10 		movw	r0, #511
+  74              	.LVL2:
+  75              	.L4:
+  25:componen/Debug/Debug.c ****   }
+  26:componen/Debug/Debug.c **** 
+  27:componen/Debug/Debug.c ****   (void)HAL_UART_Transmit(&huart3, (uint8_t *)buffer, (uint16_t)length, HAL_MAX_DELAY);
+  76              		.loc 1 27 3 is_stmt 1 view .LVU15
+  77              		.loc 1 27 9 is_stmt 0 view .LVU16
+  78 0028 4FF0FF33 		mov	r3, #-1
+  79 002c 82B2     		uxth	r2, r0
+  80 002e 02A9     		add	r1, sp, #8
+  81 0030 0448     		ldr	r0, .L7
+  82              	.LVL3:
+  83              		.loc 1 27 9 view .LVU17
+  84 0032 FFF7FEFF 		bl	HAL_UART_Transmit
+  85              	.LVL4:
+  86              	.L1:
+  28:componen/Debug/Debug.c **** }
+  87              		.loc 1 28 1 view .LVU18
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 3
+
+
+  88 0036 0DF5037D 		add	sp, sp, #524
+  89              	.LCFI3:
+  90              		.cfi_def_cfa_offset 20
+  91              		@ sp needed
+  92 003a 5DF804EB 		ldr	lr, [sp], #4
+  93              	.LCFI4:
+  94              		.cfi_restore 14
+  95              		.cfi_def_cfa_offset 16
+  96 003e 04B0     		add	sp, sp, #16
+  97              	.LCFI5:
+  98              		.cfi_restore 3
+  99              		.cfi_restore 2
+ 100              		.cfi_restore 1
+ 101              		.cfi_restore 0
+ 102              		.cfi_def_cfa_offset 0
+ 103 0040 7047     		bx	lr
+ 104              	.L8:
+ 105 0042 00BF     		.align	2
+ 106              	.L7:
+ 107 0044 00000000 		.word	huart3
+ 108              		.cfi_endproc
+ 109              	.LFE332:
+ 111              		.section	.rodata.Debug_VofaCurrents.str1.4,"aMS",%progbits,1
+ 112              		.align	2
+ 113              	.LC0:
+ 114 0000 64713A25 		.ascii	"dq:%.3f,%.3f\012\000"
+ 114      2E33662C 
+ 114      252E3366 
+ 114      0A00
+ 115              		.global	__aeabi_f2d
+ 116              		.section	.text.Debug_VofaCurrents,"ax",%progbits
+ 117              		.align	1
+ 118              		.global	Debug_VofaCurrents
+ 119              		.syntax unified
+ 120              		.thumb
+ 121              		.thumb_func
+ 123              	Debug_VofaCurrents:
+ 124              	.LVL5:
+ 125              	.LFB333:
+  29:componen/Debug/Debug.c **** 
+  30:componen/Debug/Debug.c **** void Debug_VofaCurrents(int16_t ia, int16_t ib, int16_t ic)
+  31:componen/Debug/Debug.c **** {
+ 126              		.loc 1 31 1 is_stmt 1 view -0
+ 127              		.cfi_startproc
+ 128              		@ args = 0, pretend = 0, frame = 104
+ 129              		@ frame_needed = 0, uses_anonymous_args = 0
+ 130              		.loc 1 31 1 is_stmt 0 view .LVU20
+ 131 0000 00B5     		push	{lr}
+ 132              	.LCFI6:
+ 133              		.cfi_def_cfa_offset 4
+ 134              		.cfi_offset 14, -4
+ 135 0002 9FB0     		sub	sp, sp, #124
+ 136              	.LCFI7:
+ 137              		.cfi_def_cfa_offset 128
+  32:componen/Debug/Debug.c ****   float id = 0.0f;
+ 138              		.loc 1 32 3 is_stmt 1 view .LVU21
+ 139              		.loc 1 32 9 is_stmt 0 view .LVU22
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 4
+
+
+ 140 0004 0023     		movs	r3, #0
+ 141 0006 1D93     		str	r3, [sp, #116]	@ float
+  33:componen/Debug/Debug.c ****   float iq = 0.0f;
+ 142              		.loc 1 33 3 is_stmt 1 view .LVU23
+ 143              		.loc 1 33 9 is_stmt 0 view .LVU24
+ 144 0008 1C93     		str	r3, [sp, #112]	@ float
+  34:componen/Debug/Debug.c ****   char buffer[96];
+ 145              		.loc 1 34 3 is_stmt 1 view .LVU25
+  35:componen/Debug/Debug.c ****   (void)ia;
+ 146              		.loc 1 35 3 view .LVU26
+  36:componen/Debug/Debug.c ****   (void)ib;
+ 147              		.loc 1 36 3 view .LVU27
+  37:componen/Debug/Debug.c ****   (void)ic;
+ 148              		.loc 1 37 3 view .LVU28
+  38:componen/Debug/Debug.c ****   Current_Sensor_GetDQCurrent(&id, &iq);
+ 149              		.loc 1 38 3 view .LVU29
+ 150 000a 1CA9     		add	r1, sp, #112
+ 151              	.LVL6:
+ 152              		.loc 1 38 3 is_stmt 0 view .LVU30
+ 153 000c 1DA8     		add	r0, sp, #116
+ 154              	.LVL7:
+ 155              		.loc 1 38 3 view .LVU31
+ 156 000e FFF7FEFF 		bl	Current_Sensor_GetDQCurrent
+ 157              	.LVL8:
+  39:componen/Debug/Debug.c ****   int length = snprintf(buffer, sizeof(buffer), "dq:%.3f,%.3f\n", id, iq);
+ 158              		.loc 1 39 3 is_stmt 1 view .LVU32
+ 159              		.loc 1 39 16 is_stmt 0 view .LVU33
+ 160 0012 1C98     		ldr	r0, [sp, #112]	@ float
+ 161 0014 FFF7FEFF 		bl	__aeabi_f2d
+ 162              	.LVL9:
+ 163 0018 CDE90201 		strd	r0, [sp, #8]
+ 164 001c 1D98     		ldr	r0, [sp, #116]	@ float
+ 165 001e FFF7FEFF 		bl	__aeabi_f2d
+ 166              	.LVL10:
+ 167 0022 CDE90001 		strd	r0, [sp]
+ 168 0026 0A4A     		ldr	r2, .L15
+ 169 0028 6021     		movs	r1, #96
+ 170 002a 04A8     		add	r0, sp, #16
+ 171 002c FFF7FEFF 		bl	snprintf
+ 172              	.LVL11:
+  40:componen/Debug/Debug.c ****   if (length <= 0)
+ 173              		.loc 1 40 3 is_stmt 1 view .LVU34
+ 174              		.loc 1 40 6 is_stmt 0 view .LVU35
+ 175 0030 0028     		cmp	r0, #0
+ 176              		.loc 1 40 6 view .LVU36
+ 177 0032 09DD     		ble	.L9
+  41:componen/Debug/Debug.c ****   {
+  42:componen/Debug/Debug.c ****     return;
+  43:componen/Debug/Debug.c ****   }
+  44:componen/Debug/Debug.c ****   if (length >= (int)sizeof(buffer))
+ 178              		.loc 1 44 3 is_stmt 1 view .LVU37
+ 179              		.loc 1 44 6 is_stmt 0 view .LVU38
+ 180 0034 5F28     		cmp	r0, #95
+ 181 0036 00DD     		ble	.L12
+  45:componen/Debug/Debug.c ****   {
+  46:componen/Debug/Debug.c ****     length = (int)sizeof(buffer) - 1;
+ 182              		.loc 1 46 12 view .LVU39
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 5
+
+
+ 183 0038 5F20     		movs	r0, #95
+ 184              	.LVL12:
+ 185              	.L12:
+  47:componen/Debug/Debug.c ****   }
+  48:componen/Debug/Debug.c ****   (void)HAL_UART_Transmit(&huart3, (uint8_t *)buffer, (uint16_t)length, HAL_MAX_DELAY);
+ 186              		.loc 1 48 3 is_stmt 1 view .LVU40
+ 187              		.loc 1 48 9 is_stmt 0 view .LVU41
+ 188 003a 4FF0FF33 		mov	r3, #-1
+ 189 003e 82B2     		uxth	r2, r0
+ 190 0040 04A9     		add	r1, sp, #16
+ 191 0042 0448     		ldr	r0, .L15+4
+ 192              	.LVL13:
+ 193              		.loc 1 48 9 view .LVU42
+ 194 0044 FFF7FEFF 		bl	HAL_UART_Transmit
+ 195              	.LVL14:
+ 196              	.L9:
+  49:componen/Debug/Debug.c **** }
+ 197              		.loc 1 49 1 view .LVU43
+ 198 0048 1FB0     		add	sp, sp, #124
+ 199              	.LCFI8:
+ 200              		.cfi_def_cfa_offset 4
+ 201              		@ sp needed
+ 202 004a 5DF804FB 		ldr	pc, [sp], #4
+ 203              	.L16:
+ 204 004e 00BF     		.align	2
+ 205              	.L15:
+ 206 0050 00000000 		.word	.LC0
+ 207 0054 00000000 		.word	huart3
+ 208              		.cfi_endproc
+ 209              	.LFE333:
+ 211              		.section	.rodata.Debug_AbcCurrents.str1.4,"aMS",%progbits,1
+ 212              		.align	2
+ 213              	.LC1:
+ 214 0000 6162633A 		.ascii	"abc:%d,%d,%d\012\000"
+ 214      25642C25 
+ 214      642C2564 
+ 214      0A00
+ 215              		.section	.text.Debug_AbcCurrents,"ax",%progbits
+ 216              		.align	1
+ 217              		.global	Debug_AbcCurrents
+ 218              		.syntax unified
+ 219              		.thumb
+ 220              		.thumb_func
+ 222              	Debug_AbcCurrents:
+ 223              	.LVL15:
+ 224              	.LFB334:
+  50:componen/Debug/Debug.c **** 
+  51:componen/Debug/Debug.c **** void Debug_AbcCurrents(int16_t ia, int16_t ib, int16_t ic)
+  52:componen/Debug/Debug.c **** {
+ 225              		.loc 1 52 1 is_stmt 1 view -0
+ 226              		.cfi_startproc
+ 227              		@ args = 0, pretend = 0, frame = 96
+ 228              		@ frame_needed = 0, uses_anonymous_args = 0
+ 229              		.loc 1 52 1 is_stmt 0 view .LVU45
+ 230 0000 00B5     		push	{lr}
+ 231              	.LCFI9:
+ 232              		.cfi_def_cfa_offset 4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 6
+
+
+ 233              		.cfi_offset 14, -4
+ 234 0002 9BB0     		sub	sp, sp, #108
+ 235              	.LCFI10:
+ 236              		.cfi_def_cfa_offset 112
+ 237 0004 0346     		mov	r3, r0
+  53:componen/Debug/Debug.c ****   char buffer[96];
+ 238              		.loc 1 53 3 is_stmt 1 view .LVU46
+  54:componen/Debug/Debug.c ****   int length = snprintf(buffer, sizeof(buffer), "abc:%d,%d,%d\n", ia, ib, ic);
+ 239              		.loc 1 54 3 view .LVU47
+ 240              		.loc 1 54 16 is_stmt 0 view .LVU48
+ 241 0006 0192     		str	r2, [sp, #4]
+ 242 0008 0091     		str	r1, [sp]
+ 243 000a 0A4A     		ldr	r2, .L23
+ 244              	.LVL16:
+ 245              		.loc 1 54 16 view .LVU49
+ 246 000c 6021     		movs	r1, #96
+ 247              	.LVL17:
+ 248              		.loc 1 54 16 view .LVU50
+ 249 000e 02A8     		add	r0, sp, #8
+ 250              	.LVL18:
+ 251              		.loc 1 54 16 view .LVU51
+ 252 0010 FFF7FEFF 		bl	snprintf
+ 253              	.LVL19:
+  55:componen/Debug/Debug.c ****   if (length <= 0)
+ 254              		.loc 1 55 3 is_stmt 1 view .LVU52
+ 255              		.loc 1 55 6 is_stmt 0 view .LVU53
+ 256 0014 0028     		cmp	r0, #0
+ 257              		.loc 1 55 6 view .LVU54
+ 258 0016 09DD     		ble	.L17
+  56:componen/Debug/Debug.c ****   {
+  57:componen/Debug/Debug.c ****     return;
+  58:componen/Debug/Debug.c ****   }
+  59:componen/Debug/Debug.c ****   if (length >= (int)sizeof(buffer))
+ 259              		.loc 1 59 3 is_stmt 1 view .LVU55
+ 260              		.loc 1 59 6 is_stmt 0 view .LVU56
+ 261 0018 5F28     		cmp	r0, #95
+ 262 001a 00DD     		ble	.L20
+  60:componen/Debug/Debug.c ****   {
+  61:componen/Debug/Debug.c ****     length = (int)sizeof(buffer) - 1;
+ 263              		.loc 1 61 12 view .LVU57
+ 264 001c 5F20     		movs	r0, #95
+ 265              	.LVL20:
+ 266              	.L20:
+  62:componen/Debug/Debug.c ****   }
+  63:componen/Debug/Debug.c ****   (void)HAL_UART_Transmit(&huart3, (uint8_t *)buffer, (uint16_t)length, HAL_MAX_DELAY);
+ 267              		.loc 1 63 3 is_stmt 1 view .LVU58
+ 268              		.loc 1 63 9 is_stmt 0 view .LVU59
+ 269 001e 4FF0FF33 		mov	r3, #-1
+ 270 0022 82B2     		uxth	r2, r0
+ 271 0024 02A9     		add	r1, sp, #8
+ 272 0026 0448     		ldr	r0, .L23+4
+ 273              	.LVL21:
+ 274              		.loc 1 63 9 view .LVU60
+ 275 0028 FFF7FEFF 		bl	HAL_UART_Transmit
+ 276              	.LVL22:
+ 277              	.L17:
+  64:componen/Debug/Debug.c **** }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 7
+
+
+ 278              		.loc 1 64 1 view .LVU61
+ 279 002c 1BB0     		add	sp, sp, #108
+ 280              	.LCFI11:
+ 281              		.cfi_def_cfa_offset 4
+ 282              		@ sp needed
+ 283 002e 5DF804FB 		ldr	pc, [sp], #4
+ 284              	.L24:
+ 285 0032 00BF     		.align	2
+ 286              	.L23:
+ 287 0034 00000000 		.word	.LC1
+ 288 0038 00000000 		.word	huart3
+ 289              		.cfi_endproc
+ 290              	.LFE334:
+ 292              		.section	.rodata.Debug_AbcVoltages.str1.4,"aMS",%progbits,1
+ 293              		.align	2
+ 294              	.LC2:
+ 295 0000 76616263 		.ascii	"vabc:%.3f,%.3f,%.3f,\000"
+ 295      3A252E33 
+ 295      662C252E 
+ 295      33662C25 
+ 295      2E33662C 
+ 296              		.section	.text.Debug_AbcVoltages,"ax",%progbits
+ 297              		.align	1
+ 298              		.global	Debug_AbcVoltages
+ 299              		.syntax unified
+ 300              		.thumb
+ 301              		.thumb_func
+ 303              	Debug_AbcVoltages:
+ 304              	.LVL23:
+ 305              	.LFB335:
+  65:componen/Debug/Debug.c **** 
+  66:componen/Debug/Debug.c **** void Debug_AbcVoltages(float va, float vb, float vc)
+  67:componen/Debug/Debug.c **** {
+ 306              		.loc 1 67 1 is_stmt 1 view -0
+ 307              		.cfi_startproc
+ 308              		@ args = 0, pretend = 0, frame = 96
+ 309              		@ frame_needed = 0, uses_anonymous_args = 0
+ 310              		.loc 1 67 1 is_stmt 0 view .LVU63
+ 311 0000 30B5     		push	{r4, r5, lr}
+ 312              	.LCFI12:
+ 313              		.cfi_def_cfa_offset 12
+ 314              		.cfi_offset 4, -12
+ 315              		.cfi_offset 5, -8
+ 316              		.cfi_offset 14, -4
+ 317 0002 9FB0     		sub	sp, sp, #124
+ 318              	.LCFI13:
+ 319              		.cfi_def_cfa_offset 136
+ 320 0004 10EE104A 		vmov	r4, s0
+ 321 0008 10EE905A 		vmov	r5, s1
+ 322 000c 11EE100A 		vmov	r0, s2
+  68:componen/Debug/Debug.c ****   char buffer[96];
+ 323              		.loc 1 68 3 is_stmt 1 view .LVU64
+  69:componen/Debug/Debug.c ****   int length = snprintf(buffer, sizeof(buffer), "vabc:%.3f,%.3f,%.3f,", va, vb, vc);
+ 324              		.loc 1 69 3 view .LVU65
+ 325              		.loc 1 69 16 is_stmt 0 view .LVU66
+ 326 0010 FFF7FEFF 		bl	__aeabi_f2d
+ 327              	.LVL24:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 8
+
+
+ 328              		.loc 1 69 16 view .LVU67
+ 329 0014 CDE90401 		strd	r0, [sp, #16]
+ 330 0018 2846     		mov	r0, r5	@ float
+ 331 001a FFF7FEFF 		bl	__aeabi_f2d
+ 332              	.LVL25:
+ 333 001e CDE90201 		strd	r0, [sp, #8]
+ 334 0022 2046     		mov	r0, r4	@ float
+ 335 0024 FFF7FEFF 		bl	__aeabi_f2d
+ 336              	.LVL26:
+ 337 0028 CDE90001 		strd	r0, [sp]
+ 338 002c 094A     		ldr	r2, .L31
+ 339 002e 6021     		movs	r1, #96
+ 340 0030 06A8     		add	r0, sp, #24
+ 341 0032 FFF7FEFF 		bl	snprintf
+ 342              	.LVL27:
+  70:componen/Debug/Debug.c ****   if (length <= 0)
+ 343              		.loc 1 70 3 is_stmt 1 view .LVU68
+ 344              		.loc 1 70 6 is_stmt 0 view .LVU69
+ 345 0036 0028     		cmp	r0, #0
+ 346              		.loc 1 70 6 view .LVU70
+ 347 0038 09DD     		ble	.L25
+  71:componen/Debug/Debug.c ****   {
+  72:componen/Debug/Debug.c ****     return;
+  73:componen/Debug/Debug.c ****   }
+  74:componen/Debug/Debug.c ****   if (length >= (int)sizeof(buffer))
+ 348              		.loc 1 74 3 is_stmt 1 view .LVU71
+ 349              		.loc 1 74 6 is_stmt 0 view .LVU72
+ 350 003a 5F28     		cmp	r0, #95
+ 351 003c 00DD     		ble	.L28
+  75:componen/Debug/Debug.c ****   {
+  76:componen/Debug/Debug.c ****     length = (int)sizeof(buffer) - 1;
+ 352              		.loc 1 76 12 view .LVU73
+ 353 003e 5F20     		movs	r0, #95
+ 354              	.LVL28:
+ 355              	.L28:
+  77:componen/Debug/Debug.c ****   }
+  78:componen/Debug/Debug.c ****   (void)HAL_UART_Transmit(&huart3, (uint8_t *)buffer, (uint16_t)length, HAL_MAX_DELAY);
+ 356              		.loc 1 78 3 is_stmt 1 view .LVU74
+ 357              		.loc 1 78 9 is_stmt 0 view .LVU75
+ 358 0040 4FF0FF33 		mov	r3, #-1
+ 359 0044 82B2     		uxth	r2, r0
+ 360 0046 06A9     		add	r1, sp, #24
+ 361 0048 0348     		ldr	r0, .L31+4
+ 362              	.LVL29:
+ 363              		.loc 1 78 9 view .LVU76
+ 364 004a FFF7FEFF 		bl	HAL_UART_Transmit
+ 365              	.LVL30:
+ 366              	.L25:
+  79:componen/Debug/Debug.c **** }
+ 367              		.loc 1 79 1 view .LVU77
+ 368 004e 1FB0     		add	sp, sp, #124
+ 369              	.LCFI14:
+ 370              		.cfi_def_cfa_offset 12
+ 371              		@ sp needed
+ 372 0050 30BD     		pop	{r4, r5, pc}
+ 373              	.LVL31:
+ 374              	.L32:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 9
+
+
+ 375              		.loc 1 79 1 view .LVU78
+ 376 0052 00BF     		.align	2
+ 377              	.L31:
+ 378 0054 00000000 		.word	.LC2
+ 379 0058 00000000 		.word	huart3
+ 380              		.cfi_endproc
+ 381              	.LFE335:
+ 383              		.text
+ 384              	.Letext0:
+ 385              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 386              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 387              		.file 4 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 388              		.file 5 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 389              		.file 6 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h"
+ 390              		.file 7 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h"
+ 391              		.file 8 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h"
+ 392              		.file 9 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 393              		.file 10 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/..
+ 394              		.file 11 "Core/Inc/usart.h"
+ 395              		.file 12 "<built-in>"
+ 396              		.file 13 "componen/Debug/../Current_Sensor/Current_Sensor.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 Debug.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:21     .text.Debug:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:27     .text.Debug:00000000 Debug
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:107    .text.Debug:00000044 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:112    .rodata.Debug_VofaCurrents.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:117    .text.Debug_VofaCurrents:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:123    .text.Debug_VofaCurrents:00000000 Debug_VofaCurrents
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:206    .text.Debug_VofaCurrents:00000050 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:212    .rodata.Debug_AbcCurrents.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:216    .text.Debug_AbcCurrents:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:222    .text.Debug_AbcCurrents:00000000 Debug_AbcCurrents
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:287    .text.Debug_AbcCurrents:00000034 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:293    .rodata.Debug_AbcVoltages.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:297    .text.Debug_AbcVoltages:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:303    .text.Debug_AbcVoltages:00000000 Debug_AbcVoltages
+C:\Users\ADMINI~1\AppData\Local\Temp\ccDznNPE.s:378    .text.Debug_AbcVoltages:00000054 $d
+
+UNDEFINED SYMBOLS
+vsnprintf
+HAL_UART_Transmit
+huart3
+__aeabi_f2d
+Current_Sensor_GetDQCurrent
+snprintf

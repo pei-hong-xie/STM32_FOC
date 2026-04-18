@@ -1,0 +1,3648 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"WaveTrace.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/WaveTrace/WaveTrace.c"
+  20              		.section	.text.WaveTrace_NextIndex,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	WaveTrace_NextIndex:
+  27              	.LVL0:
+  28              	.LFB364:
+   1:componen/WaveTrace/WaveTrace.c **** #include "WaveTrace.h"
+   2:componen/WaveTrace/WaveTrace.c **** 
+   3:componen/WaveTrace/WaveTrace.c **** #include <string.h>
+   4:componen/WaveTrace/WaveTrace.c **** 
+   5:componen/WaveTrace/WaveTrace.c **** #include "../CDCTL/CDCTL.h"
+   6:componen/WaveTrace/WaveTrace.c **** #include "../Current_Sensor/Current_Sensor.h"
+   7:componen/WaveTrace/WaveTrace.c **** #include "../Debug/Debug.h"
+   8:componen/WaveTrace/WaveTrace.c **** #include "../DRV8323RS/DRV8323RS.h"
+   9:componen/WaveTrace/WaveTrace.c **** #include "../PWM/PWM.h"
+  10:componen/WaveTrace/WaveTrace.c **** #include "../TLE5012B/TLE5012B.h"
+  11:componen/WaveTrace/WaveTrace.c **** #include "../TuneControl/TuneControl.h"
+  12:componen/WaveTrace/WaveTrace.c **** #include "../cdnet/core/cdnet_core.h"
+  13:componen/WaveTrace/WaveTrace.c **** 
+  14:componen/WaveTrace/WaveTrace.c **** #define WAVETRACE_RING_SIZE              256U
+  15:componen/WaveTrace/WaveTrace.c **** #define WAVETRACE_RING_MASK              (WAVETRACE_RING_SIZE - 1U)
+  16:componen/WaveTrace/WaveTrace.c **** #define WAVETRACE_MAX_SAMPLES_PER_PACKET ((CDN_MAX_DAT - sizeof(WaveTrace_DataPacketHeader)) / \
+  17:componen/WaveTrace/WaveTrace.c ****                                           sizeof(WaveTrace_CurrentLoopSample))
+  18:componen/WaveTrace/WaveTrace.c **** #define WAVETRACE_MIN_SAMPLES_PER_PACKET 8U
+  19:componen/WaveTrace/WaveTrace.c **** 
+  20:componen/WaveTrace/WaveTrace.c **** static WaveTrace_CurrentLoopSample g_ring[WAVETRACE_RING_SIZE];
+  21:componen/WaveTrace/WaveTrace.c **** static volatile uint16_t g_ring_write;
+  22:componen/WaveTrace/WaveTrace.c **** static volatile uint16_t g_ring_read;
+  23:componen/WaveTrace/WaveTrace.c **** static volatile uint16_t g_decim_counter;
+  24:componen/WaveTrace/WaveTrace.c **** static volatile uint16_t g_dropped_samples;
+  25:componen/WaveTrace/WaveTrace.c **** static volatile int16_t g_last_id_target;
+  26:componen/WaveTrace/WaveTrace.c **** static volatile int16_t g_last_iq_target;
+  27:componen/WaveTrace/WaveTrace.c **** 
+  28:componen/WaveTrace/WaveTrace.c **** static uint16_t g_packet_seq;
+  29:componen/WaveTrace/WaveTrace.c **** static volatile uint16_t g_decimation = WAVETRACE_DEFAULT_DECIMATION;
+  30:componen/WaveTrace/WaveTrace.c **** static volatile uint8_t g_streaming;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 2
+
+
+  31:componen/WaveTrace/WaveTrace.c **** static uint8_t g_sock_bound;
+  32:componen/WaveTrace/WaveTrace.c **** static uint8_t g_peer_valid;
+  33:componen/WaveTrace/WaveTrace.c **** static cdn_sockaddr_t g_peer;
+  34:componen/WaveTrace/WaveTrace.c **** static cdn_sock_t g_sock;
+  35:componen/WaveTrace/WaveTrace.c **** static cdn_ns_t *g_ns;
+  36:componen/WaveTrace/WaveTrace.c **** static uint8_t g_log_next_data_packet;
+  37:componen/WaveTrace/WaveTrace.c **** 
+  38:componen/WaveTrace/WaveTrace.c **** static uint16_t WaveTrace_NextIndex(uint16_t index)
+  39:componen/WaveTrace/WaveTrace.c **** {
+  29              		.loc 1 39 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  40:componen/WaveTrace/WaveTrace.c ****     return (uint16_t)((index + 1U) & WAVETRACE_RING_MASK);
+  34              		.loc 1 40 5 view .LVU1
+  35              		.loc 1 40 30 is_stmt 0 view .LVU2
+  36 0000 0130     		adds	r0, r0, #1
+  37              	.LVL1:
+  41:componen/WaveTrace/WaveTrace.c **** }
+  38              		.loc 1 41 1 view .LVU3
+  39 0002 C0B2     		uxtb	r0, r0
+  40              	.LVL2:
+  41              		.loc 1 41 1 view .LVU4
+  42 0004 7047     		bx	lr
+  43              		.cfi_endproc
+  44              	.LFE364:
+  46              		.section	.text.WaveTrace_EncodeS16,"ax",%progbits
+  47              		.align	1
+  48              		.syntax unified
+  49              		.thumb
+  50              		.thumb_func
+  52              	WaveTrace_EncodeS16:
+  53              	.LVL3:
+  54              	.LFB365:
+  42:componen/WaveTrace/WaveTrace.c **** 
+  43:componen/WaveTrace/WaveTrace.c **** static int16_t WaveTrace_EncodeS16(float value)
+  44:componen/WaveTrace/WaveTrace.c **** {
+  55              		.loc 1 44 1 is_stmt 1 view -0
+  56              		.cfi_startproc
+  57              		@ args = 0, pretend = 0, frame = 0
+  58              		@ frame_needed = 0, uses_anonymous_args = 0
+  59              		@ link register save eliminated.
+  45:componen/WaveTrace/WaveTrace.c ****     if (value > 32767.0f)
+  60              		.loc 1 45 5 view .LVU6
+  61              		.loc 1 45 8 is_stmt 0 view .LVU7
+  62 0000 DFED157A 		vldr.32	s15, .L10
+  63 0004 B4EEE70A 		vcmpe.f32	s0, s15
+  64 0008 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  65 000c 1FDC     		bgt	.L6
+  46:componen/WaveTrace/WaveTrace.c ****     {
+  47:componen/WaveTrace/WaveTrace.c ****         return 32767;
+  48:componen/WaveTrace/WaveTrace.c ****     }
+  49:componen/WaveTrace/WaveTrace.c ****     if (value < -32768.0f)
+  66              		.loc 1 49 5 is_stmt 1 view .LVU8
+  67              		.loc 1 49 8 is_stmt 0 view .LVU9
+  68 000e DFED137A 		vldr.32	s15, .L10+4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 3
+
+
+  69 0012 B4EEE70A 		vcmpe.f32	s0, s15
+  70 0016 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  71 001a 1BD4     		bmi	.L7
+  50:componen/WaveTrace/WaveTrace.c ****     {
+  51:componen/WaveTrace/WaveTrace.c ****         return -32768;
+  52:componen/WaveTrace/WaveTrace.c ****     }
+  53:componen/WaveTrace/WaveTrace.c ****     return (int16_t)(value >= 0.0f ? (value + 0.5f) : (value - 0.5f));
+  72              		.loc 1 53 5 is_stmt 1 view .LVU10
+  73              		.loc 1 53 12 is_stmt 0 view .LVU11
+  74 001c B5EEC00A 		vcmpe.f32	s0, #0
+  75 0020 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  76 0024 09DB     		blt	.L9
+  77              		.loc 1 53 45 discriminator 1 view .LVU12
+  78 0026 F6EE007A 		vmov.f32	s15, #5.0e-1
+  79 002a 30EE270A 		vadd.f32	s0, s0, s15
+  80              	.LVL4:
+  81              		.loc 1 53 12 discriminator 1 view .LVU13
+  82 002e BDEEC00A 		vcvt.s32.f32	s0, s0
+  83 0032 10EE103A 		vmov	r3, s0	@ int
+  84 0036 18B2     		sxth	r0, r3
+  85 0038 7047     		bx	lr
+  86              	.LVL5:
+  87              	.L9:
+  88              		.loc 1 53 62 discriminator 2 view .LVU14
+  89 003a F6EE007A 		vmov.f32	s15, #5.0e-1
+  90 003e 30EE670A 		vsub.f32	s0, s0, s15
+  91              	.LVL6:
+  92              		.loc 1 53 12 discriminator 2 view .LVU15
+  93 0042 BDEEC00A 		vcvt.s32.f32	s0, s0
+  94 0046 10EE103A 		vmov	r3, s0	@ int
+  95 004a 18B2     		sxth	r0, r3
+  96 004c 7047     		bx	lr
+  97              	.LVL7:
+  98              	.L6:
+  47:componen/WaveTrace/WaveTrace.c ****     }
+  99              		.loc 1 47 16 view .LVU16
+ 100 004e 47F6FF70 		movw	r0, #32767
+ 101 0052 7047     		bx	lr
+ 102              	.L7:
+  51:componen/WaveTrace/WaveTrace.c ****     }
+ 103              		.loc 1 51 16 view .LVU17
+ 104 0054 0248     		ldr	r0, .L10+8
+  54:componen/WaveTrace/WaveTrace.c **** }
+ 105              		.loc 1 54 1 view .LVU18
+ 106 0056 7047     		bx	lr
+ 107              	.L11:
+ 108              		.align	2
+ 109              	.L10:
+ 110 0058 00FEFF46 		.word	1191181824
+ 111 005c 000000C7 		.word	-956301312
+ 112 0060 0080FFFF 		.word	-32768
+ 113              		.cfi_endproc
+ 114              	.LFE365:
+ 116              		.section	.text.WaveTrace_GetQueuedCount,"ax",%progbits
+ 117              		.align	1
+ 118              		.syntax unified
+ 119              		.thumb
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 4
+
+
+ 120              		.thumb_func
+ 122              	WaveTrace_GetQueuedCount:
+ 123              	.LFB370:
+  55:componen/WaveTrace/WaveTrace.c **** 
+  56:componen/WaveTrace/WaveTrace.c **** static uint16_t WaveTrace_GetBusVoltageCenti(void)
+  57:componen/WaveTrace/WaveTrace.c **** {
+  58:componen/WaveTrace/WaveTrace.c ****     float voltage = Current_Sensor_GetBusVoltage();
+  59:componen/WaveTrace/WaveTrace.c ****     if (voltage <= 0.0f)
+  60:componen/WaveTrace/WaveTrace.c ****     {
+  61:componen/WaveTrace/WaveTrace.c ****         return 0U;
+  62:componen/WaveTrace/WaveTrace.c ****     }
+  63:componen/WaveTrace/WaveTrace.c **** 
+  64:componen/WaveTrace/WaveTrace.c ****     float scaled = voltage * 100.0f;
+  65:componen/WaveTrace/WaveTrace.c ****     if (scaled >= 65535.0f)
+  66:componen/WaveTrace/WaveTrace.c ****     {
+  67:componen/WaveTrace/WaveTrace.c ****         return 65535U;
+  68:componen/WaveTrace/WaveTrace.c ****     }
+  69:componen/WaveTrace/WaveTrace.c ****     return (uint16_t)(scaled + 0.5f);
+  70:componen/WaveTrace/WaveTrace.c **** }
+  71:componen/WaveTrace/WaveTrace.c **** 
+  72:componen/WaveTrace/WaveTrace.c **** static uint16_t WaveTrace_GetLoopHz(void)
+  73:componen/WaveTrace/WaveTrace.c **** {
+  74:componen/WaveTrace/WaveTrace.c ****     uint32_t period = Get_Auto_Reload_Registers();
+  75:componen/WaveTrace/WaveTrace.c ****     if (period == 0U)
+  76:componen/WaveTrace/WaveTrace.c ****     {
+  77:componen/WaveTrace/WaveTrace.c ****         period = 1U;
+  78:componen/WaveTrace/WaveTrace.c ****     }
+  79:componen/WaveTrace/WaveTrace.c **** 
+  80:componen/WaveTrace/WaveTrace.c ****     uint32_t hz = 170000000U / (period * 2U);
+  81:componen/WaveTrace/WaveTrace.c ****     if (hz > 65535U)
+  82:componen/WaveTrace/WaveTrace.c ****     {
+  83:componen/WaveTrace/WaveTrace.c ****         hz = 65535U;
+  84:componen/WaveTrace/WaveTrace.c ****     }
+  85:componen/WaveTrace/WaveTrace.c ****     return (uint16_t)hz;
+  86:componen/WaveTrace/WaveTrace.c **** }
+  87:componen/WaveTrace/WaveTrace.c **** 
+  88:componen/WaveTrace/WaveTrace.c **** static uint32_t WaveTrace_GetLateCount(void)
+  89:componen/WaveTrace/WaveTrace.c **** {
+  90:componen/WaveTrace/WaveTrace.c ****     return TLE5012B_GetDmaLateCount();
+  91:componen/WaveTrace/WaveTrace.c **** }
+  92:componen/WaveTrace/WaveTrace.c **** 
+  93:componen/WaveTrace/WaveTrace.c **** static uint8_t WaveTrace_GetFaultActive(void)
+  94:componen/WaveTrace/WaveTrace.c **** {
+  95:componen/WaveTrace/WaveTrace.c ****     return DRV8323RS_FaultActive() ? 1U : 0U;
+  96:componen/WaveTrace/WaveTrace.c **** }
+  97:componen/WaveTrace/WaveTrace.c **** 
+  98:componen/WaveTrace/WaveTrace.c **** static uint16_t WaveTrace_GetQueuedCount(void)
+  99:componen/WaveTrace/WaveTrace.c **** {
+ 124              		.loc 1 99 1 is_stmt 1 view -0
+ 125              		.cfi_startproc
+ 126              		@ args = 0, pretend = 0, frame = 0
+ 127              		@ frame_needed = 0, uses_anonymous_args = 0
+ 128              		@ link register save eliminated.
+ 100:componen/WaveTrace/WaveTrace.c ****     return (uint16_t)((g_ring_write - g_ring_read) & WAVETRACE_RING_MASK);
+ 129              		.loc 1 100 5 view .LVU20
+ 130              		.loc 1 100 12 is_stmt 0 view .LVU21
+ 131 0000 044B     		ldr	r3, .L13
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 5
+
+
+ 132 0002 1888     		ldrh	r0, [r3]
+ 133 0004 80B2     		uxth	r0, r0
+ 134 0006 044B     		ldr	r3, .L13+4
+ 135 0008 1B88     		ldrh	r3, [r3]
+ 136 000a 9BB2     		uxth	r3, r3
+ 137              		.loc 1 100 37 view .LVU22
+ 138 000c C01A     		subs	r0, r0, r3
+ 101:componen/WaveTrace/WaveTrace.c **** }
+ 139              		.loc 1 101 1 view .LVU23
+ 140 000e C0B2     		uxtb	r0, r0
+ 141 0010 7047     		bx	lr
+ 142              	.L14:
+ 143 0012 00BF     		.align	2
+ 144              	.L13:
+ 145 0014 00000000 		.word	g_ring_write
+ 146 0018 00000000 		.word	g_ring_read
+ 147              		.cfi_endproc
+ 148              	.LFE370:
+ 150              		.section	.text.WaveTrace_ResetQueue,"ax",%progbits
+ 151              		.align	1
+ 152              		.syntax unified
+ 153              		.thumb
+ 154              		.thumb_func
+ 156              	WaveTrace_ResetQueue:
+ 157              	.LFB371:
+ 102:componen/WaveTrace/WaveTrace.c **** 
+ 103:componen/WaveTrace/WaveTrace.c **** static void WaveTrace_ResetQueue(void)
+ 104:componen/WaveTrace/WaveTrace.c **** {
+ 158              		.loc 1 104 1 is_stmt 1 view -0
+ 159              		.cfi_startproc
+ 160              		@ args = 0, pretend = 0, frame = 0
+ 161              		@ frame_needed = 0, uses_anonymous_args = 0
+ 162              		@ link register save eliminated.
+ 105:componen/WaveTrace/WaveTrace.c ****     g_ring_write = 0U;
+ 163              		.loc 1 105 5 view .LVU25
+ 164              		.loc 1 105 18 is_stmt 0 view .LVU26
+ 165 0000 0023     		movs	r3, #0
+ 166 0002 034A     		ldr	r2, .L16
+ 167 0004 1380     		strh	r3, [r2]	@ movhi
+ 106:componen/WaveTrace/WaveTrace.c ****     g_ring_read = 0U;
+ 168              		.loc 1 106 5 is_stmt 1 view .LVU27
+ 169              		.loc 1 106 17 is_stmt 0 view .LVU28
+ 170 0006 034A     		ldr	r2, .L16+4
+ 171 0008 1380     		strh	r3, [r2]	@ movhi
+ 107:componen/WaveTrace/WaveTrace.c ****     g_decim_counter = 0U;
+ 172              		.loc 1 107 5 is_stmt 1 view .LVU29
+ 173              		.loc 1 107 21 is_stmt 0 view .LVU30
+ 174 000a 034A     		ldr	r2, .L16+8
+ 175 000c 1380     		strh	r3, [r2]	@ movhi
+ 108:componen/WaveTrace/WaveTrace.c **** }
+ 176              		.loc 1 108 1 view .LVU31
+ 177 000e 7047     		bx	lr
+ 178              	.L17:
+ 179              		.align	2
+ 180              	.L16:
+ 181 0010 00000000 		.word	g_ring_write
+ 182 0014 00000000 		.word	g_ring_read
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 6
+
+
+ 183 0018 00000000 		.word	g_decim_counter
+ 184              		.cfi_endproc
+ 185              	.LFE371:
+ 187              		.section	.text.WaveTrace_GetFlags,"ax",%progbits
+ 188              		.align	1
+ 189              		.syntax unified
+ 190              		.thumb
+ 191              		.thumb_func
+ 193              	WaveTrace_GetFlags:
+ 194              	.LFB372:
+ 109:componen/WaveTrace/WaveTrace.c **** 
+ 110:componen/WaveTrace/WaveTrace.c **** static uint8_t WaveTrace_GetFlags(void)
+ 111:componen/WaveTrace/WaveTrace.c **** {
+ 195              		.loc 1 111 1 is_stmt 1 view -0
+ 196              		.cfi_startproc
+ 197              		@ args = 0, pretend = 0, frame = 0
+ 198              		@ frame_needed = 0, uses_anonymous_args = 0
+ 199              		@ link register save eliminated.
+ 112:componen/WaveTrace/WaveTrace.c ****     uint8_t flags = 0U;
+ 200              		.loc 1 112 5 view .LVU33
+ 201              	.LVL8:
+ 113:componen/WaveTrace/WaveTrace.c **** 
+ 114:componen/WaveTrace/WaveTrace.c ****     if (g_streaming != 0U)
+ 202              		.loc 1 114 5 view .LVU34
+ 203              		.loc 1 114 21 is_stmt 0 view .LVU35
+ 204 0000 064B     		ldr	r3, .L22
+ 205 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 206              		.loc 1 114 8 view .LVU36
+ 207 0004 03F0FF00 		and	r0, r3, #255
+ 208 0008 03B1     		cbz	r3, .L19
+ 115:componen/WaveTrace/WaveTrace.c ****     {
+ 116:componen/WaveTrace/WaveTrace.c ****         flags |= WAVETRACE_FLAG_STREAMING;
+ 209              		.loc 1 116 15 view .LVU37
+ 210 000a 0120     		movs	r0, #1
+ 211              	.L19:
+ 212              	.LVL9:
+ 117:componen/WaveTrace/WaveTrace.c ****     }
+ 118:componen/WaveTrace/WaveTrace.c ****     if (g_dropped_samples != 0U)
+ 213              		.loc 1 118 5 is_stmt 1 view .LVU38
+ 214              		.loc 1 118 27 is_stmt 0 view .LVU39
+ 215 000c 044B     		ldr	r3, .L22+4
+ 216 000e 1B88     		ldrh	r3, [r3]
+ 217 0010 9BB2     		uxth	r3, r3
+ 218              		.loc 1 118 8 view .LVU40
+ 219 0012 0BB1     		cbz	r3, .L20
+ 119:componen/WaveTrace/WaveTrace.c ****     {
+ 120:componen/WaveTrace/WaveTrace.c ****         flags |= WAVETRACE_FLAG_DROPPED;
+ 220              		.loc 1 120 9 is_stmt 1 view .LVU41
+ 221              		.loc 1 120 15 is_stmt 0 view .LVU42
+ 222 0014 40F00200 		orr	r0, r0, #2
+ 223              	.LVL10:
+ 224              	.L20:
+ 121:componen/WaveTrace/WaveTrace.c ****     }
+ 122:componen/WaveTrace/WaveTrace.c ****     return flags;
+ 225              		.loc 1 122 5 is_stmt 1 view .LVU43
+ 123:componen/WaveTrace/WaveTrace.c **** }
+ 226              		.loc 1 123 1 is_stmt 0 view .LVU44
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 7
+
+
+ 227 0018 7047     		bx	lr
+ 228              	.L23:
+ 229 001a 00BF     		.align	2
+ 230              	.L22:
+ 231 001c 00000000 		.word	g_streaming
+ 232 0020 00000000 		.word	g_dropped_samples
+ 233              		.cfi_endproc
+ 234              	.LFE372:
+ 236              		.section	.text.cdn_pkt_prepare,"ax",%progbits
+ 237              		.align	1
+ 238              		.syntax unified
+ 239              		.thumb
+ 240              		.thumb_func
+ 242              	cdn_pkt_prepare:
+ 243              	.LVL11:
+ 244              	.LFB361:
+ 245              		.file 2 "componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h"
+   1:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** /*
+   2:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****  * Software License Agreement (MIT License)
+   3:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****  *
+   4:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****  * All rights reserved.
+   6:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****  *
+   7:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****  */
+   9:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  10:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** #ifndef __CDNET_CORE_H__
+  11:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** #define __CDNET_CORE_H__
+  12:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  13:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** #include "cdbus.h"
+  14:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** #include "cdnet.h"
+  15:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  16:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** #ifndef CDN_INTF_MAX
+  17:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** #define CDN_INTF_MAX            1
+  18:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** #endif
+  19:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  20:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** struct _cdn_ns;
+  21:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  22:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** typedef struct {
+  23:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     list_node_t     node;
+  24:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     struct _cdn_ns  *ns;        // cdn_ns_t
+  25:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     uint16_t        port;
+  26:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     rx_head;
+  27:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     bool            tx_only;
+  28:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** } cdn_sock_t;
+  29:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  30:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** typedef struct {
+  31:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cd_dev_t       *dev;
+  32:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  33:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     // interface address
+  34:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     uint8_t         net;
+  35:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     uint8_t         mac;
+  36:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** } cdn_intf_t;
+  37:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  38:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** typedef struct _cdn_ns {
+  39:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     *free_pkt;
+  40:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     *free_frm;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 8
+
+
+  41:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     socks;
+  42:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_intf_t      intfs[CDN_INTF_MAX];
+  43:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_pkt_t       *rx_tmp;
+  44:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** } cdn_ns_t; // name space
+  45:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  46:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  47:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** cdn_intf_t *cdn_route(cdn_ns_t *ns, cdn_pkt_t *pkt); // set _s_mac, _d_mac
+  48:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_send_frame(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  49:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_send_pkt(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  50:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  51:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_sock_bind(cdn_sock_t *sock);
+  52:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_sock_sendto(cdn_sock_t *sock, cdn_pkt_t *pkt);
+  53:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** cdn_pkt_t *cdn_sock_recvfrom(cdn_sock_t *sock);
+  54:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  55:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** void cdn_routine(cdn_ns_t *ns);
+  56:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** void cdn_init_ns(cdn_ns_t *ns, list_head_t *free_pkt, list_head_t *free_frm);
+  57:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_add_intf(cdn_ns_t *ns, cd_dev_t *dev, uint8_t net, uint8_t mac);
+  58:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  59:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  60:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** static inline void cdn_pkt_prepare(cdn_sock_t *sock, cdn_pkt_t *pkt)
+  61:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** {
+ 246              		.loc 2 61 1 is_stmt 1 view -0
+ 247              		.cfi_startproc
+ 248              		@ args = 0, pretend = 0, frame = 0
+ 249              		@ frame_needed = 0, uses_anonymous_args = 0
+ 250              		.loc 2 61 1 is_stmt 0 view .LVU46
+ 251 0000 38B5     		push	{r3, r4, r5, lr}
+ 252              	.LCFI0:
+ 253              		.cfi_def_cfa_offset 16
+ 254              		.cfi_offset 3, -16
+ 255              		.cfi_offset 4, -12
+ 256              		.cfi_offset 5, -8
+ 257              		.cfi_offset 14, -4
+ 258 0002 0C46     		mov	r4, r1
+  62:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     pkt->src.port = sock->port;
+ 259              		.loc 2 62 5 is_stmt 1 view .LVU47
+ 260              		.loc 2 62 25 is_stmt 0 view .LVU48
+ 261 0004 0389     		ldrh	r3, [r0, #8]
+ 262              		.loc 2 62 19 view .LVU49
+ 263 0006 CB81     		strh	r3, [r1, #14]	@ movhi
+  63:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+ 264              		.loc 2 63 5 is_stmt 1 view .LVU50
+ 265              		.loc 2 63 22 is_stmt 0 view .LVU51
+ 266 0008 0B7C     		ldrb	r3, [r1, #16]	@ zero_extendqisi2
+ 267              		.loc 2 63 8 view .LVU52
+ 268 000a 102B     		cmp	r3, #16
+ 269 000c 03D1     		bne	.L25
+  64:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3;
+ 270              		.loc 2 64 9 is_stmt 1 view .LVU53
+ 271              		.loc 2 64 23 is_stmt 0 view .LVU54
+ 272 000e 8B69     		ldr	r3, [r1, #24]
+ 273              		.loc 2 64 34 view .LVU55
+ 274 0010 0733     		adds	r3, r3, #7
+ 275              		.loc 2 64 18 view .LVU56
+ 276 0012 CB61     		str	r3, [r1, #28]
+ 277              	.LVL12:
+ 278              	.L24:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 9
+
+
+  65:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     } else {
+  66:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         cdn_route(sock->ns, pkt);
+  67:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+  68:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+  69:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** }
+ 279              		.loc 2 69 1 view .LVU57
+ 280 0014 38BD     		pop	{r3, r4, r5, pc}
+ 281              	.LVL13:
+ 282              	.L25:
+  66:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+ 283              		.loc 2 66 9 is_stmt 1 view .LVU58
+ 284 0016 4068     		ldr	r0, [r0, #4]
+ 285              	.LVL14:
+  66:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+ 286              		.loc 2 66 9 is_stmt 0 view .LVU59
+ 287 0018 FFF7FEFF 		bl	cdn_route
+ 288              	.LVL15:
+  67:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 289              		.loc 2 67 9 is_stmt 1 view .LVU60
+  67:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 290              		.loc 2 67 23 is_stmt 0 view .LVU61
+ 291 001c A569     		ldr	r5, [r4, #24]
+  67:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 292              		.loc 2 67 20 view .LVU62
+ 293 001e 0435     		adds	r5, r5, #4
+  67:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 294              		.loc 2 67 40 view .LVU63
+ 295 0020 2046     		mov	r0, r4
+ 296 0022 FFF7FEFF 		bl	cdn_hdr_size_pkt
+ 297              	.LVL16:
+  67:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 298              		.loc 2 67 38 discriminator 1 view .LVU64
+ 299 0026 0330     		adds	r0, r0, #3
+ 300 0028 0544     		add	r5, r5, r0
+  67:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 301              		.loc 2 67 18 discriminator 1 view .LVU65
+ 302 002a E561     		str	r5, [r4, #28]
+ 303              		.loc 2 69 1 view .LVU66
+ 304 002c F2E7     		b	.L24
+ 305              		.cfi_endproc
+ 306              	.LFE361:
+ 308              		.section	.text.WaveTrace_GetLoopHz,"ax",%progbits
+ 309              		.align	1
+ 310              		.syntax unified
+ 311              		.thumb
+ 312              		.thumb_func
+ 314              	WaveTrace_GetLoopHz:
+ 315              	.LFB367:
+  73:componen/WaveTrace/WaveTrace.c ****     uint32_t period = Get_Auto_Reload_Registers();
+ 316              		.loc 1 73 1 is_stmt 1 view -0
+ 317              		.cfi_startproc
+ 318              		@ args = 0, pretend = 0, frame = 0
+ 319              		@ frame_needed = 0, uses_anonymous_args = 0
+ 320 0000 08B5     		push	{r3, lr}
+ 321              	.LCFI1:
+ 322              		.cfi_def_cfa_offset 8
+ 323              		.cfi_offset 3, -8
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 10
+
+
+ 324              		.cfi_offset 14, -4
+  74:componen/WaveTrace/WaveTrace.c ****     if (period == 0U)
+ 325              		.loc 1 74 5 view .LVU68
+  74:componen/WaveTrace/WaveTrace.c ****     if (period == 0U)
+ 326              		.loc 1 74 23 is_stmt 0 view .LVU69
+ 327 0002 FFF7FEFF 		bl	Get_Auto_Reload_Registers
+ 328              	.LVL17:
+  75:componen/WaveTrace/WaveTrace.c ****     {
+ 329              		.loc 1 75 5 is_stmt 1 view .LVU70
+  75:componen/WaveTrace/WaveTrace.c ****     {
+ 330              		.loc 1 75 8 is_stmt 0 view .LVU71
+ 331 0006 0346     		mov	r3, r0
+ 332 0008 00B9     		cbnz	r0, .L29
+  77:componen/WaveTrace/WaveTrace.c ****     }
+ 333              		.loc 1 77 16 view .LVU72
+ 334 000a 0123     		movs	r3, #1
+ 335              	.L29:
+ 336              	.LVL18:
+  80:componen/WaveTrace/WaveTrace.c ****     if (hz > 65535U)
+ 337              		.loc 1 80 5 is_stmt 1 view .LVU73
+  80:componen/WaveTrace/WaveTrace.c ****     if (hz > 65535U)
+ 338              		.loc 1 80 40 is_stmt 0 view .LVU74
+ 339 000c 5B00     		lsls	r3, r3, #1
+ 340              	.LVL19:
+  80:componen/WaveTrace/WaveTrace.c ****     if (hz > 65535U)
+ 341              		.loc 1 80 14 view .LVU75
+ 342 000e 0548     		ldr	r0, .L34
+ 343 0010 B0FBF3F0 		udiv	r0, r0, r3
+ 344              	.LVL20:
+  81:componen/WaveTrace/WaveTrace.c ****     {
+ 345              		.loc 1 81 5 is_stmt 1 view .LVU76
+  81:componen/WaveTrace/WaveTrace.c ****     {
+ 346              		.loc 1 81 8 is_stmt 0 view .LVU77
+ 347 0014 B0F5803F 		cmp	r0, #65536
+ 348 0018 01D3     		bcc	.L30
+  83:componen/WaveTrace/WaveTrace.c ****     }
+ 349              		.loc 1 83 12 view .LVU78
+ 350 001a 4FF6FF70 		movw	r0, #65535
+ 351              	.LVL21:
+ 352              	.L30:
+  85:componen/WaveTrace/WaveTrace.c **** }
+ 353              		.loc 1 85 5 is_stmt 1 view .LVU79
+  86:componen/WaveTrace/WaveTrace.c **** 
+ 354              		.loc 1 86 1 is_stmt 0 view .LVU80
+ 355 001e 80B2     		uxth	r0, r0
+ 356              	.LVL22:
+  86:componen/WaveTrace/WaveTrace.c **** 
+ 357              		.loc 1 86 1 view .LVU81
+ 358 0020 08BD     		pop	{r3, pc}
+ 359              	.L35:
+ 360 0022 00BF     		.align	2
+ 361              	.L34:
+ 362 0024 80FE210A 		.word	170000000
+ 363              		.cfi_endproc
+ 364              	.LFE367:
+ 366              		.section	.text.WaveTrace_GetBusVoltageCenti,"ax",%progbits
+ 367              		.align	1
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 11
+
+
+ 368              		.syntax unified
+ 369              		.thumb
+ 370              		.thumb_func
+ 372              	WaveTrace_GetBusVoltageCenti:
+ 373              	.LFB366:
+  57:componen/WaveTrace/WaveTrace.c ****     float voltage = Current_Sensor_GetBusVoltage();
+ 374              		.loc 1 57 1 is_stmt 1 view -0
+ 375              		.cfi_startproc
+ 376              		@ args = 0, pretend = 0, frame = 0
+ 377              		@ frame_needed = 0, uses_anonymous_args = 0
+ 378 0000 08B5     		push	{r3, lr}
+ 379              	.LCFI2:
+ 380              		.cfi_def_cfa_offset 8
+ 381              		.cfi_offset 3, -8
+ 382              		.cfi_offset 14, -4
+  58:componen/WaveTrace/WaveTrace.c ****     if (voltage <= 0.0f)
+ 383              		.loc 1 58 5 view .LVU83
+  58:componen/WaveTrace/WaveTrace.c ****     if (voltage <= 0.0f)
+ 384              		.loc 1 58 21 is_stmt 0 view .LVU84
+ 385 0002 FFF7FEFF 		bl	Current_Sensor_GetBusVoltage
+ 386              	.LVL23:
+  59:componen/WaveTrace/WaveTrace.c ****     {
+ 387              		.loc 1 59 5 is_stmt 1 view .LVU85
+  59:componen/WaveTrace/WaveTrace.c ****     {
+ 388              		.loc 1 59 8 is_stmt 0 view .LVU86
+ 389 0006 B5EEC00A 		vcmpe.f32	s0, #0
+ 390 000a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 391 000e 14D9     		bls	.L38
+  64:componen/WaveTrace/WaveTrace.c ****     if (scaled >= 65535.0f)
+ 392              		.loc 1 64 5 is_stmt 1 view .LVU87
+  64:componen/WaveTrace/WaveTrace.c ****     if (scaled >= 65535.0f)
+ 393              		.loc 1 64 11 is_stmt 0 view .LVU88
+ 394 0010 DFED0C7A 		vldr.32	s15, .L41
+ 395 0014 20EE270A 		vmul.f32	s0, s0, s15
+ 396              	.LVL24:
+  65:componen/WaveTrace/WaveTrace.c ****     {
+ 397              		.loc 1 65 5 is_stmt 1 view .LVU89
+  65:componen/WaveTrace/WaveTrace.c ****     {
+ 398              		.loc 1 65 8 is_stmt 0 view .LVU90
+ 399 0018 DFED0B7A 		vldr.32	s15, .L41+4
+ 400 001c B4EEE70A 		vcmpe.f32	s0, s15
+ 401 0020 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 402 0024 0BDA     		bge	.L39
+  69:componen/WaveTrace/WaveTrace.c **** }
+ 403              		.loc 1 69 5 is_stmt 1 view .LVU91
+  69:componen/WaveTrace/WaveTrace.c **** }
+ 404              		.loc 1 69 30 is_stmt 0 view .LVU92
+ 405 0026 F6EE007A 		vmov.f32	s15, #5.0e-1
+ 406 002a 30EE270A 		vadd.f32	s0, s0, s15
+ 407              	.LVL25:
+  69:componen/WaveTrace/WaveTrace.c **** }
+ 408              		.loc 1 69 12 view .LVU93
+ 409 002e BCEEC00A 		vcvt.u32.f32	s0, s0
+ 410 0032 10EE103A 		vmov	r3, s0	@ int
+ 411 0036 98B2     		uxth	r0, r3
+ 412              	.LVL26:
+ 413              	.L37:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 12
+
+
+  70:componen/WaveTrace/WaveTrace.c **** 
+ 414              		.loc 1 70 1 view .LVU94
+ 415 0038 08BD     		pop	{r3, pc}
+ 416              	.LVL27:
+ 417              	.L38:
+  61:componen/WaveTrace/WaveTrace.c ****     }
+ 418              		.loc 1 61 16 view .LVU95
+ 419 003a 0020     		movs	r0, #0
+ 420 003c FCE7     		b	.L37
+ 421              	.LVL28:
+ 422              	.L39:
+  67:componen/WaveTrace/WaveTrace.c ****     }
+ 423              		.loc 1 67 16 view .LVU96
+ 424 003e 4FF6FF70 		movw	r0, #65535
+ 425 0042 F9E7     		b	.L37
+ 426              	.L42:
+ 427              		.align	2
+ 428              	.L41:
+ 429 0044 0000C842 		.word	1120403456
+ 430 0048 00FF7F47 		.word	1199570688
+ 431              		.cfi_endproc
+ 432              	.LFE366:
+ 434              		.section	.text.WaveTrace_GetLateCount,"ax",%progbits
+ 435              		.align	1
+ 436              		.syntax unified
+ 437              		.thumb
+ 438              		.thumb_func
+ 440              	WaveTrace_GetLateCount:
+ 441              	.LFB368:
+  89:componen/WaveTrace/WaveTrace.c ****     return TLE5012B_GetDmaLateCount();
+ 442              		.loc 1 89 1 is_stmt 1 view -0
+ 443              		.cfi_startproc
+ 444              		@ args = 0, pretend = 0, frame = 0
+ 445              		@ frame_needed = 0, uses_anonymous_args = 0
+ 446 0000 08B5     		push	{r3, lr}
+ 447              	.LCFI3:
+ 448              		.cfi_def_cfa_offset 8
+ 449              		.cfi_offset 3, -8
+ 450              		.cfi_offset 14, -4
+  90:componen/WaveTrace/WaveTrace.c **** }
+ 451              		.loc 1 90 5 view .LVU98
+  90:componen/WaveTrace/WaveTrace.c **** }
+ 452              		.loc 1 90 12 is_stmt 0 view .LVU99
+ 453 0002 FFF7FEFF 		bl	TLE5012B_GetDmaLateCount
+ 454              	.LVL29:
+  91:componen/WaveTrace/WaveTrace.c **** 
+ 455              		.loc 1 91 1 view .LVU100
+ 456 0006 08BD     		pop	{r3, pc}
+ 457              		.cfi_endproc
+ 458              	.LFE368:
+ 460              		.section	.text.WaveTrace_GetFaultActive,"ax",%progbits
+ 461              		.align	1
+ 462              		.syntax unified
+ 463              		.thumb
+ 464              		.thumb_func
+ 466              	WaveTrace_GetFaultActive:
+ 467              	.LFB369:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 13
+
+
+  94:componen/WaveTrace/WaveTrace.c ****     return DRV8323RS_FaultActive() ? 1U : 0U;
+ 468              		.loc 1 94 1 is_stmt 1 view -0
+ 469              		.cfi_startproc
+ 470              		@ args = 0, pretend = 0, frame = 0
+ 471              		@ frame_needed = 0, uses_anonymous_args = 0
+ 472 0000 08B5     		push	{r3, lr}
+ 473              	.LCFI4:
+ 474              		.cfi_def_cfa_offset 8
+ 475              		.cfi_offset 3, -8
+ 476              		.cfi_offset 14, -4
+  95:componen/WaveTrace/WaveTrace.c **** }
+ 477              		.loc 1 95 5 view .LVU102
+  95:componen/WaveTrace/WaveTrace.c **** }
+ 478              		.loc 1 95 12 is_stmt 0 view .LVU103
+ 479 0002 FFF7FEFF 		bl	DRV8323RS_FaultActive
+ 480              	.LVL30:
+  95:componen/WaveTrace/WaveTrace.c **** }
+ 481              		.loc 1 95 41 discriminator 1 view .LVU104
+ 482 0006 08B1     		cbz	r0, .L47
+ 483 0008 0120     		movs	r0, #1
+ 484              	.L46:
+  96:componen/WaveTrace/WaveTrace.c **** 
+ 485              		.loc 1 96 1 view .LVU105
+ 486 000a 08BD     		pop	{r3, pc}
+ 487              	.L47:
+  95:componen/WaveTrace/WaveTrace.c **** }
+ 488              		.loc 1 95 41 discriminator 2 view .LVU106
+ 489 000c 0020     		movs	r0, #0
+ 490 000e FCE7     		b	.L46
+ 491              		.cfi_endproc
+ 492              	.LFE369:
+ 494              		.section	.rodata.WaveTrace_SendStatus.str1.4,"aMS",%progbits,1
+ 495              		.align	2
+ 496              	.LC0:
+ 497 0000 77743A20 		.ascii	"wt: tx status flags=0x%02X q=%u dropped=%u loop=%u "
+ 497      74782073 
+ 497      74617475 
+ 497      7320666C 
+ 497      6167733D 
+ 498 0033 64656369 		.ascii	"decim=%u bus=%u late=%lu fault=%u peer=%02X:%u\015\012"
+ 498      6D3D2575 
+ 498      20627573 
+ 498      3D257520 
+ 498      6C617465 
+ 499 0063 00       		.ascii	"\000"
+ 500              		.section	.text.WaveTrace_SendStatus,"ax",%progbits
+ 501              		.align	1
+ 502              		.syntax unified
+ 503              		.thumb
+ 504              		.thumb_func
+ 506              	WaveTrace_SendStatus:
+ 507              	.LVL31:
+ 508              	.LFB373:
+ 124:componen/WaveTrace/WaveTrace.c **** 
+ 125:componen/WaveTrace/WaveTrace.c **** static void WaveTrace_SendStatus(cdn_pkt_t *pkt)
+ 126:componen/WaveTrace/WaveTrace.c **** {
+ 509              		.loc 1 126 1 is_stmt 1 view -0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 14
+
+
+ 510              		.cfi_startproc
+ 511              		@ args = 0, pretend = 0, frame = 32
+ 512              		@ frame_needed = 0, uses_anonymous_args = 0
+ 127:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 513              		.loc 1 127 5 view .LVU108
+ 514              		.loc 1 127 8 is_stmt 0 view .LVU109
+ 515 0000 0028     		cmp	r0, #0
+ 516 0002 6BD0     		beq	.L53
+ 126:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 517              		.loc 1 126 1 view .LVU110
+ 518 0004 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 519              	.LCFI5:
+ 520              		.cfi_def_cfa_offset 36
+ 521              		.cfi_offset 4, -36
+ 522              		.cfi_offset 5, -32
+ 523              		.cfi_offset 6, -28
+ 524              		.cfi_offset 7, -24
+ 525              		.cfi_offset 8, -20
+ 526              		.cfi_offset 9, -16
+ 527              		.cfi_offset 10, -12
+ 528              		.cfi_offset 11, -8
+ 529              		.cfi_offset 14, -4
+ 530 0008 91B0     		sub	sp, sp, #68
+ 531              	.LCFI6:
+ 532              		.cfi_def_cfa_offset 104
+ 533 000a 0446     		mov	r4, r0
+ 128:componen/WaveTrace/WaveTrace.c ****     {
+ 129:componen/WaveTrace/WaveTrace.c ****         return;
+ 130:componen/WaveTrace/WaveTrace.c ****     }
+ 131:componen/WaveTrace/WaveTrace.c **** 
+ 132:componen/WaveTrace/WaveTrace.c ****     pkt->dst = pkt->src;
+ 534              		.loc 1 132 5 is_stmt 1 view .LVU111
+ 535              		.loc 1 132 14 is_stmt 0 view .LVU112
+ 536 000c D0F80A00 		ldr	r0, [r0, #10]	@ unaligned
+ 537              	.LVL32:
+ 538              		.loc 1 132 14 view .LVU113
+ 539 0010 2061     		str	r0, [r4, #16]
+ 540 0012 E389     		ldrh	r3, [r4, #14]	@ unaligned
+ 541 0014 A382     		strh	r3, [r4, #20]	@ unaligned
+ 133:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 542              		.loc 1 133 5 is_stmt 1 view .LVU114
+ 543 0016 DFF8D4A0 		ldr	r10, .L56+12
+ 544 001a 2146     		mov	r1, r4
+ 545 001c 5046     		mov	r0, r10
+ 546 001e FFF7FEFF 		bl	cdn_pkt_prepare
+ 547              	.LVL33:
+ 134:componen/WaveTrace/WaveTrace.c **** 
+ 135:componen/WaveTrace/WaveTrace.c ****     WaveTrace_StatusPacket status = {
+ 548              		.loc 1 135 5 view .LVU115
+ 549              		.loc 1 135 28 is_stmt 0 view .LVU116
+ 550 0022 8223     		movs	r3, #130
+ 551 0024 8DF82C30 		strb	r3, [sp, #44]
+ 136:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_STATUS,
+ 137:componen/WaveTrace/WaveTrace.c ****         .flags = WaveTrace_GetFlags(),
+ 552              		.loc 1 137 18 view .LVU117
+ 553 0028 FFF7FEFF 		bl	WaveTrace_GetFlags
+ 554              	.LVL34:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 15
+
+
+ 135:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_STATUS,
+ 555              		.loc 1 135 28 view .LVU118
+ 556 002c 0890     		str	r0, [sp, #32]
+ 557 002e 8DF82D00 		strb	r0, [sp, #45]
+ 558 0032 2B4B     		ldr	r3, .L56
+ 559 0034 1F88     		ldrh	r7, [r3]
+ 560 0036 BFB2     		uxth	r7, r7
+ 561 0038 ADF82E70 		strh	r7, [sp, #46]	@ movhi
+ 138:componen/WaveTrace/WaveTrace.c ****         .dropped_samples = g_dropped_samples,
+ 139:componen/WaveTrace/WaveTrace.c ****         .queued_samples = WaveTrace_GetQueuedCount(),
+ 562              		.loc 1 139 27 view .LVU119
+ 563 003c FFF7FEFF 		bl	WaveTrace_GetQueuedCount
+ 564              	.LVL35:
+ 135:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_STATUS,
+ 565              		.loc 1 135 28 view .LVU120
+ 566 0040 0990     		str	r0, [sp, #36]
+ 567 0042 ADF83000 		strh	r0, [sp, #48]	@ movhi
+ 140:componen/WaveTrace/WaveTrace.c ****         .loop_hz = WaveTrace_GetLoopHz(),
+ 568              		.loc 1 140 20 view .LVU121
+ 569 0046 FFF7FEFF 		bl	WaveTrace_GetLoopHz
+ 570              	.LVL36:
+ 571 004a 0546     		mov	r5, r0
+ 135:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_STATUS,
+ 572              		.loc 1 135 28 view .LVU122
+ 573 004c ADF83200 		strh	r0, [sp, #50]	@ movhi
+ 574 0050 244B     		ldr	r3, .L56+4
+ 575 0052 B3F80080 		ldrh	r8, [r3]
+ 576 0056 1FFA88F8 		uxth	r8, r8
+ 577 005a ADF83480 		strh	r8, [sp, #52]	@ movhi
+ 141:componen/WaveTrace/WaveTrace.c ****         .decimation = g_decimation,
+ 142:componen/WaveTrace/WaveTrace.c ****         .bus_voltage_centi = WaveTrace_GetBusVoltageCenti(),
+ 578              		.loc 1 142 30 view .LVU123
+ 579 005e FFF7FEFF 		bl	WaveTrace_GetBusVoltageCenti
+ 580              	.LVL37:
+ 581 0062 0646     		mov	r6, r0
+ 135:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_STATUS,
+ 582              		.loc 1 135 28 view .LVU124
+ 583 0064 ADF83600 		strh	r0, [sp, #54]	@ movhi
+ 143:componen/WaveTrace/WaveTrace.c ****         .late_count = WaveTrace_GetLateCount(),
+ 584              		.loc 1 143 23 view .LVU125
+ 585 0068 FFF7FEFF 		bl	WaveTrace_GetLateCount
+ 586              	.LVL38:
+ 587 006c 8146     		mov	r9, r0
+ 135:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_STATUS,
+ 588              		.loc 1 135 28 view .LVU126
+ 589 006e 0E90     		str	r0, [sp, #56]
+ 144:componen/WaveTrace/WaveTrace.c ****         .fault_active = WaveTrace_GetFaultActive(),
+ 590              		.loc 1 144 25 view .LVU127
+ 591 0070 FFF7FEFF 		bl	WaveTrace_GetFaultActive
+ 592              	.LVL39:
+ 593 0074 8346     		mov	fp, r0
+ 135:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_STATUS,
+ 594              		.loc 1 135 28 view .LVU128
+ 595 0076 8DF83C00 		strb	r0, [sp, #60]
+ 596 007a 0023     		movs	r3, #0
+ 597 007c 8DF83D30 		strb	r3, [sp, #61]
+ 145:componen/WaveTrace/WaveTrace.c ****         .reserved = 0U
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 16
+
+
+ 146:componen/WaveTrace/WaveTrace.c ****     };
+ 147:componen/WaveTrace/WaveTrace.c **** 
+ 148:componen/WaveTrace/WaveTrace.c ****     memcpy(pkt->dat, &status, sizeof(status));
+ 598              		.loc 1 148 5 is_stmt 1 view .LVU129
+ 599              		.loc 1 148 15 is_stmt 0 view .LVU130
+ 600 0080 D4F81CE0 		ldr	lr, [r4, #28]
+ 601              		.loc 1 148 5 view .LVU131
+ 602 0084 0DF12C0C 		add	ip, sp, #44
+ 603 0088 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 604 008c CEF80000 		str	r0, [lr]	@ unaligned
+ 605 0090 CEF80410 		str	r1, [lr, #4]	@ unaligned
+ 606 0094 CEF80820 		str	r2, [lr, #8]	@ unaligned
+ 607 0098 CEF80C30 		str	r3, [lr, #12]	@ unaligned
+ 608 009c BCF80030 		ldrh	r3, [ip]	@ unaligned
+ 609 00a0 AEF81030 		strh	r3, [lr, #16]	@ unaligned
+ 149:componen/WaveTrace/WaveTrace.c ****     pkt->len = (uint8_t)sizeof(status);
+ 610              		.loc 1 149 5 is_stmt 1 view .LVU132
+ 611              		.loc 1 149 14 is_stmt 0 view .LVU133
+ 612 00a4 1223     		movs	r3, #18
+ 613 00a6 84F82030 		strb	r3, [r4, #32]
+ 150:componen/WaveTrace/WaveTrace.c ****     Debug("wt: tx status flags=0x%02X q=%u dropped=%u loop=%u decim=%u bus=%u late=%lu fault=%u pee
+ 614              		.loc 1 150 5 is_stmt 1 view .LVU134
+ 151:componen/WaveTrace/WaveTrace.c ****           status.flags,
+ 152:componen/WaveTrace/WaveTrace.c ****           status.queued_samples,
+ 153:componen/WaveTrace/WaveTrace.c ****           status.dropped_samples,
+ 154:componen/WaveTrace/WaveTrace.c ****           status.loop_hz,
+ 155:componen/WaveTrace/WaveTrace.c ****           status.decimation,
+ 156:componen/WaveTrace/WaveTrace.c ****           status.bus_voltage_centi,
+ 157:componen/WaveTrace/WaveTrace.c ****           (unsigned long)status.late_count,
+ 158:componen/WaveTrace/WaveTrace.c ****           status.fault_active,
+ 159:componen/WaveTrace/WaveTrace.c ****           pkt->dst.addr[2],
+ 615              		.loc 1 159 24 is_stmt 0 view .LVU135
+ 616 00aa A37C     		ldrb	r3, [r4, #18]	@ zero_extendqisi2
+ 160:componen/WaveTrace/WaveTrace.c ****           pkt->dst.port);
+ 617              		.loc 1 160 19 view .LVU136
+ 618 00ac A28A     		ldrh	r2, [r4, #20]
+ 150:componen/WaveTrace/WaveTrace.c ****     Debug("wt: tx status flags=0x%02X q=%u dropped=%u loop=%u decim=%u bus=%u late=%lu fault=%u pee
+ 619              		.loc 1 150 5 view .LVU137
+ 620 00ae 0692     		str	r2, [sp, #24]
+ 621 00b0 0593     		str	r3, [sp, #20]
+ 622 00b2 CDF810B0 		str	fp, [sp, #16]
+ 623 00b6 CDF80C90 		str	r9, [sp, #12]
+ 624 00ba 0296     		str	r6, [sp, #8]
+ 625 00bc CDF80480 		str	r8, [sp, #4]
+ 626 00c0 0095     		str	r5, [sp]
+ 627 00c2 3B46     		mov	r3, r7
+ 628 00c4 099A     		ldr	r2, [sp, #36]
+ 629 00c6 0899     		ldr	r1, [sp, #32]
+ 630 00c8 0748     		ldr	r0, .L56+8
+ 631 00ca FFF7FEFF 		bl	Debug
+ 632              	.LVL40:
+ 161:componen/WaveTrace/WaveTrace.c ****     cdn_sock_sendto(&g_sock, pkt);
+ 633              		.loc 1 161 5 is_stmt 1 view .LVU138
+ 634 00ce 2146     		mov	r1, r4
+ 635 00d0 5046     		mov	r0, r10
+ 636 00d2 FFF7FEFF 		bl	cdn_sock_sendto
+ 637              	.LVL41:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 17
+
+
+ 162:componen/WaveTrace/WaveTrace.c **** }
+ 638              		.loc 1 162 1 is_stmt 0 view .LVU139
+ 639 00d6 11B0     		add	sp, sp, #68
+ 640              	.LCFI7:
+ 641              		.cfi_def_cfa_offset 36
+ 642              		@ sp needed
+ 643 00d8 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 644              	.LVL42:
+ 645              	.L53:
+ 646              	.LCFI8:
+ 647              		.cfi_def_cfa_offset 0
+ 648              		.cfi_restore 4
+ 649              		.cfi_restore 5
+ 650              		.cfi_restore 6
+ 651              		.cfi_restore 7
+ 652              		.cfi_restore 8
+ 653              		.cfi_restore 9
+ 654              		.cfi_restore 10
+ 655              		.cfi_restore 11
+ 656              		.cfi_restore 14
+ 657              		.loc 1 162 1 view .LVU140
+ 658 00dc 7047     		bx	lr
+ 659              	.L57:
+ 660 00de 00BF     		.align	2
+ 661              	.L56:
+ 662 00e0 00000000 		.word	g_dropped_samples
+ 663 00e4 00000000 		.word	g_decimation
+ 664 00e8 00000000 		.word	.LC0
+ 665 00ec 00000000 		.word	g_sock
+ 666              		.cfi_endproc
+ 667              	.LFE373:
+ 669              		.section	.text.cdn_pkt_free,"ax",%progbits
+ 670              		.align	1
+ 671              		.syntax unified
+ 672              		.thumb
+ 673              		.thumb_func
+ 675              	cdn_pkt_free:
+ 676              	.LVL43:
+ 677              	.LFB363:
+  70:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  71:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** static inline cdn_pkt_t *cdn_pkt_alloc(cdn_ns_t *ns)
+  72:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** {
+  73:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cd_frame_t *frame = cd_list_get(ns->free_frm);
+  74:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!frame)
+  75:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         return NULL;
+  76:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_pkt_t *pkt = cdn_list_get(ns->free_pkt);
+  77:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!pkt) {
+  78:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, frame);
+  79:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         return NULL;
+  80:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+  81:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     memset(pkt, 0, sizeof(cdn_pkt_t));
+  82:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     pkt->frm = frame;
+  83:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     return pkt;
+  84:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** }
+  85:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  86:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** static inline void cdn_pkt_free(cdn_ns_t *ns, cdn_pkt_t *pkt)
+  87:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 18
+
+
+ 678              		.loc 2 87 1 is_stmt 1 view -0
+ 679              		.cfi_startproc
+ 680              		@ args = 0, pretend = 0, frame = 0
+ 681              		@ frame_needed = 0, uses_anonymous_args = 0
+ 682              		.loc 2 87 1 is_stmt 0 view .LVU142
+ 683 0000 70B5     		push	{r4, r5, r6, lr}
+ 684              	.LCFI9:
+ 685              		.cfi_def_cfa_offset 16
+ 686              		.cfi_offset 4, -16
+ 687              		.cfi_offset 5, -12
+ 688              		.cfi_offset 6, -8
+ 689              		.cfi_offset 14, -4
+ 690 0002 0546     		mov	r5, r0
+ 691 0004 0C46     		mov	r4, r1
+  88:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->frm) {
+ 692              		.loc 2 88 5 is_stmt 1 view .LVU143
+ 693              		.loc 2 88 12 is_stmt 0 view .LVU144
+ 694 0006 8969     		ldr	r1, [r1, #24]
+ 695              	.LVL44:
+ 696              		.loc 2 88 8 view .LVU145
+ 697 0008 49B1     		cbz	r1, .L59
+  89:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, pkt->frm);
+ 698              		.loc 2 89 9 is_stmt 1 view .LVU146
+ 699 000a 4068     		ldr	r0, [r0, #4]
+ 700              	.LVL45:
+ 701              	.LBB42:
+ 702              	.LBI42:
+ 703              		.file 3 "componen/cdnet/utils/cd_list.h"
+   1:componen/cdnet/utils/cd_list.h **** /*
+   2:componen/cdnet/utils/cd_list.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/utils/cd_list.h ****  *
+   4:componen/cdnet/utils/cd_list.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/utils/cd_list.h ****  * All rights reserved.
+   6:componen/cdnet/utils/cd_list.h ****  *
+   7:componen/cdnet/utils/cd_list.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/utils/cd_list.h ****  */
+   9:componen/cdnet/utils/cd_list.h **** 
+  10:componen/cdnet/utils/cd_list.h **** #ifndef __CD_LIST_H__
+  11:componen/cdnet/utils/cd_list.h **** #define __CD_LIST_H__
+  12:componen/cdnet/utils/cd_list.h **** 
+  13:componen/cdnet/utils/cd_list.h **** typedef struct list_node {
+  14:componen/cdnet/utils/cd_list.h ****    struct list_node *next;
+  15:componen/cdnet/utils/cd_list.h **** } list_node_t;
+  16:componen/cdnet/utils/cd_list.h **** 
+  17:componen/cdnet/utils/cd_list.h **** typedef struct {
+  18:componen/cdnet/utils/cd_list.h ****     list_node_t *first;
+  19:componen/cdnet/utils/cd_list.h ****     list_node_t *last;
+  20:componen/cdnet/utils/cd_list.h ****     uint32_t    len;
+  21:componen/cdnet/utils/cd_list.h **** } list_head_t;
+  22:componen/cdnet/utils/cd_list.h **** 
+  23:componen/cdnet/utils/cd_list.h **** 
+  24:componen/cdnet/utils/cd_list.h **** list_node_t *list_get(list_head_t *head);
+  25:componen/cdnet/utils/cd_list.h **** void list_put(list_head_t *head, list_node_t *node);
+  26:componen/cdnet/utils/cd_list.h **** 
+  27:componen/cdnet/utils/cd_list.h **** list_node_t *list_get_last(list_head_t *head);
+  28:componen/cdnet/utils/cd_list.h **** void list_put_begin(list_head_t *head, list_node_t *node);
+  29:componen/cdnet/utils/cd_list.h **** void list_pick(list_head_t *head, list_node_t *pre, list_node_t *node);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 19
+
+
+  30:componen/cdnet/utils/cd_list.h **** void list_move_begin(list_head_t *head, list_node_t *pre, list_node_t *node);
+  31:componen/cdnet/utils/cd_list.h **** 
+  32:componen/cdnet/utils/cd_list.h **** 
+  33:componen/cdnet/utils/cd_list.h **** #define list_entry(ptr, type)                                   \
+  34:componen/cdnet/utils/cd_list.h ****     container_of(ptr, type, node)
+  35:componen/cdnet/utils/cd_list.h **** 
+  36:componen/cdnet/utils/cd_list.h **** #define list_entry_safe(ptr, type) ({                           \
+  37:componen/cdnet/utils/cd_list.h ****         list_node_t *__ptr = (ptr);                             \
+  38:componen/cdnet/utils/cd_list.h ****         __ptr ? container_of(__ptr, type, node) : NULL;         \
+  39:componen/cdnet/utils/cd_list.h ****     })
+  40:componen/cdnet/utils/cd_list.h **** 
+  41:componen/cdnet/utils/cd_list.h **** #define list_get_entry(head, type)                              \
+  42:componen/cdnet/utils/cd_list.h ****         list_entry_safe(list_get(head), type)
+  43:componen/cdnet/utils/cd_list.h **** 
+  44:componen/cdnet/utils/cd_list.h **** #ifdef CD_LIST_IT
+  45:componen/cdnet/utils/cd_list.h **** #define list_get_entry_it(head, type)                           \
+  46:componen/cdnet/utils/cd_list.h ****         list_entry_safe(list_get_it(head), type)
+  47:componen/cdnet/utils/cd_list.h **** #endif
+  48:componen/cdnet/utils/cd_list.h **** 
+  49:componen/cdnet/utils/cd_list.h **** #define list_for_each(head, pre, pos)                           \
+  50:componen/cdnet/utils/cd_list.h ****     for (pre = NULL, pos = (head)->first; pos != NULL;          \
+  51:componen/cdnet/utils/cd_list.h ****          pre = pos, pos = (pos ? (pos)->next : (head)->first))
+  52:componen/cdnet/utils/cd_list.h **** // you can remove a node during the loop:
+  53:componen/cdnet/utils/cd_list.h **** //      list_pick(head, pre, pos);
+  54:componen/cdnet/utils/cd_list.h **** //      pos = pre;
+  55:componen/cdnet/utils/cd_list.h **** 
+  56:componen/cdnet/utils/cd_list.h **** // read only version:
+  57:componen/cdnet/utils/cd_list.h **** #define list_for_each_ro(head, pos)                             \
+  58:componen/cdnet/utils/cd_list.h ****     for (pos = (head)->first; pos != NULL;                      \
+  59:componen/cdnet/utils/cd_list.h ****          pos = (pos ? (pos)->next : (head)->first))
+  60:componen/cdnet/utils/cd_list.h **** 
+  61:componen/cdnet/utils/cd_list.h **** #define list_head_init(head)                                    \
+  62:componen/cdnet/utils/cd_list.h ****     memset(head, 0, sizeof(list_head_t))
+  63:componen/cdnet/utils/cd_list.h **** 
+  64:componen/cdnet/utils/cd_list.h **** 
+  65:componen/cdnet/utils/cd_list.h **** #ifdef CD_LIST_IT
+  66:componen/cdnet/utils/cd_list.h **** 
+  67:componen/cdnet/utils/cd_list.h **** static inline list_node_t *list_get_it(list_head_t *head)
+  68:componen/cdnet/utils/cd_list.h **** {
+  69:componen/cdnet/utils/cd_list.h ****     uint32_t flags;
+  70:componen/cdnet/utils/cd_list.h ****     list_node_t *node;
+  71:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+  72:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+  73:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+  74:componen/cdnet/utils/cd_list.h ****     return node;
+  75:componen/cdnet/utils/cd_list.h **** }
+  76:componen/cdnet/utils/cd_list.h **** 
+  77:componen/cdnet/utils/cd_list.h **** static inline void list_put_it(list_head_t *head, list_node_t *node)
+ 704              		.loc 3 77 20 view .LVU147
+ 705              	.LBB43:
+  78:componen/cdnet/utils/cd_list.h **** {
+  79:componen/cdnet/utils/cd_list.h ****     uint32_t flags;
+ 706              		.loc 3 79 5 view .LVU148
+  80:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 707              		.loc 3 80 5 view .LVU149
+ 708              		.loc 3 80 5 view .LVU150
+ 709              	.LBB44:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 20
+
+
+ 710              	.LBI44:
+ 711              		.file 4 "componen/cdnet/arch/stm32/arch_wrapper.h"
+   1:componen/cdnet/arch/stm32/arch_wrapper.h **** /*
+   2:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/arch/stm32/arch_wrapper.h ****  *
+   4:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/arch/stm32/arch_wrapper.h ****  * All rights reserved.
+   6:componen/cdnet/arch/stm32/arch_wrapper.h ****  *
+   7:componen/cdnet/arch/stm32/arch_wrapper.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/arch/stm32/arch_wrapper.h ****  */
+   9:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  10:componen/cdnet/arch/stm32/arch_wrapper.h **** #ifndef __ARCH_WRAPPER_H__
+  11:componen/cdnet/arch/stm32/arch_wrapper.h **** #define __ARCH_WRAPPER_H__
+  12:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  13:componen/cdnet/arch/stm32/arch_wrapper.h **** #define local_irq_save(flags)       \
+  14:componen/cdnet/arch/stm32/arch_wrapper.h ****     do {                            \
+  15:componen/cdnet/arch/stm32/arch_wrapper.h ****         flags = _local_irq_save();  \
+  16:componen/cdnet/arch/stm32/arch_wrapper.h ****     } while (0)
+  17:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** static inline uint32_t _local_irq_save(void)
+ 712              		.loc 4 18 24 view .LVU151
+ 713              	.LBB45:
+  19:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     uint32_t flags;
+ 714              		.loc 4 20 5 view .LVU152
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 715              		.loc 4 21 5 view .LVU153
+ 716              		.syntax unified
+ 717              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 718 000c EFF31086 		    mrs r6, primask
+ 719 0010 72B6     	    cpsid i
+ 720              	@ 0 "" 2
+ 721              	.LVL46:
+  22:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+  23:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    cpsid i"
+  24:componen/cdnet/arch/stm32/arch_wrapper.h ****         : "=r" (flags) : : "memory", "cc");
+  25:componen/cdnet/arch/stm32/arch_wrapper.h ****     return flags;
+ 722              		.loc 4 25 5 view .LVU154
+ 723              		.loc 4 25 5 is_stmt 0 view .LVU155
+ 724              		.thumb
+ 725              		.syntax unified
+ 726              	.LBE45:
+ 727              	.LBE44:
+ 728              		.loc 3 80 5 is_stmt 1 discriminator 1 view .LVU156
+  81:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 729              		.loc 3 81 5 view .LVU157
+ 730 0012 FFF7FEFF 		bl	list_put
+ 731              	.LVL47:
+  82:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 732              		.loc 3 82 5 view .LVU158
+ 733              	.LBB46:
+ 734              	.LBI46:
+  26:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+  27:componen/cdnet/arch/stm32/arch_wrapper.h **** 
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** static inline void local_irq_restore(uint32_t flags)
+ 735              		.loc 4 28 20 view .LVU159
+ 736              	.LBB47:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 21
+
+
+  29:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+  30:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 737              		.loc 4 30 5 view .LVU160
+ 738              		.syntax unified
+ 739              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 740 0016 86F31088 		    msr primask, r6
+ 741              	@ 0 "" 2
+ 742              	.LVL48:
+ 743              		.loc 4 30 5 is_stmt 0 view .LVU161
+ 744              		.thumb
+ 745              		.syntax unified
+ 746              	.LBE47:
+ 747              	.LBE46:
+ 748              	.LBE43:
+ 749              	.LBE42:
+  90:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->frm = NULL;
+ 750              		.loc 2 90 9 is_stmt 1 view .LVU162
+ 751              		.loc 2 90 18 is_stmt 0 view .LVU163
+ 752 001a 0023     		movs	r3, #0
+ 753 001c A361     		str	r3, [r4, #24]
+ 754              	.LVL49:
+ 755              	.L59:
+  91:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+  92:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_list_put(ns->free_pkt, pkt);
+ 756              		.loc 2 92 5 is_stmt 1 view .LVU164
+ 757 001e 2868     		ldr	r0, [r5]
+ 758              	.LVL50:
+ 759              	.LBB48:
+ 760              	.LBI48:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 761              		.loc 3 77 20 view .LVU165
+ 762              	.LBB49:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 763              		.loc 3 79 5 view .LVU166
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 764              		.loc 3 80 5 view .LVU167
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 765              		.loc 3 80 5 view .LVU168
+ 766              	.LBB50:
+ 767              	.LBI50:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 768              		.loc 4 18 24 view .LVU169
+ 769              	.LBB51:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 770              		.loc 4 20 5 view .LVU170
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 771              		.loc 4 21 5 view .LVU171
+ 772              		.syntax unified
+ 773              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 774 0020 EFF31085 		    mrs r5, primask
+ 775 0024 72B6     	    cpsid i
+ 776              	@ 0 "" 2
+ 777              	.LVL51:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 778              		.loc 4 25 5 view .LVU172
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 779              		.loc 4 25 5 is_stmt 0 view .LVU173
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 22
+
+
+ 780              		.thumb
+ 781              		.syntax unified
+ 782              	.LBE51:
+ 783              	.LBE50:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 784              		.loc 3 80 5 is_stmt 1 discriminator 1 view .LVU174
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 785              		.loc 3 81 5 view .LVU175
+ 786 0026 2146     		mov	r1, r4
+ 787 0028 FFF7FEFF 		bl	list_put
+ 788              	.LVL52:
+ 789              		.loc 3 82 5 view .LVU176
+ 790              	.LBB52:
+ 791              	.LBI52:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 792              		.loc 4 28 20 view .LVU177
+ 793              	.LBB53:
+ 794              		.loc 4 30 5 view .LVU178
+ 795              		.syntax unified
+ 796              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 797 002c 85F31088 		    msr primask, r5
+ 798              	@ 0 "" 2
+ 799              	.LVL53:
+ 800              		.loc 4 30 5 is_stmt 0 view .LVU179
+ 801              		.thumb
+ 802              		.syntax unified
+ 803              	.LBE53:
+ 804              	.LBE52:
+ 805              	.LBE49:
+ 806              	.LBE48:
+  93:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** }
+ 807              		.loc 2 93 1 view .LVU180
+ 808 0030 70BD     		pop	{r4, r5, r6, pc}
+ 809              		.loc 2 93 1 view .LVU181
+ 810              		.cfi_endproc
+ 811              	.LFE363:
+ 813              		.section	.text.cdn_pkt_alloc,"ax",%progbits
+ 814              		.align	1
+ 815              		.syntax unified
+ 816              		.thumb
+ 817              		.thumb_func
+ 819              	cdn_pkt_alloc:
+ 820              	.LVL54:
+ 821              	.LFB362:
+  72:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cd_frame_t *frame = cd_list_get(ns->free_frm);
+ 822              		.loc 2 72 1 is_stmt 1 view -0
+ 823              		.cfi_startproc
+ 824              		@ args = 0, pretend = 0, frame = 0
+ 825              		@ frame_needed = 0, uses_anonymous_args = 0
+  72:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cd_frame_t *frame = cd_list_get(ns->free_frm);
+ 826              		.loc 2 72 1 is_stmt 0 view .LVU183
+ 827 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 828              	.LCFI10:
+ 829              		.cfi_def_cfa_offset 24
+ 830              		.cfi_offset 3, -24
+ 831              		.cfi_offset 4, -20
+ 832              		.cfi_offset 5, -16
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 23
+
+
+ 833              		.cfi_offset 6, -12
+ 834              		.cfi_offset 7, -8
+ 835              		.cfi_offset 14, -4
+ 836 0002 0646     		mov	r6, r0
+  73:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!frame)
+ 837              		.loc 2 73 5 is_stmt 1 view .LVU184
+ 838              	.LBB54:
+  73:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!frame)
+ 839              		.loc 2 73 25 view .LVU185
+ 840 0004 4068     		ldr	r0, [r0, #4]
+ 841              	.LVL55:
+ 842              	.LBB55:
+ 843              	.LBI55:
+  67:componen/cdnet/utils/cd_list.h **** {
+ 844              		.loc 3 67 28 view .LVU186
+ 845              	.LBB56:
+  69:componen/cdnet/utils/cd_list.h ****     list_node_t *node;
+ 846              		.loc 3 69 5 view .LVU187
+  70:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 847              		.loc 3 70 5 view .LVU188
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 848              		.loc 3 71 5 view .LVU189
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 849              		.loc 3 71 5 view .LVU190
+ 850              	.LBB57:
+ 851              	.LBI57:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 852              		.loc 4 18 24 view .LVU191
+ 853              	.LBB58:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 854              		.loc 4 20 5 view .LVU192
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 855              		.loc 4 21 5 view .LVU193
+ 856              		.syntax unified
+ 857              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 858 0006 EFF31084 		    mrs r4, primask
+ 859 000a 72B6     	    cpsid i
+ 860              	@ 0 "" 2
+ 861              	.LVL56:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 862              		.loc 4 25 5 view .LVU194
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 863              		.loc 4 25 5 is_stmt 0 view .LVU195
+ 864              		.thumb
+ 865              		.syntax unified
+ 866              	.LBE58:
+ 867              	.LBE57:
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 868              		.loc 3 71 5 is_stmt 1 discriminator 1 view .LVU196
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 869              		.loc 3 72 5 view .LVU197
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 870              		.loc 3 72 12 is_stmt 0 view .LVU198
+ 871 000c FFF7FEFF 		bl	list_get
+ 872              	.LVL57:
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 873              		.loc 3 72 12 view .LVU199
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 24
+
+
+ 874 0010 0546     		mov	r5, r0
+ 875              	.LVL58:
+  73:componen/cdnet/utils/cd_list.h ****     return node;
+ 876              		.loc 3 73 5 is_stmt 1 view .LVU200
+ 877              	.LBB59:
+ 878              	.LBI59:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 879              		.loc 4 28 20 view .LVU201
+ 880              	.LBB60:
+ 881              		.loc 4 30 5 view .LVU202
+ 882              		.syntax unified
+ 883              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 884 0012 84F31088 		    msr primask, r4
+ 885              	@ 0 "" 2
+ 886              	.LVL59:
+ 887              		.loc 4 30 5 is_stmt 0 view .LVU203
+ 888              		.thumb
+ 889              		.syntax unified
+ 890              	.LBE60:
+ 891              	.LBE59:
+  74:componen/cdnet/utils/cd_list.h **** }
+ 892              		.loc 3 74 5 is_stmt 1 view .LVU204
+  74:componen/cdnet/utils/cd_list.h **** }
+ 893              		.loc 3 74 5 is_stmt 0 view .LVU205
+ 894              	.LBE56:
+ 895              	.LBE55:
+  73:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!frame)
+ 896              		.loc 2 73 25 is_stmt 1 discriminator 1 view .LVU206
+  73:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!frame)
+ 897              		.loc 2 73 25 is_stmt 0 discriminator 1 view .LVU207
+ 898              	.LBE54:
+  74:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         return NULL;
+ 899              		.loc 2 74 5 is_stmt 1 view .LVU208
+  74:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         return NULL;
+ 900              		.loc 2 74 8 is_stmt 0 view .LVU209
+ 901 0016 D0B1     		cbz	r0, .L64
+  76:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!pkt) {
+ 902              		.loc 2 76 5 is_stmt 1 view .LVU210
+ 903              	.LBB61:
+  76:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!pkt) {
+ 904              		.loc 2 76 22 view .LVU211
+ 905 0018 3068     		ldr	r0, [r6]
+ 906              	.LVL60:
+ 907              	.LBB62:
+ 908              	.LBI62:
+  67:componen/cdnet/utils/cd_list.h **** {
+ 909              		.loc 3 67 28 view .LVU212
+ 910              	.LBB63:
+  69:componen/cdnet/utils/cd_list.h ****     list_node_t *node;
+ 911              		.loc 3 69 5 view .LVU213
+  70:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 912              		.loc 3 70 5 view .LVU214
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 913              		.loc 3 71 5 view .LVU215
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 914              		.loc 3 71 5 view .LVU216
+ 915              	.LBB64:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 25
+
+
+ 916              	.LBI64:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 917              		.loc 4 18 24 view .LVU217
+ 918              	.LBB65:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 919              		.loc 4 20 5 view .LVU218
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 920              		.loc 4 21 5 view .LVU219
+ 921              		.syntax unified
+ 922              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 923 001a EFF31087 		    mrs r7, primask
+ 924 001e 72B6     	    cpsid i
+ 925              	@ 0 "" 2
+ 926              	.LVL61:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 927              		.loc 4 25 5 view .LVU220
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 928              		.loc 4 25 5 is_stmt 0 view .LVU221
+ 929              		.thumb
+ 930              		.syntax unified
+ 931              	.LBE65:
+ 932              	.LBE64:
+  71:componen/cdnet/utils/cd_list.h ****     node = list_get(head);
+ 933              		.loc 3 71 5 is_stmt 1 discriminator 1 view .LVU222
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 934              		.loc 3 72 5 view .LVU223
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 935              		.loc 3 72 12 is_stmt 0 view .LVU224
+ 936 0020 FFF7FEFF 		bl	list_get
+ 937              	.LVL62:
+  72:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 938              		.loc 3 72 12 view .LVU225
+ 939 0024 0446     		mov	r4, r0
+ 940              	.LVL63:
+  73:componen/cdnet/utils/cd_list.h ****     return node;
+ 941              		.loc 3 73 5 is_stmt 1 view .LVU226
+ 942              	.LBB66:
+ 943              	.LBI66:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 944              		.loc 4 28 20 view .LVU227
+ 945              	.LBB67:
+ 946              		.loc 4 30 5 view .LVU228
+ 947              		.syntax unified
+ 948              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 949 0026 87F31088 		    msr primask, r7
+ 950              	@ 0 "" 2
+ 951              	.LVL64:
+ 952              		.loc 4 30 5 is_stmt 0 view .LVU229
+ 953              		.thumb
+ 954              		.syntax unified
+ 955              	.LBE67:
+ 956              	.LBE66:
+  74:componen/cdnet/utils/cd_list.h **** }
+ 957              		.loc 3 74 5 is_stmt 1 view .LVU230
+  74:componen/cdnet/utils/cd_list.h **** }
+ 958              		.loc 3 74 5 is_stmt 0 view .LVU231
+ 959              	.LBE63:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 26
+
+
+ 960              	.LBE62:
+  76:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!pkt) {
+ 961              		.loc 2 76 22 is_stmt 1 discriminator 1 view .LVU232
+  76:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     if (!pkt) {
+ 962              		.loc 2 76 22 is_stmt 0 discriminator 1 view .LVU233
+ 963              	.LBE61:
+  77:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, frame);
+ 964              		.loc 2 77 5 is_stmt 1 view .LVU234
+  77:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         cd_list_put(ns->free_frm, frame);
+ 965              		.loc 2 77 8 is_stmt 0 view .LVU235
+ 966 002a 30B1     		cbz	r0, .L66
+  81:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     pkt->frm = frame;
+ 967              		.loc 2 81 5 is_stmt 1 view .LVU236
+ 968 002c 2422     		movs	r2, #36
+ 969 002e 0021     		movs	r1, #0
+ 970 0030 FFF7FEFF 		bl	memset
+ 971              	.LVL65:
+  82:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     return pkt;
+ 972              		.loc 2 82 5 view .LVU237
+  82:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     return pkt;
+ 973              		.loc 2 82 14 is_stmt 0 view .LVU238
+ 974 0034 A561     		str	r5, [r4, #24]
+  83:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** }
+ 975              		.loc 2 83 5 is_stmt 1 view .LVU239
+ 976              	.LVL66:
+ 977              	.L61:
+  84:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h **** 
+ 978              		.loc 2 84 1 is_stmt 0 view .LVU240
+ 979 0036 2046     		mov	r0, r4
+ 980 0038 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 981              	.LVL67:
+ 982              	.L66:
+  78:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****         return NULL;
+ 983              		.loc 2 78 9 is_stmt 1 view .LVU241
+ 984 003a 7068     		ldr	r0, [r6, #4]
+ 985              	.LVL68:
+ 986              	.LBB68:
+ 987              	.LBI68:
+  77:componen/cdnet/utils/cd_list.h **** {
+ 988              		.loc 3 77 20 view .LVU242
+ 989              	.LBB69:
+  79:componen/cdnet/utils/cd_list.h ****     local_irq_save(flags);
+ 990              		.loc 3 79 5 view .LVU243
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 991              		.loc 3 80 5 view .LVU244
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 992              		.loc 3 80 5 view .LVU245
+ 993              	.LBB70:
+ 994              	.LBI70:
+  18:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 995              		.loc 4 18 24 view .LVU246
+ 996              	.LBB71:
+  20:componen/cdnet/arch/stm32/arch_wrapper.h ****     __asm__ volatile(
+ 997              		.loc 4 20 5 view .LVU247
+  21:componen/cdnet/arch/stm32/arch_wrapper.h ****         "    mrs %0, primask\n"
+ 998              		.loc 4 21 5 view .LVU248
+ 999              		.syntax unified
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 27
+
+
+ 1000              	@ 21 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 1001 003c EFF31086 		    mrs r6, primask
+ 1002 0040 72B6     	    cpsid i
+ 1003              	@ 0 "" 2
+ 1004              	.LVL69:
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 1005              		.loc 4 25 5 view .LVU249
+  25:componen/cdnet/arch/stm32/arch_wrapper.h **** }
+ 1006              		.loc 4 25 5 is_stmt 0 view .LVU250
+ 1007              		.thumb
+ 1008              		.syntax unified
+ 1009              	.LBE71:
+ 1010              	.LBE70:
+  80:componen/cdnet/utils/cd_list.h ****     list_put(head, node);
+ 1011              		.loc 3 80 5 is_stmt 1 discriminator 1 view .LVU251
+  81:componen/cdnet/utils/cd_list.h ****     local_irq_restore(flags);
+ 1012              		.loc 3 81 5 view .LVU252
+ 1013 0042 2946     		mov	r1, r5
+ 1014 0044 FFF7FEFF 		bl	list_put
+ 1015              	.LVL70:
+ 1016              		.loc 3 82 5 view .LVU253
+ 1017              	.LBB72:
+ 1018              	.LBI72:
+  28:componen/cdnet/arch/stm32/arch_wrapper.h **** {
+ 1019              		.loc 4 28 20 view .LVU254
+ 1020              	.LBB73:
+ 1021              		.loc 4 30 5 view .LVU255
+ 1022              		.syntax unified
+ 1023              	@ 30 "componen/cdnet/arch/stm32/arch_wrapper.h" 1
+ 1024 0048 86F31088 		    msr primask, r6
+ 1025              	@ 0 "" 2
+ 1026              	.LVL71:
+ 1027              		.loc 4 30 5 is_stmt 0 view .LVU256
+ 1028              		.thumb
+ 1029              		.syntax unified
+ 1030              	.LBE73:
+ 1031              	.LBE72:
+ 1032              	.LBE69:
+ 1033              	.LBE68:
+  79:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 1034              		.loc 2 79 9 is_stmt 1 view .LVU257
+  79:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 1035              		.loc 2 79 16 is_stmt 0 view .LVU258
+ 1036 004c F3E7     		b	.L61
+ 1037              	.LVL72:
+ 1038              	.L64:
+  75:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_pkt_t *pkt = cdn_list_get(ns->free_pkt);
+ 1039              		.loc 2 75 16 view .LVU259
+ 1040 004e 0446     		mov	r4, r0
+ 1041              	.LVL73:
+  75:componen/WaveTrace/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_pkt_t *pkt = cdn_list_get(ns->free_pkt);
+ 1042              		.loc 2 75 16 view .LVU260
+ 1043 0050 F1E7     		b	.L61
+ 1044              		.cfi_endproc
+ 1045              	.LFE362:
+ 1047              		.section	.rodata.WaveTrace_SendData.str1.4,"aMS",%progbits,1
+ 1048              		.align	2
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 28
+
+
+ 1049              	.LC1:
+ 1050 0000 77743A20 		.ascii	"wt: tx data seq=%u count=%u q_rem=%u dropped=%u id_"
+ 1050      74782064 
+ 1050      61746120 
+ 1050      7365713D 
+ 1050      25752063 
+ 1051 0033 743D2564 		.ascii	"t=%d iq_t=%d late=%lu fault=%u peer=%02X:%u\015\012"
+ 1051      2069715F 
+ 1051      743D2564 
+ 1051      206C6174 
+ 1051      653D256C 
+ 1052 0060 00       		.ascii	"\000"
+ 1053              		.section	.text.WaveTrace_SendData,"ax",%progbits
+ 1054              		.align	1
+ 1055              		.syntax unified
+ 1056              		.thumb
+ 1057              		.thumb_func
+ 1059              	WaveTrace_SendData:
+ 1060              	.LFB376:
+ 163:componen/WaveTrace/WaveTrace.c **** 
+ 164:componen/WaveTrace/WaveTrace.c **** static void WaveTrace_ProcessCommand(cdn_pkt_t *pkt)
+ 165:componen/WaveTrace/WaveTrace.c **** {
+ 166:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 167:componen/WaveTrace/WaveTrace.c ****     {
+ 168:componen/WaveTrace/WaveTrace.c ****         return;
+ 169:componen/WaveTrace/WaveTrace.c ****     }
+ 170:componen/WaveTrace/WaveTrace.c **** 
+ 171:componen/WaveTrace/WaveTrace.c ****     if (pkt->len == 0U)
+ 172:componen/WaveTrace/WaveTrace.c ****     {
+ 173:componen/WaveTrace/WaveTrace.c ****         WaveTrace_SendStatus(pkt);
+ 174:componen/WaveTrace/WaveTrace.c ****         return;
+ 175:componen/WaveTrace/WaveTrace.c ****     }
+ 176:componen/WaveTrace/WaveTrace.c **** 
+ 177:componen/WaveTrace/WaveTrace.c ****     g_peer = pkt->src;
+ 178:componen/WaveTrace/WaveTrace.c ****     g_peer_valid = 1U;
+ 179:componen/WaveTrace/WaveTrace.c **** 
+ 180:componen/WaveTrace/WaveTrace.c ****     switch (pkt->dat[0])
+ 181:componen/WaveTrace/WaveTrace.c ****     {
+ 182:componen/WaveTrace/WaveTrace.c ****     case WAVETRACE_CMD_START:
+ 183:componen/WaveTrace/WaveTrace.c ****     {
+ 184:componen/WaveTrace/WaveTrace.c ****         uint16_t cmd_decimation = g_decimation;
+ 185:componen/WaveTrace/WaveTrace.c ****         if (pkt->len >= sizeof(WaveTrace_CommandPacket))
+ 186:componen/WaveTrace/WaveTrace.c ****         {
+ 187:componen/WaveTrace/WaveTrace.c ****             const WaveTrace_CommandPacket *cmd = (const WaveTrace_CommandPacket *)pkt->dat;
+ 188:componen/WaveTrace/WaveTrace.c ****             WaveTrace_SetDecimation(cmd->decimation);
+ 189:componen/WaveTrace/WaveTrace.c ****             cmd_decimation = cmd->decimation;
+ 190:componen/WaveTrace/WaveTrace.c ****         }
+ 191:componen/WaveTrace/WaveTrace.c ****         WaveTrace_ResetQueue();
+ 192:componen/WaveTrace/WaveTrace.c ****         g_dropped_samples = 0U;
+ 193:componen/WaveTrace/WaveTrace.c ****         g_packet_seq = 0U;
+ 194:componen/WaveTrace/WaveTrace.c ****         g_streaming = 1U;
+ 195:componen/WaveTrace/WaveTrace.c ****         g_log_next_data_packet = 1U;
+ 196:componen/WaveTrace/WaveTrace.c ****         Debug("wt: rx start src=%02X:%u decim=%u len=%u\r\n",
+ 197:componen/WaveTrace/WaveTrace.c ****               pkt->src.addr[2],
+ 198:componen/WaveTrace/WaveTrace.c ****               pkt->src.port,
+ 199:componen/WaveTrace/WaveTrace.c ****               cmd_decimation,
+ 200:componen/WaveTrace/WaveTrace.c ****               pkt->len);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 29
+
+
+ 201:componen/WaveTrace/WaveTrace.c ****         WaveTrace_SendStatus(pkt);
+ 202:componen/WaveTrace/WaveTrace.c ****         break;
+ 203:componen/WaveTrace/WaveTrace.c ****     }
+ 204:componen/WaveTrace/WaveTrace.c ****     case WAVETRACE_CMD_STOP:
+ 205:componen/WaveTrace/WaveTrace.c ****         g_streaming = 0U;
+ 206:componen/WaveTrace/WaveTrace.c ****         WaveTrace_ResetQueue();
+ 207:componen/WaveTrace/WaveTrace.c ****         Debug("wt: rx stop src=%02X:%u\r\n", pkt->src.addr[2], pkt->src.port);
+ 208:componen/WaveTrace/WaveTrace.c ****         WaveTrace_SendStatus(pkt);
+ 209:componen/WaveTrace/WaveTrace.c ****         break;
+ 210:componen/WaveTrace/WaveTrace.c ****     case WAVETRACE_CMD_STATUS:
+ 211:componen/WaveTrace/WaveTrace.c ****         Debug("wt: rx status src=%02X:%u\r\n", pkt->src.addr[2], pkt->src.port);
+ 212:componen/WaveTrace/WaveTrace.c ****         WaveTrace_SendStatus(pkt);
+ 213:componen/WaveTrace/WaveTrace.c ****         break;
+ 214:componen/WaveTrace/WaveTrace.c ****     default:
+ 215:componen/WaveTrace/WaveTrace.c ****         Debug("wt: rx unknown cmd=0x%02X src=%02X:%u len=%u\r\n",
+ 216:componen/WaveTrace/WaveTrace.c ****               pkt->dat[0],
+ 217:componen/WaveTrace/WaveTrace.c ****               pkt->src.addr[2],
+ 218:componen/WaveTrace/WaveTrace.c ****               pkt->src.port,
+ 219:componen/WaveTrace/WaveTrace.c ****               pkt->len);
+ 220:componen/WaveTrace/WaveTrace.c ****         cdn_pkt_free(g_ns, pkt);
+ 221:componen/WaveTrace/WaveTrace.c ****         break;
+ 222:componen/WaveTrace/WaveTrace.c ****     }
+ 223:componen/WaveTrace/WaveTrace.c **** }
+ 224:componen/WaveTrace/WaveTrace.c **** 
+ 225:componen/WaveTrace/WaveTrace.c **** static void WaveTrace_ProcessRx(void)
+ 226:componen/WaveTrace/WaveTrace.c **** {
+ 227:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_t *pkt;
+ 228:componen/WaveTrace/WaveTrace.c **** 
+ 229:componen/WaveTrace/WaveTrace.c ****     while ((pkt = cdn_sock_recvfrom(&g_sock)) != NULL)
+ 230:componen/WaveTrace/WaveTrace.c ****     {
+ 231:componen/WaveTrace/WaveTrace.c ****         WaveTrace_ProcessCommand(pkt);
+ 232:componen/WaveTrace/WaveTrace.c ****     }
+ 233:componen/WaveTrace/WaveTrace.c **** }
+ 234:componen/WaveTrace/WaveTrace.c **** 
+ 235:componen/WaveTrace/WaveTrace.c **** static void WaveTrace_SendData(void)
+ 236:componen/WaveTrace/WaveTrace.c **** {
+ 1061              		.loc 1 236 1 is_stmt 1 view -0
+ 1062              		.cfi_startproc
+ 1063              		@ args = 0, pretend = 0, frame = 32
+ 1064              		@ frame_needed = 0, uses_anonymous_args = 0
+ 237:componen/WaveTrace/WaveTrace.c ****     if (g_ns == NULL || g_sock_bound == 0U || g_streaming == 0U || g_peer_valid == 0U)
+ 1065              		.loc 1 237 5 view .LVU262
+ 1066              		.loc 1 237 14 is_stmt 0 view .LVU263
+ 1067 0000 6C4B     		ldr	r3, .L83
+ 1068 0002 1B68     		ldr	r3, [r3]
+ 1069              		.loc 1 237 8 view .LVU264
+ 1070 0004 43B1     		cbz	r3, .L76
+ 1071              		.loc 1 237 38 discriminator 1 view .LVU265
+ 1072 0006 6C4B     		ldr	r3, .L83+4
+ 1073 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1074              		.loc 1 237 22 discriminator 1 view .LVU266
+ 1075 000a 2BB1     		cbz	r3, .L76
+ 1076              		.loc 1 237 59 discriminator 2 view .LVU267
+ 1077 000c 6B4B     		ldr	r3, .L83+8
+ 1078 000e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1079              		.loc 1 237 44 discriminator 2 view .LVU268
+ 1080 0010 13B1     		cbz	r3, .L76
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 30
+
+
+ 1081              		.loc 1 237 81 discriminator 3 view .LVU269
+ 1082 0012 6B4B     		ldr	r3, .L83+12
+ 1083 0014 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1084              		.loc 1 237 65 discriminator 3 view .LVU270
+ 1085 0016 03B9     		cbnz	r3, .L79
+ 1086              	.L76:
+ 1087 0018 7047     		bx	lr
+ 1088              	.L79:
+ 236:componen/WaveTrace/WaveTrace.c ****     if (g_ns == NULL || g_sock_bound == 0U || g_streaming == 0U || g_peer_valid == 0U)
+ 1089              		.loc 1 236 1 view .LVU271
+ 1090 001a 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1091              	.LCFI11:
+ 1092              		.cfi_def_cfa_offset 36
+ 1093              		.cfi_offset 4, -36
+ 1094              		.cfi_offset 5, -32
+ 1095              		.cfi_offset 6, -28
+ 1096              		.cfi_offset 7, -24
+ 1097              		.cfi_offset 8, -20
+ 1098              		.cfi_offset 9, -16
+ 1099              		.cfi_offset 10, -12
+ 1100              		.cfi_offset 11, -8
+ 1101              		.cfi_offset 14, -4
+ 1102 001e 91B0     		sub	sp, sp, #68
+ 1103              	.LCFI12:
+ 1104              		.cfi_def_cfa_offset 104
+ 238:componen/WaveTrace/WaveTrace.c ****     {
+ 239:componen/WaveTrace/WaveTrace.c ****         return;
+ 240:componen/WaveTrace/WaveTrace.c ****     }
+ 241:componen/WaveTrace/WaveTrace.c **** 
+ 242:componen/WaveTrace/WaveTrace.c ****     if (TuneControl_TxPriorityActive() != 0U)
+ 1105              		.loc 1 242 5 is_stmt 1 view .LVU272
+ 1106              		.loc 1 242 9 is_stmt 0 view .LVU273
+ 1107 0020 FFF7FEFF 		bl	TuneControl_TxPriorityActive
+ 1108              	.LVL74:
+ 1109              		.loc 1 242 8 discriminator 1 view .LVU274
+ 1110 0024 0546     		mov	r5, r0
+ 1111 0026 10B1     		cbz	r0, .L80
+ 1112              	.L67:
+ 243:componen/WaveTrace/WaveTrace.c ****     {
+ 244:componen/WaveTrace/WaveTrace.c ****         return;
+ 245:componen/WaveTrace/WaveTrace.c ****     }
+ 246:componen/WaveTrace/WaveTrace.c **** 
+ 247:componen/WaveTrace/WaveTrace.c ****     if (WaveTrace_GetQueuedCount() == 0U)
+ 248:componen/WaveTrace/WaveTrace.c ****     {
+ 249:componen/WaveTrace/WaveTrace.c ****         return;
+ 250:componen/WaveTrace/WaveTrace.c ****     }
+ 251:componen/WaveTrace/WaveTrace.c **** 
+ 252:componen/WaveTrace/WaveTrace.c ****     if (WaveTrace_GetQueuedCount() < WAVETRACE_MIN_SAMPLES_PER_PACKET)
+ 253:componen/WaveTrace/WaveTrace.c ****     {
+ 254:componen/WaveTrace/WaveTrace.c ****         return;
+ 255:componen/WaveTrace/WaveTrace.c ****     }
+ 256:componen/WaveTrace/WaveTrace.c **** 
+ 257:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_t *pkt = cdn_pkt_alloc(g_ns);
+ 258:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 259:componen/WaveTrace/WaveTrace.c ****     {
+ 260:componen/WaveTrace/WaveTrace.c ****         return;
+ 261:componen/WaveTrace/WaveTrace.c ****     }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 31
+
+
+ 262:componen/WaveTrace/WaveTrace.c **** 
+ 263:componen/WaveTrace/WaveTrace.c ****     pkt->dst = g_peer;
+ 264:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 265:componen/WaveTrace/WaveTrace.c **** 
+ 266:componen/WaveTrace/WaveTrace.c ****     WaveTrace_DataPacketHeader header = {
+ 267:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 268:componen/WaveTrace/WaveTrace.c ****         .flags = WaveTrace_GetFlags(),
+ 269:componen/WaveTrace/WaveTrace.c ****         .seq = g_packet_seq++,
+ 270:componen/WaveTrace/WaveTrace.c ****         .dropped_samples = g_dropped_samples,
+ 271:componen/WaveTrace/WaveTrace.c ****         .loop_hz = WaveTrace_GetLoopHz(),
+ 272:componen/WaveTrace/WaveTrace.c ****         .decimation = g_decimation,
+ 273:componen/WaveTrace/WaveTrace.c ****         .id_target = g_last_id_target,
+ 274:componen/WaveTrace/WaveTrace.c ****         .iq_target = g_last_iq_target,
+ 275:componen/WaveTrace/WaveTrace.c ****         .bus_voltage_centi = WaveTrace_GetBusVoltageCenti(),
+ 276:componen/WaveTrace/WaveTrace.c ****         .late_count = WaveTrace_GetLateCount(),
+ 277:componen/WaveTrace/WaveTrace.c ****         .fault_active = WaveTrace_GetFaultActive(),
+ 278:componen/WaveTrace/WaveTrace.c ****         .sample_count = 0U,
+ 279:componen/WaveTrace/WaveTrace.c ****         .sample_size = (uint8_t)sizeof(WaveTrace_CurrentLoopSample),
+ 280:componen/WaveTrace/WaveTrace.c ****         .reserved = 0U
+ 281:componen/WaveTrace/WaveTrace.c ****     };
+ 282:componen/WaveTrace/WaveTrace.c **** 
+ 283:componen/WaveTrace/WaveTrace.c ****     uint8_t count = 0U;
+ 284:componen/WaveTrace/WaveTrace.c ****     uint8_t *out = pkt->dat + sizeof(header);
+ 285:componen/WaveTrace/WaveTrace.c ****     while (count < WAVETRACE_MAX_SAMPLES_PER_PACKET && g_ring_read != g_ring_write)
+ 286:componen/WaveTrace/WaveTrace.c ****     {
+ 287:componen/WaveTrace/WaveTrace.c ****         const WaveTrace_CurrentLoopSample *sample = &g_ring[g_ring_read];
+ 288:componen/WaveTrace/WaveTrace.c ****         memcpy(out, sample, sizeof(*sample));
+ 289:componen/WaveTrace/WaveTrace.c ****         out += sizeof(*sample);
+ 290:componen/WaveTrace/WaveTrace.c ****         g_ring_read = WaveTrace_NextIndex(g_ring_read);
+ 291:componen/WaveTrace/WaveTrace.c ****         count++;
+ 292:componen/WaveTrace/WaveTrace.c ****     }
+ 293:componen/WaveTrace/WaveTrace.c **** 
+ 294:componen/WaveTrace/WaveTrace.c ****     if (count == 0U)
+ 295:componen/WaveTrace/WaveTrace.c ****     {
+ 296:componen/WaveTrace/WaveTrace.c ****         cdn_pkt_free(g_ns, pkt);
+ 297:componen/WaveTrace/WaveTrace.c ****         return;
+ 298:componen/WaveTrace/WaveTrace.c ****     }
+ 299:componen/WaveTrace/WaveTrace.c **** 
+ 300:componen/WaveTrace/WaveTrace.c ****     header.sample_count = count;
+ 301:componen/WaveTrace/WaveTrace.c ****     memcpy(pkt->dat, &header, sizeof(header));
+ 302:componen/WaveTrace/WaveTrace.c ****     pkt->len = (uint8_t)(sizeof(header) + (count * sizeof(WaveTrace_CurrentLoopSample)));
+ 303:componen/WaveTrace/WaveTrace.c ****     if (g_log_next_data_packet != 0U)
+ 304:componen/WaveTrace/WaveTrace.c ****     {
+ 305:componen/WaveTrace/WaveTrace.c ****         Debug("wt: tx data seq=%u count=%u q_rem=%u dropped=%u id_t=%d iq_t=%d late=%lu fault=%u pe
+ 306:componen/WaveTrace/WaveTrace.c ****               header.seq,
+ 307:componen/WaveTrace/WaveTrace.c ****               header.sample_count,
+ 308:componen/WaveTrace/WaveTrace.c ****               WaveTrace_GetQueuedCount(),
+ 309:componen/WaveTrace/WaveTrace.c ****               header.dropped_samples,
+ 310:componen/WaveTrace/WaveTrace.c ****               header.id_target,
+ 311:componen/WaveTrace/WaveTrace.c ****               header.iq_target,
+ 312:componen/WaveTrace/WaveTrace.c ****               (unsigned long)header.late_count,
+ 313:componen/WaveTrace/WaveTrace.c ****               header.fault_active,
+ 314:componen/WaveTrace/WaveTrace.c ****               pkt->dst.addr[2],
+ 315:componen/WaveTrace/WaveTrace.c ****               pkt->dst.port);
+ 316:componen/WaveTrace/WaveTrace.c ****         g_log_next_data_packet = 0U;
+ 317:componen/WaveTrace/WaveTrace.c ****     }
+ 318:componen/WaveTrace/WaveTrace.c ****     cdn_sock_sendto(&g_sock, pkt);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 32
+
+
+ 319:componen/WaveTrace/WaveTrace.c **** }
+ 1113              		.loc 1 319 1 view .LVU275
+ 1114 0028 11B0     		add	sp, sp, #68
+ 1115              	.LCFI13:
+ 1116              		.cfi_remember_state
+ 1117              		.cfi_def_cfa_offset 36
+ 1118              		@ sp needed
+ 1119 002a BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 1120              	.L80:
+ 1121              	.LCFI14:
+ 1122              		.cfi_restore_state
+ 247:componen/WaveTrace/WaveTrace.c ****     {
+ 1123              		.loc 1 247 5 is_stmt 1 view .LVU276
+ 247:componen/WaveTrace/WaveTrace.c ****     {
+ 1124              		.loc 1 247 9 is_stmt 0 view .LVU277
+ 1125 002e FFF7FEFF 		bl	WaveTrace_GetQueuedCount
+ 1126              	.LVL75:
+ 247:componen/WaveTrace/WaveTrace.c ****     {
+ 1127              		.loc 1 247 8 discriminator 1 view .LVU278
+ 1128 0032 0028     		cmp	r0, #0
+ 1129 0034 F8D0     		beq	.L67
+ 252:componen/WaveTrace/WaveTrace.c ****     {
+ 1130              		.loc 1 252 5 is_stmt 1 view .LVU279
+ 252:componen/WaveTrace/WaveTrace.c ****     {
+ 1131              		.loc 1 252 9 is_stmt 0 view .LVU280
+ 1132 0036 FFF7FEFF 		bl	WaveTrace_GetQueuedCount
+ 1133              	.LVL76:
+ 252:componen/WaveTrace/WaveTrace.c ****     {
+ 1134              		.loc 1 252 8 discriminator 1 view .LVU281
+ 1135 003a 0728     		cmp	r0, #7
+ 1136 003c F4D9     		bls	.L67
+ 257:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 1137              		.loc 1 257 5 is_stmt 1 view .LVU282
+ 257:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 1138              		.loc 1 257 22 is_stmt 0 view .LVU283
+ 1139 003e 5D4B     		ldr	r3, .L83
+ 1140 0040 1868     		ldr	r0, [r3]
+ 1141 0042 FFF7FEFF 		bl	cdn_pkt_alloc
+ 1142              	.LVL77:
+ 258:componen/WaveTrace/WaveTrace.c ****     {
+ 1143              		.loc 1 258 5 is_stmt 1 view .LVU284
+ 258:componen/WaveTrace/WaveTrace.c ****     {
+ 1144              		.loc 1 258 8 is_stmt 0 view .LVU285
+ 1145 0046 0746     		mov	r7, r0
+ 1146 0048 0028     		cmp	r0, #0
+ 1147 004a EDD0     		beq	.L67
+ 263:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 1148              		.loc 1 263 5 is_stmt 1 view .LVU286
+ 263:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 1149              		.loc 1 263 14 is_stmt 0 view .LVU287
+ 1150 004c 5D4B     		ldr	r3, .L83+16
+ 1151 004e 93E80300 		ldm	r3, {r0, r1}
+ 1152              	.LVL78:
+ 263:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 1153              		.loc 1 263 14 view .LVU288
+ 1154 0052 3861     		str	r0, [r7, #16]
+ 1155 0054 B982     		strh	r1, [r7, #20]	@ movhi
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 33
+
+
+ 264:componen/WaveTrace/WaveTrace.c **** 
+ 1156              		.loc 1 264 5 is_stmt 1 view .LVU289
+ 1157 0056 3946     		mov	r1, r7
+ 1158 0058 5B48     		ldr	r0, .L83+20
+ 1159 005a FFF7FEFF 		bl	cdn_pkt_prepare
+ 1160              	.LVL79:
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1161              		.loc 1 266 5 view .LVU290
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1162              		.loc 1 266 32 is_stmt 0 view .LVU291
+ 1163 005e 8123     		movs	r3, #129
+ 1164 0060 8DF82830 		strb	r3, [sp, #40]
+ 268:componen/WaveTrace/WaveTrace.c ****         .seq = g_packet_seq++,
+ 1165              		.loc 1 268 18 view .LVU292
+ 1166 0064 FFF7FEFF 		bl	WaveTrace_GetFlags
+ 1167              	.LVL80:
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1168              		.loc 1 266 32 view .LVU293
+ 1169 0068 8DF82900 		strb	r0, [sp, #41]
+ 269:componen/WaveTrace/WaveTrace.c ****         .dropped_samples = g_dropped_samples,
+ 1170              		.loc 1 269 28 view .LVU294
+ 1171 006c 574B     		ldr	r3, .L83+24
+ 1172 006e B3F800B0 		ldrh	fp, [r3]
+ 1173 0072 0BF10102 		add	r2, fp, #1
+ 1174 0076 1A80     		strh	r2, [r3]	@ movhi
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1175              		.loc 1 266 32 view .LVU295
+ 1176 0078 ADF82AB0 		strh	fp, [sp, #42]	@ movhi
+ 1177 007c 544B     		ldr	r3, .L83+28
+ 1178 007e B3F80080 		ldrh	r8, [r3]
+ 1179 0082 1FFA88F8 		uxth	r8, r8
+ 1180 0086 ADF82C80 		strh	r8, [sp, #44]	@ movhi
+ 271:componen/WaveTrace/WaveTrace.c ****         .decimation = g_decimation,
+ 1181              		.loc 1 271 20 view .LVU296
+ 1182 008a FFF7FEFF 		bl	WaveTrace_GetLoopHz
+ 1183              	.LVL81:
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1184              		.loc 1 266 32 view .LVU297
+ 1185 008e ADF82E00 		strh	r0, [sp, #46]	@ movhi
+ 1186 0092 504B     		ldr	r3, .L83+32
+ 1187 0094 1B88     		ldrh	r3, [r3]
+ 1188 0096 ADF83030 		strh	r3, [sp, #48]	@ movhi
+ 1189 009a 4F4B     		ldr	r3, .L83+36
+ 1190 009c 1B88     		ldrh	r3, [r3]
+ 1191 009e 0FFA83F9 		sxth	r9, r3
+ 1192 00a2 ADF83230 		strh	r3, [sp, #50]	@ movhi
+ 1193 00a6 4D4B     		ldr	r3, .L83+40
+ 1194 00a8 1B88     		ldrh	r3, [r3]
+ 1195 00aa 1AB2     		sxth	r2, r3
+ 1196 00ac 0892     		str	r2, [sp, #32]
+ 1197 00ae ADF83430 		strh	r3, [sp, #52]	@ movhi
+ 275:componen/WaveTrace/WaveTrace.c ****         .late_count = WaveTrace_GetLateCount(),
+ 1198              		.loc 1 275 30 view .LVU298
+ 1199 00b2 FFF7FEFF 		bl	WaveTrace_GetBusVoltageCenti
+ 1200              	.LVL82:
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1201              		.loc 1 266 32 view .LVU299
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 34
+
+
+ 1202 00b6 ADF83600 		strh	r0, [sp, #54]	@ movhi
+ 276:componen/WaveTrace/WaveTrace.c ****         .fault_active = WaveTrace_GetFaultActive(),
+ 1203              		.loc 1 276 23 view .LVU300
+ 1204 00ba FFF7FEFF 		bl	WaveTrace_GetLateCount
+ 1205              	.LVL83:
+ 1206 00be 0990     		str	r0, [sp, #36]
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1207              		.loc 1 266 32 view .LVU301
+ 1208 00c0 0E90     		str	r0, [sp, #56]
+ 277:componen/WaveTrace/WaveTrace.c ****         .sample_count = 0U,
+ 1209              		.loc 1 277 25 view .LVU302
+ 1210 00c2 FFF7FEFF 		bl	WaveTrace_GetFaultActive
+ 1211              	.LVL84:
+ 1212 00c6 8246     		mov	r10, r0
+ 266:componen/WaveTrace/WaveTrace.c ****         .type = WAVETRACE_PKT_DATA,
+ 1213              		.loc 1 266 32 view .LVU303
+ 1214 00c8 8DF83C00 		strb	r0, [sp, #60]
+ 1215 00cc 0023     		movs	r3, #0
+ 1216 00ce 8DF83D30 		strb	r3, [sp, #61]
+ 1217 00d2 1A22     		movs	r2, #26
+ 1218 00d4 8DF83E20 		strb	r2, [sp, #62]
+ 1219 00d8 8DF83F30 		strb	r3, [sp, #63]
+ 283:componen/WaveTrace/WaveTrace.c ****     uint8_t *out = pkt->dat + sizeof(header);
+ 1220              		.loc 1 283 5 is_stmt 1 view .LVU304
+ 1221              	.LVL85:
+ 284:componen/WaveTrace/WaveTrace.c ****     while (count < WAVETRACE_MAX_SAMPLES_PER_PACKET && g_ring_read != g_ring_write)
+ 1222              		.loc 1 284 5 view .LVU305
+ 284:componen/WaveTrace/WaveTrace.c ****     while (count < WAVETRACE_MAX_SAMPLES_PER_PACKET && g_ring_read != g_ring_write)
+ 1223              		.loc 1 284 23 is_stmt 0 view .LVU306
+ 1224 00dc FC69     		ldr	r4, [r7, #28]
+ 284:componen/WaveTrace/WaveTrace.c ****     while (count < WAVETRACE_MAX_SAMPLES_PER_PACKET && g_ring_read != g_ring_write)
+ 1225              		.loc 1 284 14 view .LVU307
+ 1226 00de 1834     		adds	r4, r4, #24
+ 1227              	.LVL86:
+ 285:componen/WaveTrace/WaveTrace.c ****     {
+ 1228              		.loc 1 285 5 is_stmt 1 view .LVU308
+ 285:componen/WaveTrace/WaveTrace.c ****     {
+ 1229              		.loc 1 285 11 is_stmt 0 view .LVU309
+ 1230 00e0 1FE0     		b	.L69
+ 1231              	.LVL87:
+ 1232              	.L71:
+ 1233              	.LBB74:
+ 287:componen/WaveTrace/WaveTrace.c ****         memcpy(out, sample, sizeof(*sample));
+ 1234              		.loc 1 287 9 is_stmt 1 view .LVU310
+ 287:componen/WaveTrace/WaveTrace.c ****         memcpy(out, sample, sizeof(*sample));
+ 1235              		.loc 1 287 60 is_stmt 0 view .LVU311
+ 1236 00e2 3F4E     		ldr	r6, .L83+44
+ 1237 00e4 3288     		ldrh	r2, [r6]
+ 1238 00e6 92B2     		uxth	r2, r2
+ 287:componen/WaveTrace/WaveTrace.c ****         memcpy(out, sample, sizeof(*sample));
+ 1239              		.loc 1 287 44 view .LVU312
+ 1240 00e8 1A23     		movs	r3, #26
+ 1241 00ea 03FB02F2 		mul	r2, r3, r2
+ 1242 00ee 3D49     		ldr	r1, .L83+48
+ 1243 00f0 5318     		adds	r3, r2, r1
+ 1244              	.LVL88:
+ 288:componen/WaveTrace/WaveTrace.c ****         out += sizeof(*sample);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 35
+
+
+ 1245              		.loc 1 288 9 is_stmt 1 view .LVU313
+ 1246 00f2 8958     		ldr	r1, [r1, r2]	@ unaligned
+ 1247 00f4 5A68     		ldr	r2, [r3, #4]	@ unaligned
+ 1248 00f6 D3F808C0 		ldr	ip, [r3, #8]	@ unaligned
+ 1249 00fa D868     		ldr	r0, [r3, #12]	@ unaligned
+ 1250 00fc 2160     		str	r1, [r4]	@ unaligned
+ 1251 00fe 6260     		str	r2, [r4, #4]	@ unaligned
+ 1252 0100 C4F808C0 		str	ip, [r4, #8]	@ unaligned
+ 1253 0104 E060     		str	r0, [r4, #12]	@ unaligned
+ 1254 0106 1969     		ldr	r1, [r3, #16]	@ unaligned
+ 1255 0108 5A69     		ldr	r2, [r3, #20]	@ unaligned
+ 1256 010a 2161     		str	r1, [r4, #16]	@ unaligned
+ 1257 010c 6261     		str	r2, [r4, #20]	@ unaligned
+ 1258 010e 1B8B     		ldrh	r3, [r3, #24]	@ unaligned
+ 1259              	.LVL89:
+ 288:componen/WaveTrace/WaveTrace.c ****         out += sizeof(*sample);
+ 1260              		.loc 1 288 9 is_stmt 0 view .LVU314
+ 1261 0110 2383     		strh	r3, [r4, #24]	@ unaligned
+ 289:componen/WaveTrace/WaveTrace.c ****         g_ring_read = WaveTrace_NextIndex(g_ring_read);
+ 1262              		.loc 1 289 9 is_stmt 1 view .LVU315
+ 289:componen/WaveTrace/WaveTrace.c ****         g_ring_read = WaveTrace_NextIndex(g_ring_read);
+ 1263              		.loc 1 289 13 is_stmt 0 view .LVU316
+ 1264 0112 1A34     		adds	r4, r4, #26
+ 1265              	.LVL90:
+ 290:componen/WaveTrace/WaveTrace.c ****         count++;
+ 1266              		.loc 1 290 9 is_stmt 1 view .LVU317
+ 290:componen/WaveTrace/WaveTrace.c ****         count++;
+ 1267              		.loc 1 290 23 is_stmt 0 view .LVU318
+ 1268 0114 3088     		ldrh	r0, [r6]
+ 1269 0116 80B2     		uxth	r0, r0
+ 1270 0118 FFF7FEFF 		bl	WaveTrace_NextIndex
+ 1271              	.LVL91:
+ 290:componen/WaveTrace/WaveTrace.c ****         count++;
+ 1272              		.loc 1 290 21 discriminator 1 view .LVU319
+ 1273 011c 3080     		strh	r0, [r6]	@ movhi
+ 291:componen/WaveTrace/WaveTrace.c ****     }
+ 1274              		.loc 1 291 9 is_stmt 1 view .LVU320
+ 291:componen/WaveTrace/WaveTrace.c ****     }
+ 1275              		.loc 1 291 14 is_stmt 0 view .LVU321
+ 1276 011e 0135     		adds	r5, r5, #1
+ 1277              	.LVL92:
+ 291:componen/WaveTrace/WaveTrace.c ****     }
+ 1278              		.loc 1 291 14 view .LVU322
+ 1279 0120 EDB2     		uxtb	r5, r5
+ 1280              	.LVL93:
+ 1281              	.L69:
+ 291:componen/WaveTrace/WaveTrace.c ****     }
+ 1282              		.loc 1 291 14 view .LVU323
+ 1283              	.LBE74:
+ 285:componen/WaveTrace/WaveTrace.c ****     {
+ 1284              		.loc 1 285 53 is_stmt 1 view .LVU324
+ 1285 0122 072D     		cmp	r5, #7
+ 1286 0124 07D8     		bhi	.L70
+ 285:componen/WaveTrace/WaveTrace.c ****     {
+ 1287              		.loc 1 285 68 is_stmt 0 discriminator 1 view .LVU325
+ 1288 0126 2E4B     		ldr	r3, .L83+44
+ 1289 0128 1A88     		ldrh	r2, [r3]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 36
+
+
+ 1290 012a 92B2     		uxth	r2, r2
+ 1291 012c 2E4B     		ldr	r3, .L83+52
+ 1292 012e 1B88     		ldrh	r3, [r3]
+ 1293 0130 9BB2     		uxth	r3, r3
+ 285:componen/WaveTrace/WaveTrace.c ****     {
+ 1294              		.loc 1 285 53 discriminator 1 view .LVU326
+ 1295 0132 9A42     		cmp	r2, r3
+ 1296 0134 D5D1     		bne	.L71
+ 1297              	.L70:
+ 294:componen/WaveTrace/WaveTrace.c ****     {
+ 1298              		.loc 1 294 5 is_stmt 1 view .LVU327
+ 294:componen/WaveTrace/WaveTrace.c ****     {
+ 1299              		.loc 1 294 8 is_stmt 0 view .LVU328
+ 1300 0136 E5B1     		cbz	r5, .L81
+ 300:componen/WaveTrace/WaveTrace.c ****     memcpy(pkt->dat, &header, sizeof(header));
+ 1301              		.loc 1 300 5 is_stmt 1 view .LVU329
+ 300:componen/WaveTrace/WaveTrace.c ****     memcpy(pkt->dat, &header, sizeof(header));
+ 1302              		.loc 1 300 25 is_stmt 0 view .LVU330
+ 1303 0138 8DF83D50 		strb	r5, [sp, #61]
+ 301:componen/WaveTrace/WaveTrace.c ****     pkt->len = (uint8_t)(sizeof(header) + (count * sizeof(WaveTrace_CurrentLoopSample)));
+ 1304              		.loc 1 301 5 is_stmt 1 view .LVU331
+ 301:componen/WaveTrace/WaveTrace.c ****     pkt->len = (uint8_t)(sizeof(header) + (count * sizeof(WaveTrace_CurrentLoopSample)));
+ 1305              		.loc 1 301 15 is_stmt 0 view .LVU332
+ 1306 013c FE69     		ldr	r6, [r7, #28]
+ 301:componen/WaveTrace/WaveTrace.c ****     pkt->len = (uint8_t)(sizeof(header) + (count * sizeof(WaveTrace_CurrentLoopSample)));
+ 1307              		.loc 1 301 5 view .LVU333
+ 1308 013e 0AAC     		add	r4, sp, #40
+ 1309              	.LVL94:
+ 301:componen/WaveTrace/WaveTrace.c ****     pkt->len = (uint8_t)(sizeof(header) + (count * sizeof(WaveTrace_CurrentLoopSample)));
+ 1310              		.loc 1 301 5 view .LVU334
+ 1311 0140 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
+ 1312 0142 3060     		str	r0, [r6]	@ unaligned
+ 1313 0144 7160     		str	r1, [r6, #4]	@ unaligned
+ 1314 0146 B260     		str	r2, [r6, #8]	@ unaligned
+ 1315 0148 F360     		str	r3, [r6, #12]	@ unaligned
+ 1316 014a 03CC     		ldmia	r4!, {r0, r1}
+ 1317 014c 3061     		str	r0, [r6, #16]	@ unaligned
+ 1318 014e 7161     		str	r1, [r6, #20]	@ unaligned
+ 302:componen/WaveTrace/WaveTrace.c ****     if (g_log_next_data_packet != 0U)
+ 1319              		.loc 1 302 5 is_stmt 1 view .LVU335
+ 302:componen/WaveTrace/WaveTrace.c ****     if (g_log_next_data_packet != 0U)
+ 1320              		.loc 1 302 50 is_stmt 0 view .LVU336
+ 1321 0150 05EB4503 		add	r3, r5, r5, lsl #1
+ 1322 0154 05EB8303 		add	r3, r5, r3, lsl #2
+ 1323 0158 5B00     		lsls	r3, r3, #1
+ 1324 015a DBB2     		uxtb	r3, r3
+ 302:componen/WaveTrace/WaveTrace.c ****     if (g_log_next_data_packet != 0U)
+ 1325              		.loc 1 302 16 view .LVU337
+ 1326 015c 1833     		adds	r3, r3, #24
+ 302:componen/WaveTrace/WaveTrace.c ****     if (g_log_next_data_packet != 0U)
+ 1327              		.loc 1 302 14 view .LVU338
+ 1328 015e 87F82030 		strb	r3, [r7, #32]
+ 303:componen/WaveTrace/WaveTrace.c ****     {
+ 1329              		.loc 1 303 5 is_stmt 1 view .LVU339
+ 303:componen/WaveTrace/WaveTrace.c ****     {
+ 1330              		.loc 1 303 32 is_stmt 0 view .LVU340
+ 1331 0162 224B     		ldr	r3, .L83+56
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 37
+
+
+ 1332 0164 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 303:componen/WaveTrace/WaveTrace.c ****     {
+ 1333              		.loc 1 303 8 view .LVU341
+ 1334 0166 53B9     		cbnz	r3, .L82
+ 1335              	.L73:
+ 318:componen/WaveTrace/WaveTrace.c **** }
+ 1336              		.loc 1 318 5 is_stmt 1 view .LVU342
+ 1337 0168 3946     		mov	r1, r7
+ 1338 016a 1748     		ldr	r0, .L83+20
+ 1339 016c FFF7FEFF 		bl	cdn_sock_sendto
+ 1340              	.LVL95:
+ 1341 0170 5AE7     		b	.L67
+ 1342              	.LVL96:
+ 1343              	.L81:
+ 296:componen/WaveTrace/WaveTrace.c ****         return;
+ 1344              		.loc 1 296 9 view .LVU343
+ 1345 0172 3946     		mov	r1, r7
+ 1346 0174 0F4B     		ldr	r3, .L83
+ 1347 0176 1868     		ldr	r0, [r3]
+ 1348 0178 FFF7FEFF 		bl	cdn_pkt_free
+ 1349              	.LVL97:
+ 297:componen/WaveTrace/WaveTrace.c ****     }
+ 1350              		.loc 1 297 9 view .LVU344
+ 1351 017c 54E7     		b	.L67
+ 1352              	.LVL98:
+ 1353              	.L82:
+ 305:componen/WaveTrace/WaveTrace.c ****               header.seq,
+ 1354              		.loc 1 305 9 view .LVU345
+ 308:componen/WaveTrace/WaveTrace.c ****               header.dropped_samples,
+ 1355              		.loc 1 308 15 is_stmt 0 view .LVU346
+ 1356 017e FFF7FEFF 		bl	WaveTrace_GetQueuedCount
+ 1357              	.LVL99:
+ 1358 0182 0346     		mov	r3, r0
+ 314:componen/WaveTrace/WaveTrace.c ****               pkt->dst.port);
+ 1359              		.loc 1 314 28 view .LVU347
+ 1360 0184 BA7C     		ldrb	r2, [r7, #18]	@ zero_extendqisi2
+ 315:componen/WaveTrace/WaveTrace.c ****         g_log_next_data_packet = 0U;
+ 1361              		.loc 1 315 23 view .LVU348
+ 1362 0186 B98A     		ldrh	r1, [r7, #20]
+ 305:componen/WaveTrace/WaveTrace.c ****               header.seq,
+ 1363              		.loc 1 305 9 view .LVU349
+ 1364 0188 0691     		str	r1, [sp, #24]
+ 1365 018a 0592     		str	r2, [sp, #20]
+ 1366 018c CDF810A0 		str	r10, [sp, #16]
+ 1367 0190 099A     		ldr	r2, [sp, #36]
+ 1368 0192 0392     		str	r2, [sp, #12]
+ 1369 0194 089A     		ldr	r2, [sp, #32]
+ 1370 0196 0292     		str	r2, [sp, #8]
+ 1371 0198 CDF80490 		str	r9, [sp, #4]
+ 1372 019c CDF80080 		str	r8, [sp]
+ 1373 01a0 2A46     		mov	r2, r5
+ 1374 01a2 5946     		mov	r1, fp
+ 1375 01a4 1248     		ldr	r0, .L83+60
+ 1376 01a6 FFF7FEFF 		bl	Debug
+ 1377              	.LVL100:
+ 316:componen/WaveTrace/WaveTrace.c ****     }
+ 1378              		.loc 1 316 9 is_stmt 1 view .LVU350
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 38
+
+
+ 316:componen/WaveTrace/WaveTrace.c ****     }
+ 1379              		.loc 1 316 32 is_stmt 0 view .LVU351
+ 1380 01aa 104B     		ldr	r3, .L83+56
+ 1381 01ac 0022     		movs	r2, #0
+ 1382 01ae 1A70     		strb	r2, [r3]
+ 1383 01b0 DAE7     		b	.L73
+ 1384              	.L84:
+ 1385 01b2 00BF     		.align	2
+ 1386              	.L83:
+ 1387 01b4 00000000 		.word	g_ns
+ 1388 01b8 00000000 		.word	g_sock_bound
+ 1389 01bc 00000000 		.word	g_streaming
+ 1390 01c0 00000000 		.word	g_peer_valid
+ 1391 01c4 00000000 		.word	g_peer
+ 1392 01c8 00000000 		.word	g_sock
+ 1393 01cc 00000000 		.word	g_packet_seq
+ 1394 01d0 00000000 		.word	g_dropped_samples
+ 1395 01d4 00000000 		.word	g_decimation
+ 1396 01d8 00000000 		.word	g_last_id_target
+ 1397 01dc 00000000 		.word	g_last_iq_target
+ 1398 01e0 00000000 		.word	g_ring_read
+ 1399 01e4 00000000 		.word	g_ring
+ 1400 01e8 00000000 		.word	g_ring_write
+ 1401 01ec 00000000 		.word	g_log_next_data_packet
+ 1402 01f0 00000000 		.word	.LC1
+ 1403              		.cfi_endproc
+ 1404              	.LFE376:
+ 1406              		.section	.rodata.WaveTrace_Init.str1.4,"aMS",%progbits,1
+ 1407              		.align	2
+ 1408              	.LC2:
+ 1409 0000 77743A20 		.ascii	"wt: init failed, namespace null\015\012\000"
+ 1409      696E6974 
+ 1409      20666169 
+ 1409      6C65642C 
+ 1409      206E616D 
+ 1410 0022 0000     		.align	2
+ 1411              	.LC3:
+ 1412 0024 77743A20 		.ascii	"wt: init ns=%p bind=%u port=%u decim=%u\015\012\000"
+ 1412      696E6974 
+ 1412      206E733D 
+ 1412      25702062 
+ 1412      696E643D 
+ 1413              		.section	.text.WaveTrace_Init,"ax",%progbits
+ 1414              		.align	1
+ 1415              		.global	WaveTrace_Init
+ 1416              		.syntax unified
+ 1417              		.thumb
+ 1418              		.thumb_func
+ 1420              	WaveTrace_Init:
+ 1421              	.LFB377:
+ 320:componen/WaveTrace/WaveTrace.c **** 
+ 321:componen/WaveTrace/WaveTrace.c **** void WaveTrace_Init(void)
+ 322:componen/WaveTrace/WaveTrace.c **** {
+ 1422              		.loc 1 322 1 is_stmt 1 view -0
+ 1423              		.cfi_startproc
+ 1424              		@ args = 0, pretend = 0, frame = 0
+ 1425              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 39
+
+
+ 1426 0000 10B5     		push	{r4, lr}
+ 1427              	.LCFI15:
+ 1428              		.cfi_def_cfa_offset 8
+ 1429              		.cfi_offset 4, -8
+ 1430              		.cfi_offset 14, -4
+ 1431 0002 82B0     		sub	sp, sp, #8
+ 1432              	.LCFI16:
+ 1433              		.cfi_def_cfa_offset 16
+ 323:componen/WaveTrace/WaveTrace.c ****     memset(&g_sock, 0, sizeof(g_sock));
+ 1434              		.loc 1 323 5 view .LVU353
+ 1435 0004 214B     		ldr	r3, .L92
+ 1436 0006 0024     		movs	r4, #0
+ 1437 0008 1C60     		str	r4, [r3]
+ 1438 000a 5C60     		str	r4, [r3, #4]
+ 1439 000c 9C60     		str	r4, [r3, #8]
+ 1440 000e DC60     		str	r4, [r3, #12]
+ 1441 0010 1C61     		str	r4, [r3, #16]
+ 1442 0012 5C61     		str	r4, [r3, #20]
+ 1443 0014 9C61     		str	r4, [r3, #24]
+ 324:componen/WaveTrace/WaveTrace.c ****     memset(&g_peer, 0, sizeof(g_peer));
+ 1444              		.loc 1 324 5 view .LVU354
+ 1445 0016 1E4B     		ldr	r3, .L92+4
+ 1446 0018 1C60     		str	r4, [r3]
+ 1447 001a 9C80     		strh	r4, [r3, #4]	@ movhi
+ 325:componen/WaveTrace/WaveTrace.c ****     WaveTrace_ResetQueue();
+ 1448              		.loc 1 325 5 view .LVU355
+ 1449 001c FFF7FEFF 		bl	WaveTrace_ResetQueue
+ 1450              	.LVL101:
+ 326:componen/WaveTrace/WaveTrace.c ****     g_dropped_samples = 0U;
+ 1451              		.loc 1 326 5 view .LVU356
+ 1452              		.loc 1 326 23 is_stmt 0 view .LVU357
+ 1453 0020 1C4B     		ldr	r3, .L92+8
+ 1454 0022 1C80     		strh	r4, [r3]	@ movhi
+ 327:componen/WaveTrace/WaveTrace.c ****     g_last_id_target = 0;
+ 1455              		.loc 1 327 5 is_stmt 1 view .LVU358
+ 1456              		.loc 1 327 22 is_stmt 0 view .LVU359
+ 1457 0024 1C4B     		ldr	r3, .L92+12
+ 1458 0026 1C80     		strh	r4, [r3]	@ movhi
+ 328:componen/WaveTrace/WaveTrace.c ****     g_last_iq_target = 0;
+ 1459              		.loc 1 328 5 is_stmt 1 view .LVU360
+ 1460              		.loc 1 328 22 is_stmt 0 view .LVU361
+ 1461 0028 1C4B     		ldr	r3, .L92+16
+ 1462 002a 1C80     		strh	r4, [r3]	@ movhi
+ 329:componen/WaveTrace/WaveTrace.c ****     g_packet_seq = 0U;
+ 1463              		.loc 1 329 5 is_stmt 1 view .LVU362
+ 1464              		.loc 1 329 18 is_stmt 0 view .LVU363
+ 1465 002c 1C4B     		ldr	r3, .L92+20
+ 1466 002e 1C80     		strh	r4, [r3]	@ movhi
+ 330:componen/WaveTrace/WaveTrace.c ****     g_streaming = 0U;
+ 1467              		.loc 1 330 5 is_stmt 1 view .LVU364
+ 1468              		.loc 1 330 17 is_stmt 0 view .LVU365
+ 1469 0030 1C4B     		ldr	r3, .L92+24
+ 1470 0032 1C70     		strb	r4, [r3]
+ 331:componen/WaveTrace/WaveTrace.c ****     g_peer_valid = 0U;
+ 1471              		.loc 1 331 5 is_stmt 1 view .LVU366
+ 1472              		.loc 1 331 18 is_stmt 0 view .LVU367
+ 1473 0034 1C4B     		ldr	r3, .L92+28
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 40
+
+
+ 1474 0036 1C70     		strb	r4, [r3]
+ 332:componen/WaveTrace/WaveTrace.c ****     g_decimation = WAVETRACE_DEFAULT_DECIMATION;
+ 1475              		.loc 1 332 5 is_stmt 1 view .LVU368
+ 1476              		.loc 1 332 18 is_stmt 0 view .LVU369
+ 1477 0038 1C4B     		ldr	r3, .L92+32
+ 1478 003a 4022     		movs	r2, #64
+ 1479 003c 1A80     		strh	r2, [r3]	@ movhi
+ 333:componen/WaveTrace/WaveTrace.c ****     g_log_next_data_packet = 0U;
+ 1480              		.loc 1 333 5 is_stmt 1 view .LVU370
+ 1481              		.loc 1 333 28 is_stmt 0 view .LVU371
+ 1482 003e 1C4B     		ldr	r3, .L92+36
+ 1483 0040 1C70     		strb	r4, [r3]
+ 334:componen/WaveTrace/WaveTrace.c **** 
+ 335:componen/WaveTrace/WaveTrace.c ****     g_ns = CDCTL_GetNamespace();
+ 1484              		.loc 1 335 5 is_stmt 1 view .LVU372
+ 1485              		.loc 1 335 12 is_stmt 0 view .LVU373
+ 1486 0042 FFF7FEFF 		bl	CDCTL_GetNamespace
+ 1487              	.LVL102:
+ 1488              		.loc 1 335 10 discriminator 1 view .LVU374
+ 1489 0046 1B4A     		ldr	r2, .L92+40
+ 1490 0048 1060     		str	r0, [r2]
+ 336:componen/WaveTrace/WaveTrace.c ****     if (g_ns == NULL)
+ 1491              		.loc 1 336 5 is_stmt 1 view .LVU375
+ 1492              		.loc 1 336 8 is_stmt 0 view .LVU376
+ 1493 004a B8B1     		cbz	r0, .L91
+ 1494 004c 0346     		mov	r3, r0
+ 337:componen/WaveTrace/WaveTrace.c ****     {
+ 338:componen/WaveTrace/WaveTrace.c ****         g_sock_bound = 0U;
+ 339:componen/WaveTrace/WaveTrace.c ****         Debug("wt: init failed, namespace null\r\n");
+ 340:componen/WaveTrace/WaveTrace.c ****         return;
+ 341:componen/WaveTrace/WaveTrace.c ****     }
+ 342:componen/WaveTrace/WaveTrace.c **** 
+ 343:componen/WaveTrace/WaveTrace.c ****     g_sock.port = WAVETRACE_PORT;
+ 1495              		.loc 1 343 5 is_stmt 1 view .LVU377
+ 1496              		.loc 1 343 17 is_stmt 0 view .LVU378
+ 1497 004e 0F48     		ldr	r0, .L92
+ 1498 0050 0222     		movs	r2, #2
+ 1499 0052 0281     		strh	r2, [r0, #8]	@ movhi
+ 344:componen/WaveTrace/WaveTrace.c ****     g_sock.ns = g_ns;
+ 1500              		.loc 1 344 5 is_stmt 1 view .LVU379
+ 1501              		.loc 1 344 15 is_stmt 0 view .LVU380
+ 1502 0054 4360     		str	r3, [r0, #4]
+ 345:componen/WaveTrace/WaveTrace.c ****     g_sock_bound = (cdn_sock_bind(&g_sock) == 0) ? 1U : 0U;
+ 1503              		.loc 1 345 5 is_stmt 1 view .LVU381
+ 1504              		.loc 1 345 21 is_stmt 0 view .LVU382
+ 1505 0056 FFF7FEFF 		bl	cdn_sock_bind
+ 1506              	.LVL103:
+ 1507              		.loc 1 345 18 discriminator 1 view .LVU383
+ 1508 005a A8B9     		cbnz	r0, .L89
+ 1509 005c 0122     		movs	r2, #1
+ 1510              	.L88:
+ 1511              		.loc 1 345 18 discriminator 4 view .LVU384
+ 1512 005e 164B     		ldr	r3, .L92+44
+ 1513 0060 1A70     		strb	r2, [r3]
+ 346:componen/WaveTrace/WaveTrace.c ****     Debug("wt: init ns=%p bind=%u port=%u decim=%u\r\n",
+ 1514              		.loc 1 346 5 is_stmt 1 view .LVU385
+ 1515 0062 124B     		ldr	r3, .L92+32
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 41
+
+
+ 1516 0064 1B88     		ldrh	r3, [r3]
+ 1517 0066 9BB2     		uxth	r3, r3
+ 1518 0068 0093     		str	r3, [sp]
+ 1519 006a 084B     		ldr	r3, .L92
+ 1520 006c 1B89     		ldrh	r3, [r3, #8]
+ 1521 006e 1149     		ldr	r1, .L92+40
+ 1522 0070 0968     		ldr	r1, [r1]
+ 1523 0072 1248     		ldr	r0, .L92+48
+ 1524 0074 FFF7FEFF 		bl	Debug
+ 1525              	.LVL104:
+ 1526              	.L85:
+ 347:componen/WaveTrace/WaveTrace.c ****           (void *)g_ns,
+ 348:componen/WaveTrace/WaveTrace.c ****           g_sock_bound,
+ 349:componen/WaveTrace/WaveTrace.c ****           g_sock.port,
+ 350:componen/WaveTrace/WaveTrace.c ****           g_decimation);
+ 351:componen/WaveTrace/WaveTrace.c **** }
+ 1527              		.loc 1 351 1 is_stmt 0 view .LVU386
+ 1528 0078 02B0     		add	sp, sp, #8
+ 1529              	.LCFI17:
+ 1530              		.cfi_remember_state
+ 1531              		.cfi_def_cfa_offset 8
+ 1532              		@ sp needed
+ 1533 007a 10BD     		pop	{r4, pc}
+ 1534              	.L91:
+ 1535              	.LCFI18:
+ 1536              		.cfi_restore_state
+ 338:componen/WaveTrace/WaveTrace.c ****         Debug("wt: init failed, namespace null\r\n");
+ 1537              		.loc 1 338 9 is_stmt 1 view .LVU387
+ 338:componen/WaveTrace/WaveTrace.c ****         Debug("wt: init failed, namespace null\r\n");
+ 1538              		.loc 1 338 22 is_stmt 0 view .LVU388
+ 1539 007c 0E4B     		ldr	r3, .L92+44
+ 1540 007e 1C70     		strb	r4, [r3]
+ 339:componen/WaveTrace/WaveTrace.c ****         return;
+ 1541              		.loc 1 339 9 is_stmt 1 view .LVU389
+ 1542 0080 0F48     		ldr	r0, .L92+52
+ 1543 0082 FFF7FEFF 		bl	Debug
+ 1544              	.LVL105:
+ 340:componen/WaveTrace/WaveTrace.c ****     }
+ 1545              		.loc 1 340 9 view .LVU390
+ 1546 0086 F7E7     		b	.L85
+ 1547              	.L89:
+ 345:componen/WaveTrace/WaveTrace.c ****     Debug("wt: init ns=%p bind=%u port=%u decim=%u\r\n",
+ 1548              		.loc 1 345 18 is_stmt 0 discriminator 2 view .LVU391
+ 1549 0088 0022     		movs	r2, #0
+ 1550 008a E8E7     		b	.L88
+ 1551              	.L93:
+ 1552              		.align	2
+ 1553              	.L92:
+ 1554 008c 00000000 		.word	g_sock
+ 1555 0090 00000000 		.word	g_peer
+ 1556 0094 00000000 		.word	g_dropped_samples
+ 1557 0098 00000000 		.word	g_last_id_target
+ 1558 009c 00000000 		.word	g_last_iq_target
+ 1559 00a0 00000000 		.word	g_packet_seq
+ 1560 00a4 00000000 		.word	g_streaming
+ 1561 00a8 00000000 		.word	g_peer_valid
+ 1562 00ac 00000000 		.word	g_decimation
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 42
+
+
+ 1563 00b0 00000000 		.word	g_log_next_data_packet
+ 1564 00b4 00000000 		.word	g_ns
+ 1565 00b8 00000000 		.word	g_sock_bound
+ 1566 00bc 24000000 		.word	.LC3
+ 1567 00c0 00000000 		.word	.LC2
+ 1568              		.cfi_endproc
+ 1569              	.LFE377:
+ 1571              		.section	.text.WaveTrace_Enable,"ax",%progbits
+ 1572              		.align	1
+ 1573              		.global	WaveTrace_Enable
+ 1574              		.syntax unified
+ 1575              		.thumb
+ 1576              		.thumb_func
+ 1578              	WaveTrace_Enable:
+ 1579              	.LVL106:
+ 1580              	.LFB379:
+ 352:componen/WaveTrace/WaveTrace.c **** 
+ 353:componen/WaveTrace/WaveTrace.c **** void WaveTrace_Service(void)
+ 354:componen/WaveTrace/WaveTrace.c **** {
+ 355:componen/WaveTrace/WaveTrace.c ****     if (g_sock_bound == 0U)
+ 356:componen/WaveTrace/WaveTrace.c ****     {
+ 357:componen/WaveTrace/WaveTrace.c ****         return;
+ 358:componen/WaveTrace/WaveTrace.c ****     }
+ 359:componen/WaveTrace/WaveTrace.c **** 
+ 360:componen/WaveTrace/WaveTrace.c ****     WaveTrace_ProcessRx();
+ 361:componen/WaveTrace/WaveTrace.c ****     WaveTrace_SendData();
+ 362:componen/WaveTrace/WaveTrace.c **** }
+ 363:componen/WaveTrace/WaveTrace.c **** 
+ 364:componen/WaveTrace/WaveTrace.c **** void WaveTrace_Enable(uint8_t enable)
+ 365:componen/WaveTrace/WaveTrace.c **** {
+ 1581              		.loc 1 365 1 is_stmt 1 view -0
+ 1582              		.cfi_startproc
+ 1583              		@ args = 0, pretend = 0, frame = 0
+ 1584              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1585              		.loc 1 365 1 is_stmt 0 view .LVU393
+ 1586 0000 08B5     		push	{r3, lr}
+ 1587              	.LCFI19:
+ 1588              		.cfi_def_cfa_offset 8
+ 1589              		.cfi_offset 3, -8
+ 1590              		.cfi_offset 14, -4
+ 366:componen/WaveTrace/WaveTrace.c ****     g_streaming = (enable != 0U) ? 1U : 0U;
+ 1591              		.loc 1 366 5 is_stmt 1 view .LVU394
+ 1592              		.loc 1 366 17 is_stmt 0 view .LVU395
+ 1593 0002 0246     		mov	r2, r0
+ 1594 0004 00B1     		cbz	r0, .L95
+ 1595              		.loc 1 366 17 discriminator 1 view .LVU396
+ 1596 0006 0122     		movs	r2, #1
+ 1597              	.L95:
+ 1598              		.loc 1 366 17 discriminator 4 view .LVU397
+ 1599 0008 034B     		ldr	r3, .L99
+ 1600 000a 1A70     		strb	r2, [r3]
+ 367:componen/WaveTrace/WaveTrace.c ****     if (g_streaming == 0U)
+ 1601              		.loc 1 367 5 is_stmt 1 view .LVU398
+ 1602              		.loc 1 367 21 is_stmt 0 view .LVU399
+ 1603 000c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1604              		.loc 1 367 8 view .LVU400
+ 1605 000e 03B1     		cbz	r3, .L98
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 43
+
+
+ 1606              	.LVL107:
+ 1607              	.L94:
+ 368:componen/WaveTrace/WaveTrace.c ****     {
+ 369:componen/WaveTrace/WaveTrace.c ****         WaveTrace_ResetQueue();
+ 370:componen/WaveTrace/WaveTrace.c ****     }
+ 371:componen/WaveTrace/WaveTrace.c **** }
+ 1608              		.loc 1 371 1 view .LVU401
+ 1609 0010 08BD     		pop	{r3, pc}
+ 1610              	.LVL108:
+ 1611              	.L98:
+ 369:componen/WaveTrace/WaveTrace.c ****     }
+ 1612              		.loc 1 369 9 is_stmt 1 view .LVU402
+ 1613 0012 FFF7FEFF 		bl	WaveTrace_ResetQueue
+ 1614              	.LVL109:
+ 1615              		.loc 1 371 1 is_stmt 0 view .LVU403
+ 1616 0016 FBE7     		b	.L94
+ 1617              	.L100:
+ 1618              		.align	2
+ 1619              	.L99:
+ 1620 0018 00000000 		.word	g_streaming
+ 1621              		.cfi_endproc
+ 1622              	.LFE379:
+ 1624              		.section	.text.WaveTrace_SetDecimation,"ax",%progbits
+ 1625              		.align	1
+ 1626              		.global	WaveTrace_SetDecimation
+ 1627              		.syntax unified
+ 1628              		.thumb
+ 1629              		.thumb_func
+ 1631              	WaveTrace_SetDecimation:
+ 1632              	.LVL110:
+ 1633              	.LFB380:
+ 372:componen/WaveTrace/WaveTrace.c **** 
+ 373:componen/WaveTrace/WaveTrace.c **** void WaveTrace_SetDecimation(uint16_t decimation)
+ 374:componen/WaveTrace/WaveTrace.c **** {
+ 1634              		.loc 1 374 1 is_stmt 1 view -0
+ 1635              		.cfi_startproc
+ 1636              		@ args = 0, pretend = 0, frame = 0
+ 1637              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1638              		@ link register save eliminated.
+ 375:componen/WaveTrace/WaveTrace.c ****     g_decimation = (decimation == 0U) ? 1U : decimation;
+ 1639              		.loc 1 375 5 view .LVU405
+ 1640              		.loc 1 375 18 is_stmt 0 view .LVU406
+ 1641 0000 0346     		mov	r3, r0
+ 1642 0002 00B9     		cbnz	r0, .L102
+ 1643              		.loc 1 375 18 discriminator 2 view .LVU407
+ 1644 0004 0123     		movs	r3, #1
+ 1645              	.L102:
+ 1646              		.loc 1 375 18 discriminator 4 view .LVU408
+ 1647 0006 014A     		ldr	r2, .L104
+ 1648 0008 1380     		strh	r3, [r2]	@ movhi
+ 376:componen/WaveTrace/WaveTrace.c **** }
+ 1649              		.loc 1 376 1 view .LVU409
+ 1650 000a 7047     		bx	lr
+ 1651              	.L105:
+ 1652              		.align	2
+ 1653              	.L104:
+ 1654 000c 00000000 		.word	g_decimation
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 44
+
+
+ 1655              		.cfi_endproc
+ 1656              	.LFE380:
+ 1658              		.section	.rodata.WaveTrace_ProcessCommand.str1.4,"aMS",%progbits,1
+ 1659              		.align	2
+ 1660              	.LC4:
+ 1661 0000 77743A20 		.ascii	"wt: rx start src=%02X:%u decim=%u len=%u\015\012\000"
+ 1661      72782073 
+ 1661      74617274 
+ 1661      20737263 
+ 1661      3D253032 
+ 1662 002b 00       		.align	2
+ 1663              	.LC5:
+ 1664 002c 77743A20 		.ascii	"wt: rx stop src=%02X:%u\015\012\000"
+ 1664      72782073 
+ 1664      746F7020 
+ 1664      7372633D 
+ 1664      25303258 
+ 1665 0046 0000     		.align	2
+ 1666              	.LC6:
+ 1667 0048 77743A20 		.ascii	"wt: rx status src=%02X:%u\015\012\000"
+ 1667      72782073 
+ 1667      74617475 
+ 1667      73207372 
+ 1667      633D2530 
+ 1668              		.align	2
+ 1669              	.LC7:
+ 1670 0064 77743A20 		.ascii	"wt: rx unknown cmd=0x%02X src=%02X:%u len=%u\015\012"
+ 1670      72782075 
+ 1670      6E6B6E6F 
+ 1670      776E2063 
+ 1670      6D643D30 
+ 1671 0092 00       		.ascii	"\000"
+ 1672              		.section	.text.WaveTrace_ProcessCommand,"ax",%progbits
+ 1673              		.align	1
+ 1674              		.syntax unified
+ 1675              		.thumb
+ 1676              		.thumb_func
+ 1678              	WaveTrace_ProcessCommand:
+ 1679              	.LVL111:
+ 1680              	.LFB374:
+ 165:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 1681              		.loc 1 165 1 is_stmt 1 view -0
+ 1682              		.cfi_startproc
+ 1683              		@ args = 0, pretend = 0, frame = 0
+ 1684              		@ frame_needed = 0, uses_anonymous_args = 0
+ 166:componen/WaveTrace/WaveTrace.c ****     {
+ 1685              		.loc 1 166 5 view .LVU411
+ 166:componen/WaveTrace/WaveTrace.c ****     {
+ 1686              		.loc 1 166 8 is_stmt 0 view .LVU412
+ 1687 0000 0028     		cmp	r0, #0
+ 1688 0002 61D0     		beq	.L114
+ 165:componen/WaveTrace/WaveTrace.c ****     if (pkt == NULL)
+ 1689              		.loc 1 165 1 view .LVU413
+ 1690 0004 70B5     		push	{r4, r5, r6, lr}
+ 1691              	.LCFI20:
+ 1692              		.cfi_def_cfa_offset 16
+ 1693              		.cfi_offset 4, -16
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 45
+
+
+ 1694              		.cfi_offset 5, -12
+ 1695              		.cfi_offset 6, -8
+ 1696              		.cfi_offset 14, -4
+ 1697 0006 82B0     		sub	sp, sp, #8
+ 1698              	.LCFI21:
+ 1699              		.cfi_def_cfa_offset 24
+ 1700 0008 0446     		mov	r4, r0
+ 171:componen/WaveTrace/WaveTrace.c ****     {
+ 1701              		.loc 1 171 5 is_stmt 1 view .LVU414
+ 171:componen/WaveTrace/WaveTrace.c ****     {
+ 1702              		.loc 1 171 12 is_stmt 0 view .LVU415
+ 1703 000a 90F82020 		ldrb	r2, [r0, #32]	@ zero_extendqisi2
+ 171:componen/WaveTrace/WaveTrace.c ****     {
+ 1704              		.loc 1 171 8 view .LVU416
+ 1705 000e 002A     		cmp	r2, #0
+ 1706 0010 2ED0     		beq	.L117
+ 177:componen/WaveTrace/WaveTrace.c ****     g_peer_valid = 1U;
+ 1707              		.loc 1 177 5 is_stmt 1 view .LVU417
+ 177:componen/WaveTrace/WaveTrace.c ****     g_peer_valid = 1U;
+ 1708              		.loc 1 177 12 is_stmt 0 view .LVU418
+ 1709 0012 2E4B     		ldr	r3, .L119
+ 1710 0014 D0F80A00 		ldr	r0, [r0, #10]	@ unaligned
+ 1711              	.LVL112:
+ 177:componen/WaveTrace/WaveTrace.c ****     g_peer_valid = 1U;
+ 1712              		.loc 1 177 12 view .LVU419
+ 1713 0018 1860     		str	r0, [r3]
+ 1714 001a E189     		ldrh	r1, [r4, #14]	@ unaligned
+ 1715 001c 9980     		strh	r1, [r3, #4]	@ unaligned
+ 178:componen/WaveTrace/WaveTrace.c **** 
+ 1716              		.loc 1 178 5 is_stmt 1 view .LVU420
+ 178:componen/WaveTrace/WaveTrace.c **** 
+ 1717              		.loc 1 178 18 is_stmt 0 view .LVU421
+ 1718 001e 2C4B     		ldr	r3, .L119+4
+ 1719 0020 0121     		movs	r1, #1
+ 1720 0022 1970     		strb	r1, [r3]
+ 180:componen/WaveTrace/WaveTrace.c ****     {
+ 1721              		.loc 1 180 5 is_stmt 1 view .LVU422
+ 180:componen/WaveTrace/WaveTrace.c ****     {
+ 1722              		.loc 1 180 16 is_stmt 0 view .LVU423
+ 1723 0024 E569     		ldr	r5, [r4, #28]
+ 180:componen/WaveTrace/WaveTrace.c ****     {
+ 1724              		.loc 1 180 21 view .LVU424
+ 1725 0026 2978     		ldrb	r1, [r5]	@ zero_extendqisi2
+ 180:componen/WaveTrace/WaveTrace.c ****     {
+ 1726              		.loc 1 180 5 view .LVU425
+ 1727 0028 0229     		cmp	r1, #2
+ 1728 002a 2AD0     		beq	.L109
+ 1729 002c 0329     		cmp	r1, #3
+ 1730 002e 36D0     		beq	.L110
+ 1731 0030 0129     		cmp	r1, #1
+ 1732 0032 3DD1     		bne	.L111
+ 1733              	.LBB75:
+ 184:componen/WaveTrace/WaveTrace.c ****         if (pkt->len >= sizeof(WaveTrace_CommandPacket))
+ 1734              		.loc 1 184 9 is_stmt 1 view .LVU426
+ 184:componen/WaveTrace/WaveTrace.c ****         if (pkt->len >= sizeof(WaveTrace_CommandPacket))
+ 1735              		.loc 1 184 18 is_stmt 0 view .LVU427
+ 1736 0034 274B     		ldr	r3, .L119+8
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 46
+
+
+ 1737 0036 1E88     		ldrh	r6, [r3]
+ 1738 0038 B6B2     		uxth	r6, r6
+ 1739              	.LVL113:
+ 185:componen/WaveTrace/WaveTrace.c ****         {
+ 1740              		.loc 1 185 9 is_stmt 1 view .LVU428
+ 185:componen/WaveTrace/WaveTrace.c ****         {
+ 1741              		.loc 1 185 12 is_stmt 0 view .LVU429
+ 1742 003a 032A     		cmp	r2, #3
+ 1743 003c 1CD8     		bhi	.L118
+ 1744              	.LVL114:
+ 1745              	.L112:
+ 191:componen/WaveTrace/WaveTrace.c ****         g_dropped_samples = 0U;
+ 1746              		.loc 1 191 9 is_stmt 1 view .LVU430
+ 1747 003e FFF7FEFF 		bl	WaveTrace_ResetQueue
+ 1748              	.LVL115:
+ 192:componen/WaveTrace/WaveTrace.c ****         g_packet_seq = 0U;
+ 1749              		.loc 1 192 9 view .LVU431
+ 192:componen/WaveTrace/WaveTrace.c ****         g_packet_seq = 0U;
+ 1750              		.loc 1 192 27 is_stmt 0 view .LVU432
+ 1751 0042 0023     		movs	r3, #0
+ 1752 0044 244A     		ldr	r2, .L119+12
+ 1753 0046 1380     		strh	r3, [r2]	@ movhi
+ 193:componen/WaveTrace/WaveTrace.c ****         g_streaming = 1U;
+ 1754              		.loc 1 193 9 is_stmt 1 view .LVU433
+ 193:componen/WaveTrace/WaveTrace.c ****         g_streaming = 1U;
+ 1755              		.loc 1 193 22 is_stmt 0 view .LVU434
+ 1756 0048 244A     		ldr	r2, .L119+16
+ 1757 004a 1380     		strh	r3, [r2]	@ movhi
+ 194:componen/WaveTrace/WaveTrace.c ****         g_log_next_data_packet = 1U;
+ 1758              		.loc 1 194 9 is_stmt 1 view .LVU435
+ 194:componen/WaveTrace/WaveTrace.c ****         g_log_next_data_packet = 1U;
+ 1759              		.loc 1 194 21 is_stmt 0 view .LVU436
+ 1760 004c 0123     		movs	r3, #1
+ 1761 004e 244A     		ldr	r2, .L119+20
+ 1762 0050 1370     		strb	r3, [r2]
+ 195:componen/WaveTrace/WaveTrace.c ****         Debug("wt: rx start src=%02X:%u decim=%u len=%u\r\n",
+ 1763              		.loc 1 195 9 is_stmt 1 view .LVU437
+ 195:componen/WaveTrace/WaveTrace.c ****         Debug("wt: rx start src=%02X:%u decim=%u len=%u\r\n",
+ 1764              		.loc 1 195 32 is_stmt 0 view .LVU438
+ 1765 0052 244A     		ldr	r2, .L119+24
+ 1766 0054 1370     		strb	r3, [r2]
+ 196:componen/WaveTrace/WaveTrace.c ****               pkt->src.addr[2],
+ 1767              		.loc 1 196 9 is_stmt 1 view .LVU439
+ 200:componen/WaveTrace/WaveTrace.c ****         WaveTrace_SendStatus(pkt);
+ 1768              		.loc 1 200 18 is_stmt 0 view .LVU440
+ 1769 0056 94F82030 		ldrb	r3, [r4, #32]	@ zero_extendqisi2
+ 196:componen/WaveTrace/WaveTrace.c ****               pkt->src.addr[2],
+ 1770              		.loc 1 196 9 view .LVU441
+ 1771 005a 0093     		str	r3, [sp]
+ 1772 005c 3346     		mov	r3, r6
+ 1773 005e E289     		ldrh	r2, [r4, #14]
+ 1774 0060 217B     		ldrb	r1, [r4, #12]	@ zero_extendqisi2
+ 1775 0062 2148     		ldr	r0, .L119+28
+ 1776 0064 FFF7FEFF 		bl	Debug
+ 1777              	.LVL116:
+ 201:componen/WaveTrace/WaveTrace.c ****         break;
+ 1778              		.loc 1 201 9 is_stmt 1 view .LVU442
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 47
+
+
+ 1779 0068 2046     		mov	r0, r4
+ 1780 006a FFF7FEFF 		bl	WaveTrace_SendStatus
+ 1781              	.LVL117:
+ 202:componen/WaveTrace/WaveTrace.c ****     }
+ 1782              		.loc 1 202 9 view .LVU443
+ 1783 006e 01E0     		b	.L106
+ 1784              	.LVL118:
+ 1785              	.L117:
+ 202:componen/WaveTrace/WaveTrace.c ****     }
+ 1786              		.loc 1 202 9 is_stmt 0 view .LVU444
+ 1787              	.LBE75:
+ 173:componen/WaveTrace/WaveTrace.c ****         return;
+ 1788              		.loc 1 173 9 is_stmt 1 view .LVU445
+ 1789 0070 FFF7FEFF 		bl	WaveTrace_SendStatus
+ 1790              	.LVL119:
+ 174:componen/WaveTrace/WaveTrace.c ****     }
+ 1791              		.loc 1 174 9 view .LVU446
+ 1792              	.L106:
+ 223:componen/WaveTrace/WaveTrace.c **** 
+ 1793              		.loc 1 223 1 is_stmt 0 view .LVU447
+ 1794 0074 02B0     		add	sp, sp, #8
+ 1795              	.LCFI22:
+ 1796              		.cfi_remember_state
+ 1797              		.cfi_def_cfa_offset 16
+ 1798              		@ sp needed
+ 1799 0076 70BD     		pop	{r4, r5, r6, pc}
+ 1800              	.LVL120:
+ 1801              	.L118:
+ 1802              	.LCFI23:
+ 1803              		.cfi_restore_state
+ 1804              	.LBB77:
+ 1805              	.LBB76:
+ 187:componen/WaveTrace/WaveTrace.c ****             WaveTrace_SetDecimation(cmd->decimation);
+ 1806              		.loc 1 187 13 is_stmt 1 view .LVU448
+ 188:componen/WaveTrace/WaveTrace.c ****             cmd_decimation = cmd->decimation;
+ 1807              		.loc 1 188 13 view .LVU449
+ 1808 0078 6888     		ldrh	r0, [r5, #2]	@ unaligned
+ 1809 007a FFF7FEFF 		bl	WaveTrace_SetDecimation
+ 1810              	.LVL121:
+ 189:componen/WaveTrace/WaveTrace.c ****         }
+ 1811              		.loc 1 189 13 view .LVU450
+ 189:componen/WaveTrace/WaveTrace.c ****         }
+ 1812              		.loc 1 189 28 is_stmt 0 view .LVU451
+ 1813 007e 6E88     		ldrh	r6, [r5, #2]	@ unaligned
+ 1814              	.LVL122:
+ 189:componen/WaveTrace/WaveTrace.c ****         }
+ 1815              		.loc 1 189 28 view .LVU452
+ 1816 0080 DDE7     		b	.L112
+ 1817              	.LVL123:
+ 1818              	.L109:
+ 189:componen/WaveTrace/WaveTrace.c ****         }
+ 1819              		.loc 1 189 28 view .LVU453
+ 1820              	.LBE76:
+ 1821              	.LBE77:
+ 205:componen/WaveTrace/WaveTrace.c ****         WaveTrace_ResetQueue();
+ 1822              		.loc 1 205 9 is_stmt 1 view .LVU454
+ 205:componen/WaveTrace/WaveTrace.c ****         WaveTrace_ResetQueue();
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 48
+
+
+ 1823              		.loc 1 205 21 is_stmt 0 view .LVU455
+ 1824 0082 174B     		ldr	r3, .L119+20
+ 1825 0084 0022     		movs	r2, #0
+ 1826 0086 1A70     		strb	r2, [r3]
+ 206:componen/WaveTrace/WaveTrace.c ****         Debug("wt: rx stop src=%02X:%u\r\n", pkt->src.addr[2], pkt->src.port);
+ 1827              		.loc 1 206 9 is_stmt 1 view .LVU456
+ 1828 0088 FFF7FEFF 		bl	WaveTrace_ResetQueue
+ 1829              	.LVL124:
+ 207:componen/WaveTrace/WaveTrace.c ****         WaveTrace_SendStatus(pkt);
+ 1830              		.loc 1 207 9 view .LVU457
+ 1831 008c E289     		ldrh	r2, [r4, #14]
+ 1832 008e 217B     		ldrb	r1, [r4, #12]	@ zero_extendqisi2
+ 1833 0090 1648     		ldr	r0, .L119+32
+ 1834 0092 FFF7FEFF 		bl	Debug
+ 1835              	.LVL125:
+ 208:componen/WaveTrace/WaveTrace.c ****         break;
+ 1836              		.loc 1 208 9 view .LVU458
+ 1837 0096 2046     		mov	r0, r4
+ 1838 0098 FFF7FEFF 		bl	WaveTrace_SendStatus
+ 1839              	.LVL126:
+ 209:componen/WaveTrace/WaveTrace.c ****     case WAVETRACE_CMD_STATUS:
+ 1840              		.loc 1 209 9 view .LVU459
+ 1841 009c EAE7     		b	.L106
+ 1842              	.L110:
+ 211:componen/WaveTrace/WaveTrace.c ****         WaveTrace_SendStatus(pkt);
+ 1843              		.loc 1 211 9 view .LVU460
+ 1844 009e E289     		ldrh	r2, [r4, #14]
+ 1845 00a0 217B     		ldrb	r1, [r4, #12]	@ zero_extendqisi2
+ 1846 00a2 1348     		ldr	r0, .L119+36
+ 1847 00a4 FFF7FEFF 		bl	Debug
+ 1848              	.LVL127:
+ 212:componen/WaveTrace/WaveTrace.c ****         break;
+ 1849              		.loc 1 212 9 view .LVU461
+ 1850 00a8 2046     		mov	r0, r4
+ 1851 00aa FFF7FEFF 		bl	WaveTrace_SendStatus
+ 1852              	.LVL128:
+ 213:componen/WaveTrace/WaveTrace.c ****     default:
+ 1853              		.loc 1 213 9 view .LVU462
+ 1854 00ae E1E7     		b	.L106
+ 1855              	.L111:
+ 215:componen/WaveTrace/WaveTrace.c ****               pkt->dat[0],
+ 1856              		.loc 1 215 9 view .LVU463
+ 1857 00b0 0092     		str	r2, [sp]
+ 1858 00b2 E389     		ldrh	r3, [r4, #14]
+ 1859 00b4 227B     		ldrb	r2, [r4, #12]	@ zero_extendqisi2
+ 1860 00b6 0F48     		ldr	r0, .L119+40
+ 1861 00b8 FFF7FEFF 		bl	Debug
+ 1862              	.LVL129:
+ 220:componen/WaveTrace/WaveTrace.c ****         break;
+ 1863              		.loc 1 220 9 view .LVU464
+ 1864 00bc 2146     		mov	r1, r4
+ 1865 00be 0E4B     		ldr	r3, .L119+44
+ 1866 00c0 1868     		ldr	r0, [r3]
+ 1867 00c2 FFF7FEFF 		bl	cdn_pkt_free
+ 1868              	.LVL130:
+ 221:componen/WaveTrace/WaveTrace.c ****     }
+ 1869              		.loc 1 221 9 view .LVU465
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 49
+
+
+ 1870 00c6 D5E7     		b	.L106
+ 1871              	.LVL131:
+ 1872              	.L114:
+ 1873              	.LCFI24:
+ 1874              		.cfi_def_cfa_offset 0
+ 1875              		.cfi_restore 4
+ 1876              		.cfi_restore 5
+ 1877              		.cfi_restore 6
+ 1878              		.cfi_restore 14
+ 221:componen/WaveTrace/WaveTrace.c ****     }
+ 1879              		.loc 1 221 9 is_stmt 0 view .LVU466
+ 1880 00c8 7047     		bx	lr
+ 1881              	.L120:
+ 1882 00ca 00BF     		.align	2
+ 1883              	.L119:
+ 1884 00cc 00000000 		.word	g_peer
+ 1885 00d0 00000000 		.word	g_peer_valid
+ 1886 00d4 00000000 		.word	g_decimation
+ 1887 00d8 00000000 		.word	g_dropped_samples
+ 1888 00dc 00000000 		.word	g_packet_seq
+ 1889 00e0 00000000 		.word	g_streaming
+ 1890 00e4 00000000 		.word	g_log_next_data_packet
+ 1891 00e8 00000000 		.word	.LC4
+ 1892 00ec 2C000000 		.word	.LC5
+ 1893 00f0 48000000 		.word	.LC6
+ 1894 00f4 64000000 		.word	.LC7
+ 1895 00f8 00000000 		.word	g_ns
+ 1896              		.cfi_endproc
+ 1897              	.LFE374:
+ 1899              		.section	.text.WaveTrace_ProcessRx,"ax",%progbits
+ 1900              		.align	1
+ 1901              		.syntax unified
+ 1902              		.thumb
+ 1903              		.thumb_func
+ 1905              	WaveTrace_ProcessRx:
+ 1906              	.LFB375:
+ 226:componen/WaveTrace/WaveTrace.c ****     cdn_pkt_t *pkt;
+ 1907              		.loc 1 226 1 is_stmt 1 view -0
+ 1908              		.cfi_startproc
+ 1909              		@ args = 0, pretend = 0, frame = 0
+ 1910              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1911 0000 08B5     		push	{r3, lr}
+ 1912              	.LCFI25:
+ 1913              		.cfi_def_cfa_offset 8
+ 1914              		.cfi_offset 3, -8
+ 1915              		.cfi_offset 14, -4
+ 227:componen/WaveTrace/WaveTrace.c **** 
+ 1916              		.loc 1 227 5 view .LVU468
+ 229:componen/WaveTrace/WaveTrace.c ****     {
+ 1917              		.loc 1 229 5 view .LVU469
+ 229:componen/WaveTrace/WaveTrace.c ****     {
+ 1918              		.loc 1 229 11 is_stmt 0 view .LVU470
+ 1919 0002 02E0     		b	.L122
+ 1920              	.LVL132:
+ 1921              	.L123:
+ 231:componen/WaveTrace/WaveTrace.c ****     }
+ 1922              		.loc 1 231 9 is_stmt 1 view .LVU471
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 50
+
+
+ 1923 0004 1846     		mov	r0, r3
+ 1924              	.LVL133:
+ 231:componen/WaveTrace/WaveTrace.c ****     }
+ 1925              		.loc 1 231 9 is_stmt 0 view .LVU472
+ 1926 0006 FFF7FEFF 		bl	WaveTrace_ProcessCommand
+ 1927              	.LVL134:
+ 1928              	.L122:
+ 229:componen/WaveTrace/WaveTrace.c ****     {
+ 1929              		.loc 1 229 47 is_stmt 1 view .LVU473
+ 229:componen/WaveTrace/WaveTrace.c ****     {
+ 1930              		.loc 1 229 19 is_stmt 0 view .LVU474
+ 1931 000a 0348     		ldr	r0, .L125
+ 1932 000c FFF7FEFF 		bl	cdn_sock_recvfrom
+ 1933              	.LVL135:
+ 229:componen/WaveTrace/WaveTrace.c ****     {
+ 1934              		.loc 1 229 47 discriminator 1 view .LVU475
+ 1935 0010 0346     		mov	r3, r0
+ 1936 0012 0028     		cmp	r0, #0
+ 1937 0014 F6D1     		bne	.L123
+ 233:componen/WaveTrace/WaveTrace.c **** 
+ 1938              		.loc 1 233 1 view .LVU476
+ 1939 0016 08BD     		pop	{r3, pc}
+ 1940              	.L126:
+ 1941              		.align	2
+ 1942              	.L125:
+ 1943 0018 00000000 		.word	g_sock
+ 1944              		.cfi_endproc
+ 1945              	.LFE375:
+ 1947              		.section	.text.WaveTrace_Service,"ax",%progbits
+ 1948              		.align	1
+ 1949              		.global	WaveTrace_Service
+ 1950              		.syntax unified
+ 1951              		.thumb
+ 1952              		.thumb_func
+ 1954              	WaveTrace_Service:
+ 1955              	.LFB378:
+ 354:componen/WaveTrace/WaveTrace.c ****     if (g_sock_bound == 0U)
+ 1956              		.loc 1 354 1 is_stmt 1 view -0
+ 1957              		.cfi_startproc
+ 1958              		@ args = 0, pretend = 0, frame = 0
+ 1959              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1960 0000 08B5     		push	{r3, lr}
+ 1961              	.LCFI26:
+ 1962              		.cfi_def_cfa_offset 8
+ 1963              		.cfi_offset 3, -8
+ 1964              		.cfi_offset 14, -4
+ 355:componen/WaveTrace/WaveTrace.c ****     {
+ 1965              		.loc 1 355 5 view .LVU478
+ 355:componen/WaveTrace/WaveTrace.c ****     {
+ 1966              		.loc 1 355 22 is_stmt 0 view .LVU479
+ 1967 0002 044B     		ldr	r3, .L131
+ 1968 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 355:componen/WaveTrace/WaveTrace.c ****     {
+ 1969              		.loc 1 355 8 view .LVU480
+ 1970 0006 03B9     		cbnz	r3, .L130
+ 1971              	.L127:
+ 362:componen/WaveTrace/WaveTrace.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 51
+
+
+ 1972              		.loc 1 362 1 view .LVU481
+ 1973 0008 08BD     		pop	{r3, pc}
+ 1974              	.L130:
+ 360:componen/WaveTrace/WaveTrace.c ****     WaveTrace_SendData();
+ 1975              		.loc 1 360 5 is_stmt 1 view .LVU482
+ 1976 000a FFF7FEFF 		bl	WaveTrace_ProcessRx
+ 1977              	.LVL136:
+ 361:componen/WaveTrace/WaveTrace.c **** }
+ 1978              		.loc 1 361 5 view .LVU483
+ 1979 000e FFF7FEFF 		bl	WaveTrace_SendData
+ 1980              	.LVL137:
+ 1981 0012 F9E7     		b	.L127
+ 1982              	.L132:
+ 1983              		.align	2
+ 1984              	.L131:
+ 1985 0014 00000000 		.word	g_sock_bound
+ 1986              		.cfi_endproc
+ 1987              	.LFE378:
+ 1989              		.section	.text.WaveTrace_IsStreaming,"ax",%progbits
+ 1990              		.align	1
+ 1991              		.global	WaveTrace_IsStreaming
+ 1992              		.syntax unified
+ 1993              		.thumb
+ 1994              		.thumb_func
+ 1996              	WaveTrace_IsStreaming:
+ 1997              	.LFB381:
+ 377:componen/WaveTrace/WaveTrace.c **** 
+ 378:componen/WaveTrace/WaveTrace.c **** uint8_t WaveTrace_IsStreaming(void)
+ 379:componen/WaveTrace/WaveTrace.c **** {
+ 1998              		.loc 1 379 1 view -0
+ 1999              		.cfi_startproc
+ 2000              		@ args = 0, pretend = 0, frame = 0
+ 2001              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2002              		@ link register save eliminated.
+ 380:componen/WaveTrace/WaveTrace.c ****     return (g_streaming != 0U && g_peer_valid != 0U) ? 1U : 0U;
+ 2003              		.loc 1 380 5 view .LVU485
+ 2004              		.loc 1 380 25 is_stmt 0 view .LVU486
+ 2005 0000 054B     		ldr	r3, .L137
+ 2006 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 2007              		.loc 1 380 59 view .LVU487
+ 2008 0004 23B1     		cbz	r3, .L135
+ 2009              		.loc 1 380 47 discriminator 1 view .LVU488
+ 2010 0006 054B     		ldr	r3, .L137+4
+ 2011 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 2012              		.loc 1 380 31 discriminator 1 view .LVU489
+ 2013 000a 1BB9     		cbnz	r3, .L136
+ 2014              		.loc 1 380 59 discriminator 4 view .LVU490
+ 2015 000c 0020     		movs	r0, #0
+ 2016 000e 7047     		bx	lr
+ 2017              	.L135:
+ 2018 0010 0020     		movs	r0, #0
+ 2019 0012 7047     		bx	lr
+ 2020              	.L136:
+ 2021              		.loc 1 380 59 discriminator 3 view .LVU491
+ 2022 0014 0120     		movs	r0, #1
+ 381:componen/WaveTrace/WaveTrace.c **** }
+ 2023              		.loc 1 381 1 view .LVU492
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 52
+
+
+ 2024 0016 7047     		bx	lr
+ 2025              	.L138:
+ 2026              		.align	2
+ 2027              	.L137:
+ 2028 0018 00000000 		.word	g_streaming
+ 2029 001c 00000000 		.word	g_peer_valid
+ 2030              		.cfi_endproc
+ 2031              	.LFE381:
+ 2033              		.section	.text.WaveTrace_PushCurrentLoopFromIsr,"ax",%progbits
+ 2034              		.align	1
+ 2035              		.global	WaveTrace_PushCurrentLoopFromIsr
+ 2036              		.syntax unified
+ 2037              		.thumb
+ 2038              		.thumb_func
+ 2040              	WaveTrace_PushCurrentLoopFromIsr:
+ 2041              	.LVL138:
+ 2042              	.LFB382:
+ 382:componen/WaveTrace/WaveTrace.c **** 
+ 383:componen/WaveTrace/WaveTrace.c **** void WaveTrace_PushCurrentLoopFromIsr(uint16_t angle_raw,
+ 384:componen/WaveTrace/WaveTrace.c ****                                       uint16_t angle_elec,
+ 385:componen/WaveTrace/WaveTrace.c ****                                       float id_target,
+ 386:componen/WaveTrace/WaveTrace.c ****                                       float iq_target,
+ 387:componen/WaveTrace/WaveTrace.c ****                                       int16_t ia,
+ 388:componen/WaveTrace/WaveTrace.c ****                                       int16_t ib,
+ 389:componen/WaveTrace/WaveTrace.c ****                                       int16_t ic,
+ 390:componen/WaveTrace/WaveTrace.c ****                                       float speed_target_rpm,
+ 391:componen/WaveTrace/WaveTrace.c ****                                       float speed_meas_rpm,
+ 392:componen/WaveTrace/WaveTrace.c ****                                       float speed_iq_ref,
+ 393:componen/WaveTrace/WaveTrace.c ****                                       float id,
+ 394:componen/WaveTrace/WaveTrace.c ****                                       float iq,
+ 395:componen/WaveTrace/WaveTrace.c ****                                       float va,
+ 396:componen/WaveTrace/WaveTrace.c ****                                       float vb,
+ 397:componen/WaveTrace/WaveTrace.c ****                                       float vc)
+ 398:componen/WaveTrace/WaveTrace.c **** {
+ 2043              		.loc 1 398 1 is_stmt 1 view -0
+ 2044              		.cfi_startproc
+ 2045              		@ args = 4, pretend = 0, frame = 32
+ 2046              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2047              		.loc 1 398 1 is_stmt 0 view .LVU494
+ 2048 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+ 2049              	.LCFI27:
+ 2050              		.cfi_def_cfa_offset 28
+ 2051              		.cfi_offset 4, -28
+ 2052              		.cfi_offset 5, -24
+ 2053              		.cfi_offset 6, -20
+ 2054              		.cfi_offset 7, -16
+ 2055              		.cfi_offset 8, -12
+ 2056              		.cfi_offset 9, -8
+ 2057              		.cfi_offset 14, -4
+ 2058 0004 2DED0A8B 		vpush.64	{d8, d9, d10, d11, d12}
+ 2059              	.LCFI28:
+ 2060              		.cfi_def_cfa_offset 68
+ 2061              		.cfi_offset 80, -68
+ 2062              		.cfi_offset 81, -64
+ 2063              		.cfi_offset 82, -60
+ 2064              		.cfi_offset 83, -56
+ 2065              		.cfi_offset 84, -52
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 53
+
+
+ 2066              		.cfi_offset 85, -48
+ 2067              		.cfi_offset 86, -44
+ 2068              		.cfi_offset 87, -40
+ 2069              		.cfi_offset 88, -36
+ 2070              		.cfi_offset 89, -32
+ 2071 0008 89B0     		sub	sp, sp, #36
+ 2072              	.LCFI29:
+ 2073              		.cfi_def_cfa_offset 104
+ 2074 000a 0546     		mov	r5, r0
+ 2075 000c 0C46     		mov	r4, r1
+ 2076 000e B0EE40CA 		vmov.f32	s24, s0
+ 2077 0012 F0EE60BA 		vmov.f32	s23, s1
+ 2078 0016 1746     		mov	r7, r2
+ 2079 0018 1E46     		mov	r6, r3
+ 2080 001a B0EE419A 		vmov.f32	s18, s2
+ 2081 001e F0EE618A 		vmov.f32	s17, s3
+ 2082 0022 B0EE428A 		vmov.f32	s16, s4
+ 2083 0026 F0EE62CA 		vmov.f32	s25, s5
+ 2084 002a B0EE43BA 		vmov.f32	s22, s6
+ 2085 002e F0EE63AA 		vmov.f32	s21, s7
+ 2086 0032 B0EE44AA 		vmov.f32	s20, s8
+ 2087 0036 F0EE649A 		vmov.f32	s19, s9
+ 399:componen/WaveTrace/WaveTrace.c ****     if (WaveTrace_IsStreaming() == 0U)
+ 2088              		.loc 1 399 5 is_stmt 1 view .LVU495
+ 2089              		.loc 1 399 9 is_stmt 0 view .LVU496
+ 2090 003a FFF7FEFF 		bl	WaveTrace_IsStreaming
+ 2091              	.LVL139:
+ 2092              		.loc 1 399 8 discriminator 1 view .LVU497
+ 2093 003e 0028     		cmp	r0, #0
+ 2094 0040 00F08680 		beq	.L139
+ 400:componen/WaveTrace/WaveTrace.c ****     {
+ 401:componen/WaveTrace/WaveTrace.c ****         return;
+ 402:componen/WaveTrace/WaveTrace.c ****     }
+ 403:componen/WaveTrace/WaveTrace.c **** 
+ 404:componen/WaveTrace/WaveTrace.c ****     uint16_t decimation = g_decimation;
+ 2095              		.loc 1 404 5 is_stmt 1 view .LVU498
+ 2096              		.loc 1 404 14 is_stmt 0 view .LVU499
+ 2097 0044 484B     		ldr	r3, .L147
+ 2098 0046 1B88     		ldrh	r3, [r3]
+ 2099 0048 9BB2     		uxth	r3, r3
+ 2100              	.LVL140:
+ 405:componen/WaveTrace/WaveTrace.c ****     if (decimation == 0U)
+ 2101              		.loc 1 405 5 is_stmt 1 view .LVU500
+ 2102              		.loc 1 405 8 is_stmt 0 view .LVU501
+ 2103 004a 03B9     		cbnz	r3, .L141
+ 406:componen/WaveTrace/WaveTrace.c ****     {
+ 407:componen/WaveTrace/WaveTrace.c ****         decimation = 1U;
+ 2104              		.loc 1 407 20 view .LVU502
+ 2105 004c 0123     		movs	r3, #1
+ 2106              	.LVL141:
+ 2107              	.L141:
+ 408:componen/WaveTrace/WaveTrace.c ****     }
+ 409:componen/WaveTrace/WaveTrace.c **** 
+ 410:componen/WaveTrace/WaveTrace.c ****     g_decim_counter++;
+ 2108              		.loc 1 410 5 is_stmt 1 view .LVU503
+ 2109              		.loc 1 410 20 is_stmt 0 view .LVU504
+ 2110 004e 474A     		ldr	r2, .L147+4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 54
+
+
+ 2111 0050 B2F800C0 		ldrh	ip, [r2]
+ 2112 0054 1FFA8CFC 		uxth	ip, ip
+ 2113 0058 0CF1010C 		add	ip, ip, #1
+ 2114 005c 1FFA8CFC 		uxth	ip, ip
+ 2115 0060 A2F800C0 		strh	ip, [r2]	@ movhi
+ 411:componen/WaveTrace/WaveTrace.c ****     if (g_decim_counter < decimation)
+ 2116              		.loc 1 411 5 is_stmt 1 view .LVU505
+ 2117              		.loc 1 411 25 is_stmt 0 view .LVU506
+ 2118 0064 1288     		ldrh	r2, [r2]
+ 2119 0066 92B2     		uxth	r2, r2
+ 2120              		.loc 1 411 8 view .LVU507
+ 2121 0068 9A42     		cmp	r2, r3
+ 2122 006a 71D3     		bcc	.L139
+ 412:componen/WaveTrace/WaveTrace.c ****     {
+ 413:componen/WaveTrace/WaveTrace.c ****         return;
+ 414:componen/WaveTrace/WaveTrace.c ****     }
+ 415:componen/WaveTrace/WaveTrace.c ****     g_decim_counter = 0U;
+ 2123              		.loc 1 415 5 is_stmt 1 view .LVU508
+ 2124              		.loc 1 415 21 is_stmt 0 view .LVU509
+ 2125 006c 3F4B     		ldr	r3, .L147+4
+ 2126              	.LVL142:
+ 2127              		.loc 1 415 21 view .LVU510
+ 2128 006e 0022     		movs	r2, #0
+ 2129 0070 1A80     		strh	r2, [r3]	@ movhi
+ 416:componen/WaveTrace/WaveTrace.c **** 
+ 417:componen/WaveTrace/WaveTrace.c ****     uint16_t write_index = g_ring_write;
+ 2130              		.loc 1 417 5 is_stmt 1 view .LVU511
+ 2131              		.loc 1 417 14 is_stmt 0 view .LVU512
+ 2132 0072 3F4B     		ldr	r3, .L147+8
+ 2133 0074 B3F80080 		ldrh	r8, [r3]
+ 2134 0078 1FFA88F8 		uxth	r8, r8
+ 2135              	.LVL143:
+ 418:componen/WaveTrace/WaveTrace.c ****     uint16_t next_index = WaveTrace_NextIndex(write_index);
+ 2136              		.loc 1 418 5 is_stmt 1 view .LVU513
+ 2137              		.loc 1 418 27 is_stmt 0 view .LVU514
+ 2138 007c 4046     		mov	r0, r8
+ 2139 007e FFF7FEFF 		bl	WaveTrace_NextIndex
+ 2140              	.LVL144:
+ 2141 0082 8146     		mov	r9, r0
+ 2142              	.LVL145:
+ 419:componen/WaveTrace/WaveTrace.c ****     if (next_index == g_ring_read)
+ 2143              		.loc 1 419 5 is_stmt 1 view .LVU515
+ 2144              		.loc 1 419 20 is_stmt 0 view .LVU516
+ 2145 0084 3B4B     		ldr	r3, .L147+12
+ 2146 0086 1B88     		ldrh	r3, [r3]
+ 2147 0088 9BB2     		uxth	r3, r3
+ 2148              		.loc 1 419 8 view .LVU517
+ 2149 008a 8342     		cmp	r3, r0
+ 2150 008c 65D0     		beq	.L146
+ 420:componen/WaveTrace/WaveTrace.c ****     {
+ 421:componen/WaveTrace/WaveTrace.c ****         g_dropped_samples++;
+ 422:componen/WaveTrace/WaveTrace.c ****         return;
+ 423:componen/WaveTrace/WaveTrace.c ****     }
+ 424:componen/WaveTrace/WaveTrace.c **** 
+ 425:componen/WaveTrace/WaveTrace.c ****     g_last_id_target = WaveTrace_EncodeS16(id_target);
+ 2151              		.loc 1 425 5 is_stmt 1 view .LVU518
+ 2152              		.loc 1 425 24 is_stmt 0 view .LVU519
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 55
+
+
+ 2153 008e B0EE4C0A 		vmov.f32	s0, s24
+ 2154 0092 FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2155              	.LVL146:
+ 2156              		.loc 1 425 22 discriminator 1 view .LVU520
+ 2157 0096 384B     		ldr	r3, .L147+16
+ 2158 0098 1880     		strh	r0, [r3]	@ movhi
+ 426:componen/WaveTrace/WaveTrace.c ****     g_last_iq_target = WaveTrace_EncodeS16(iq_target);
+ 2159              		.loc 1 426 5 is_stmt 1 view .LVU521
+ 2160              		.loc 1 426 24 is_stmt 0 view .LVU522
+ 2161 009a B0EE6B0A 		vmov.f32	s0, s23
+ 2162 009e FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2163              	.LVL147:
+ 2164              		.loc 1 426 22 discriminator 1 view .LVU523
+ 2165 00a2 364B     		ldr	r3, .L147+20
+ 2166 00a4 1880     		strh	r0, [r3]	@ movhi
+ 427:componen/WaveTrace/WaveTrace.c **** 
+ 428:componen/WaveTrace/WaveTrace.c ****     WaveTrace_CurrentLoopSample sample = {
+ 2167              		.loc 1 428 5 is_stmt 1 view .LVU524
+ 2168              		.loc 1 428 33 is_stmt 0 view .LVU525
+ 2169 00a6 ADF80470 		strh	r7, [sp, #4]	@ movhi
+ 2170 00aa ADF80660 		strh	r6, [sp, #6]	@ movhi
+ 2171 00ae BDF96830 		ldrsh	r3, [sp, #104]
+ 2172 00b2 ADF80830 		strh	r3, [sp, #8]	@ movhi
+ 429:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 430:componen/WaveTrace/WaveTrace.c ****         .ib = ib,
+ 431:componen/WaveTrace/WaveTrace.c ****         .ic = ic,
+ 432:componen/WaveTrace/WaveTrace.c ****         .speed_target_rpm = WaveTrace_EncodeS16(speed_target_rpm),
+ 433:componen/WaveTrace/WaveTrace.c ****         .speed_meas_rpm = WaveTrace_EncodeS16(speed_meas_rpm),
+ 434:componen/WaveTrace/WaveTrace.c ****         .speed_iq_ref = WaveTrace_EncodeS16(speed_iq_ref),
+ 435:componen/WaveTrace/WaveTrace.c ****         .id = WaveTrace_EncodeS16(id),
+ 2173              		.loc 1 435 15 view .LVU526
+ 2174 00b6 B0EE6C0A 		vmov.f32	s0, s25
+ 2175 00ba FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2176              	.LVL148:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2177              		.loc 1 428 33 view .LVU527
+ 2178 00be ADF80A00 		strh	r0, [sp, #10]	@ movhi
+ 436:componen/WaveTrace/WaveTrace.c ****         .iq = WaveTrace_EncodeS16(iq),
+ 2179              		.loc 1 436 15 view .LVU528
+ 2180 00c2 B0EE4B0A 		vmov.f32	s0, s22
+ 2181 00c6 FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2182              	.LVL149:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2183              		.loc 1 428 33 view .LVU529
+ 2184 00ca ADF80C00 		strh	r0, [sp, #12]	@ movhi
+ 437:componen/WaveTrace/WaveTrace.c ****         .va = WaveTrace_EncodeS16(va),
+ 2185              		.loc 1 437 15 view .LVU530
+ 2186 00ce B0EE6A0A 		vmov.f32	s0, s21
+ 2187 00d2 FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2188              	.LVL150:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2189              		.loc 1 428 33 view .LVU531
+ 2190 00d6 ADF80E00 		strh	r0, [sp, #14]	@ movhi
+ 438:componen/WaveTrace/WaveTrace.c ****         .vb = WaveTrace_EncodeS16(vb),
+ 2191              		.loc 1 438 15 view .LVU532
+ 2192 00da B0EE4A0A 		vmov.f32	s0, s20
+ 2193 00de FFF7FEFF 		bl	WaveTrace_EncodeS16
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 56
+
+
+ 2194              	.LVL151:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2195              		.loc 1 428 33 view .LVU533
+ 2196 00e2 ADF81000 		strh	r0, [sp, #16]	@ movhi
+ 439:componen/WaveTrace/WaveTrace.c ****         .vc = WaveTrace_EncodeS16(vc),
+ 2197              		.loc 1 439 15 view .LVU534
+ 2198 00e6 B0EE690A 		vmov.f32	s0, s19
+ 2199 00ea FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2200              	.LVL152:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2201              		.loc 1 428 33 view .LVU535
+ 2202 00ee ADF81200 		strh	r0, [sp, #18]	@ movhi
+ 432:componen/WaveTrace/WaveTrace.c ****         .speed_meas_rpm = WaveTrace_EncodeS16(speed_meas_rpm),
+ 2203              		.loc 1 432 29 view .LVU536
+ 2204 00f2 B0EE490A 		vmov.f32	s0, s18
+ 2205 00f6 FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2206              	.LVL153:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2207              		.loc 1 428 33 view .LVU537
+ 2208 00fa ADF81400 		strh	r0, [sp, #20]	@ movhi
+ 433:componen/WaveTrace/WaveTrace.c ****         .speed_iq_ref = WaveTrace_EncodeS16(speed_iq_ref),
+ 2209              		.loc 1 433 27 view .LVU538
+ 2210 00fe B0EE680A 		vmov.f32	s0, s17
+ 2211 0102 FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2212              	.LVL154:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2213              		.loc 1 428 33 view .LVU539
+ 2214 0106 ADF81600 		strh	r0, [sp, #22]	@ movhi
+ 434:componen/WaveTrace/WaveTrace.c ****         .id = WaveTrace_EncodeS16(id),
+ 2215              		.loc 1 434 25 view .LVU540
+ 2216 010a B0EE480A 		vmov.f32	s0, s16
+ 2217 010e FFF7FEFF 		bl	WaveTrace_EncodeS16
+ 2218              	.LVL155:
+ 428:componen/WaveTrace/WaveTrace.c ****         .ia = ia,
+ 2219              		.loc 1 428 33 view .LVU541
+ 2220 0112 ADF81800 		strh	r0, [sp, #24]	@ movhi
+ 2221 0116 ADF81A50 		strh	r5, [sp, #26]	@ movhi
+ 2222 011a ADF81C40 		strh	r4, [sp, #28]	@ movhi
+ 440:componen/WaveTrace/WaveTrace.c ****         .angle_raw = angle_raw,
+ 441:componen/WaveTrace/WaveTrace.c ****         .angle_elec = angle_elec
+ 442:componen/WaveTrace/WaveTrace.c ****     };
+ 443:componen/WaveTrace/WaveTrace.c **** 
+ 444:componen/WaveTrace/WaveTrace.c ****     g_ring[write_index] = sample;
+ 2223              		.loc 1 444 5 is_stmt 1 view .LVU542
+ 2224              		.loc 1 444 25 is_stmt 0 view .LVU543
+ 2225 011e 184D     		ldr	r5, .L147+24
+ 2226              	.LVL156:
+ 2227              		.loc 1 444 25 view .LVU544
+ 2228 0120 1A23     		movs	r3, #26
+ 2229 0122 03FB08F8 		mul	r8, r3, r8
+ 2230              	.LVL157:
+ 2231              		.loc 1 444 25 view .LVU545
+ 2232 0126 05EB0804 		add	r4, r5, r8
+ 2233              	.LVL158:
+ 2234              		.loc 1 444 25 view .LVU546
+ 2235 012a 0DF1040C 		add	ip, sp, #4
+ 2236 012e BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 57
+
+
+ 2237 0132 45F80800 		str	r0, [r5, r8]	@ unaligned
+ 2238 0136 6160     		str	r1, [r4, #4]	@ unaligned
+ 2239 0138 A260     		str	r2, [r4, #8]	@ unaligned
+ 2240 013a E360     		str	r3, [r4, #12]	@ unaligned
+ 2241 013c BCE80300 		ldmia	ip!, {r0, r1}
+ 2242 0140 2061     		str	r0, [r4, #16]	@ unaligned
+ 2243 0142 6161     		str	r1, [r4, #20]	@ unaligned
+ 2244 0144 BCF80030 		ldrh	r3, [ip]	@ unaligned
+ 2245 0148 2383     		strh	r3, [r4, #24]	@ unaligned
+ 445:componen/WaveTrace/WaveTrace.c ****     g_ring_write = next_index;
+ 2246              		.loc 1 445 5 is_stmt 1 view .LVU547
+ 2247              		.loc 1 445 18 is_stmt 0 view .LVU548
+ 2248 014a 094B     		ldr	r3, .L147+8
+ 2249 014c A3F80090 		strh	r9, [r3]	@ movhi
+ 2250              	.LVL159:
+ 2251              	.L139:
+ 446:componen/WaveTrace/WaveTrace.c **** }
+ 2252              		.loc 1 446 1 view .LVU549
+ 2253 0150 09B0     		add	sp, sp, #36
+ 2254              	.LCFI30:
+ 2255              		.cfi_remember_state
+ 2256              		.cfi_def_cfa_offset 68
+ 2257              		@ sp needed
+ 2258 0152 BDEC0A8B 		vldm	sp!, {d8-d12}
+ 2259              	.LCFI31:
+ 2260              		.cfi_restore 88
+ 2261              		.cfi_restore 89
+ 2262              		.cfi_restore 86
+ 2263              		.cfi_restore 87
+ 2264              		.cfi_restore 84
+ 2265              		.cfi_restore 85
+ 2266              		.cfi_restore 82
+ 2267              		.cfi_restore 83
+ 2268              		.cfi_restore 80
+ 2269              		.cfi_restore 81
+ 2270              		.cfi_def_cfa_offset 28
+ 2271              	.LVL160:
+ 2272              		.loc 1 446 1 view .LVU550
+ 2273 0156 BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 2274              	.LVL161:
+ 2275              	.L146:
+ 2276              	.LCFI32:
+ 2277              		.cfi_restore_state
+ 421:componen/WaveTrace/WaveTrace.c ****         return;
+ 2278              		.loc 1 421 9 is_stmt 1 view .LVU551
+ 421:componen/WaveTrace/WaveTrace.c ****         return;
+ 2279              		.loc 1 421 26 is_stmt 0 view .LVU552
+ 2280 015a 0A4A     		ldr	r2, .L147+28
+ 2281 015c 1388     		ldrh	r3, [r2]
+ 2282 015e 9BB2     		uxth	r3, r3
+ 2283 0160 0133     		adds	r3, r3, #1
+ 2284 0162 9BB2     		uxth	r3, r3
+ 2285 0164 1380     		strh	r3, [r2]	@ movhi
+ 422:componen/WaveTrace/WaveTrace.c ****     }
+ 2286              		.loc 1 422 9 is_stmt 1 view .LVU553
+ 2287 0166 F3E7     		b	.L139
+ 2288              	.L148:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 58
+
+
+ 2289              		.align	2
+ 2290              	.L147:
+ 2291 0168 00000000 		.word	g_decimation
+ 2292 016c 00000000 		.word	g_decim_counter
+ 2293 0170 00000000 		.word	g_ring_write
+ 2294 0174 00000000 		.word	g_ring_read
+ 2295 0178 00000000 		.word	g_last_id_target
+ 2296 017c 00000000 		.word	g_last_iq_target
+ 2297 0180 00000000 		.word	g_ring
+ 2298 0184 00000000 		.word	g_dropped_samples
+ 2299              		.cfi_endproc
+ 2300              	.LFE382:
+ 2302              		.section	.bss.g_log_next_data_packet,"aw",%nobits
+ 2305              	g_log_next_data_packet:
+ 2306 0000 00       		.space	1
+ 2307              		.section	.bss.g_ns,"aw",%nobits
+ 2308              		.align	2
+ 2311              	g_ns:
+ 2312 0000 00000000 		.space	4
+ 2313              		.section	.bss.g_sock,"aw",%nobits
+ 2314              		.align	2
+ 2317              	g_sock:
+ 2318 0000 00000000 		.space	28
+ 2318      00000000 
+ 2318      00000000 
+ 2318      00000000 
+ 2318      00000000 
+ 2319              		.section	.bss.g_peer,"aw",%nobits
+ 2320              		.align	2
+ 2323              	g_peer:
+ 2324 0000 00000000 		.space	6
+ 2324      0000
+ 2325              		.section	.bss.g_peer_valid,"aw",%nobits
+ 2328              	g_peer_valid:
+ 2329 0000 00       		.space	1
+ 2330              		.section	.bss.g_sock_bound,"aw",%nobits
+ 2333              	g_sock_bound:
+ 2334 0000 00       		.space	1
+ 2335              		.section	.bss.g_streaming,"aw",%nobits
+ 2338              	g_streaming:
+ 2339 0000 00       		.space	1
+ 2340              		.section	.data.g_decimation,"aw"
+ 2341              		.align	1
+ 2344              	g_decimation:
+ 2345 0000 4000     		.short	64
+ 2346              		.section	.bss.g_packet_seq,"aw",%nobits
+ 2347              		.align	1
+ 2350              	g_packet_seq:
+ 2351 0000 0000     		.space	2
+ 2352              		.section	.bss.g_last_iq_target,"aw",%nobits
+ 2353              		.align	1
+ 2356              	g_last_iq_target:
+ 2357 0000 0000     		.space	2
+ 2358              		.section	.bss.g_last_id_target,"aw",%nobits
+ 2359              		.align	1
+ 2362              	g_last_id_target:
+ 2363 0000 0000     		.space	2
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 59
+
+
+ 2364              		.section	.bss.g_dropped_samples,"aw",%nobits
+ 2365              		.align	1
+ 2368              	g_dropped_samples:
+ 2369 0000 0000     		.space	2
+ 2370              		.section	.bss.g_decim_counter,"aw",%nobits
+ 2371              		.align	1
+ 2374              	g_decim_counter:
+ 2375 0000 0000     		.space	2
+ 2376              		.section	.bss.g_ring_read,"aw",%nobits
+ 2377              		.align	1
+ 2380              	g_ring_read:
+ 2381 0000 0000     		.space	2
+ 2382              		.section	.bss.g_ring_write,"aw",%nobits
+ 2383              		.align	1
+ 2386              	g_ring_write:
+ 2387 0000 0000     		.space	2
+ 2388              		.section	.bss.g_ring,"aw",%nobits
+ 2389              		.align	2
+ 2392              	g_ring:
+ 2393 0000 00000000 		.space	6656
+ 2393      00000000 
+ 2393      00000000 
+ 2393      00000000 
+ 2393      00000000 
+ 2394              		.text
+ 2395              	.Letext0:
+ 2396              		.file 5 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 2397              		.file 6 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 2398              		.file 7 "componen/WaveTrace/WaveTrace.h"
+ 2399              		.file 8 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 2400              		.file 9 "componen/cdnet/dev/cdbus.h"
+ 2401              		.file 10 "componen/cdnet/parser/cdnet.h"
+ 2402              		.file 11 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/..
+ 2403              		.file 12 "componen/WaveTrace/../TuneControl/TuneControl.h"
+ 2404              		.file 13 "componen/WaveTrace/../DRV8323RS/DRV8323RS.h"
+ 2405              		.file 14 "componen/WaveTrace/../TLE5012B/TLE5012B.h"
+ 2406              		.file 15 "componen/WaveTrace/../Current_Sensor/Current_Sensor.h"
+ 2407              		.file 16 "componen/WaveTrace/../PWM/PWM.h"
+ 2408              		.file 17 "componen/WaveTrace/../Debug/Debug.h"
+ 2409              		.file 18 "componen/WaveTrace/../CDCTL/CDCTL.h"
+ 2410              		.file 19 "<built-in>"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 60
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 WaveTrace.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:21     .text.WaveTrace_NextIndex:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:26     .text.WaveTrace_NextIndex:00000000 WaveTrace_NextIndex
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:47     .text.WaveTrace_EncodeS16:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:52     .text.WaveTrace_EncodeS16:00000000 WaveTrace_EncodeS16
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:110    .text.WaveTrace_EncodeS16:00000058 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:117    .text.WaveTrace_GetQueuedCount:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:122    .text.WaveTrace_GetQueuedCount:00000000 WaveTrace_GetQueuedCount
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:145    .text.WaveTrace_GetQueuedCount:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2386   .bss.g_ring_write:00000000 g_ring_write
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2380   .bss.g_ring_read:00000000 g_ring_read
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:151    .text.WaveTrace_ResetQueue:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:156    .text.WaveTrace_ResetQueue:00000000 WaveTrace_ResetQueue
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:181    .text.WaveTrace_ResetQueue:00000010 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2374   .bss.g_decim_counter:00000000 g_decim_counter
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:188    .text.WaveTrace_GetFlags:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:193    .text.WaveTrace_GetFlags:00000000 WaveTrace_GetFlags
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:231    .text.WaveTrace_GetFlags:0000001c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2338   .bss.g_streaming:00000000 g_streaming
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2368   .bss.g_dropped_samples:00000000 g_dropped_samples
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:237    .text.cdn_pkt_prepare:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:242    .text.cdn_pkt_prepare:00000000 cdn_pkt_prepare
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:309    .text.WaveTrace_GetLoopHz:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:314    .text.WaveTrace_GetLoopHz:00000000 WaveTrace_GetLoopHz
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:362    .text.WaveTrace_GetLoopHz:00000024 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:367    .text.WaveTrace_GetBusVoltageCenti:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:372    .text.WaveTrace_GetBusVoltageCenti:00000000 WaveTrace_GetBusVoltageCenti
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:429    .text.WaveTrace_GetBusVoltageCenti:00000044 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:435    .text.WaveTrace_GetLateCount:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:440    .text.WaveTrace_GetLateCount:00000000 WaveTrace_GetLateCount
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:461    .text.WaveTrace_GetFaultActive:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:466    .text.WaveTrace_GetFaultActive:00000000 WaveTrace_GetFaultActive
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:495    .rodata.WaveTrace_SendStatus.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:501    .text.WaveTrace_SendStatus:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:506    .text.WaveTrace_SendStatus:00000000 WaveTrace_SendStatus
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:662    .text.WaveTrace_SendStatus:000000e0 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2344   .data.g_decimation:00000000 g_decimation
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2317   .bss.g_sock:00000000 g_sock
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:670    .text.cdn_pkt_free:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:675    .text.cdn_pkt_free:00000000 cdn_pkt_free
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:814    .text.cdn_pkt_alloc:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:819    .text.cdn_pkt_alloc:00000000 cdn_pkt_alloc
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1048   .rodata.WaveTrace_SendData.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1054   .text.WaveTrace_SendData:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1059   .text.WaveTrace_SendData:00000000 WaveTrace_SendData
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1387   .text.WaveTrace_SendData:000001b4 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2311   .bss.g_ns:00000000 g_ns
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2333   .bss.g_sock_bound:00000000 g_sock_bound
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2328   .bss.g_peer_valid:00000000 g_peer_valid
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2323   .bss.g_peer:00000000 g_peer
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2350   .bss.g_packet_seq:00000000 g_packet_seq
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2362   .bss.g_last_id_target:00000000 g_last_id_target
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2356   .bss.g_last_iq_target:00000000 g_last_iq_target
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2392   .bss.g_ring:00000000 g_ring
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2305   .bss.g_log_next_data_packet:00000000 g_log_next_data_packet
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1407   .rodata.WaveTrace_Init.str1.4:00000000 $d
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 61
+
+
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1414   .text.WaveTrace_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1420   .text.WaveTrace_Init:00000000 WaveTrace_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1554   .text.WaveTrace_Init:0000008c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1572   .text.WaveTrace_Enable:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1578   .text.WaveTrace_Enable:00000000 WaveTrace_Enable
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1620   .text.WaveTrace_Enable:00000018 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1625   .text.WaveTrace_SetDecimation:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1631   .text.WaveTrace_SetDecimation:00000000 WaveTrace_SetDecimation
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1654   .text.WaveTrace_SetDecimation:0000000c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1659   .rodata.WaveTrace_ProcessCommand.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1673   .text.WaveTrace_ProcessCommand:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1678   .text.WaveTrace_ProcessCommand:00000000 WaveTrace_ProcessCommand
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1884   .text.WaveTrace_ProcessCommand:000000cc $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1900   .text.WaveTrace_ProcessRx:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1905   .text.WaveTrace_ProcessRx:00000000 WaveTrace_ProcessRx
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1943   .text.WaveTrace_ProcessRx:00000018 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1948   .text.WaveTrace_Service:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1954   .text.WaveTrace_Service:00000000 WaveTrace_Service
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1985   .text.WaveTrace_Service:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1990   .text.WaveTrace_IsStreaming:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:1996   .text.WaveTrace_IsStreaming:00000000 WaveTrace_IsStreaming
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2028   .text.WaveTrace_IsStreaming:00000018 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2034   .text.WaveTrace_PushCurrentLoopFromIsr:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2040   .text.WaveTrace_PushCurrentLoopFromIsr:00000000 WaveTrace_PushCurrentLoopFromIsr
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2291   .text.WaveTrace_PushCurrentLoopFromIsr:00000168 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2306   .bss.g_log_next_data_packet:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2308   .bss.g_ns:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2314   .bss.g_sock:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2320   .bss.g_peer:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2329   .bss.g_peer_valid:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2334   .bss.g_sock_bound:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2339   .bss.g_streaming:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2341   .data.g_decimation:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2347   .bss.g_packet_seq:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2353   .bss.g_last_iq_target:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2359   .bss.g_last_id_target:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2365   .bss.g_dropped_samples:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2371   .bss.g_decim_counter:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2377   .bss.g_ring_read:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2383   .bss.g_ring_write:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s:2389   .bss.g_ring:00000000 $d
+
+UNDEFINED SYMBOLS
+cdn_route
+cdn_hdr_size_pkt
+Get_Auto_Reload_Registers
+Current_Sensor_GetBusVoltage
+TLE5012B_GetDmaLateCount
+DRV8323RS_FaultActive
+Debug
+cdn_sock_sendto
+list_put
+list_get
+memset
+TuneControl_TxPriorityActive
+CDCTL_GetNamespace
+cdn_sock_bind
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOBa4Gd.s 			page 62
+
+
+cdn_sock_recvfrom

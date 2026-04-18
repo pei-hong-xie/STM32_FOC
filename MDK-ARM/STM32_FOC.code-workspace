@@ -1,0 +1,17 @@
+{
+    "folders": [
+        {
+            "name": "STM32_FOC",
+            "path": ".."
+        },
+        {
+            "name": "MDK-ARM",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "stm32cube-ide-clangd.path": "cube",
+        "makefile.configureOnOpen": true
+    },
+    "extensions": {}
+}

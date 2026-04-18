@@ -1,0 +1,1207 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"main.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/main.c"
+  20              		.section	.text.Error_Handler,"ax",%progbits
+  21              		.align	1
+  22              		.global	Error_Handler
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	Error_Handler:
+  28              	.LFB366:
+   1:Core/Src/main.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/main.c **** /**
+   3:Core/Src/main.c ****   ******************************************************************************
+   4:Core/Src/main.c ****   * @file           : main.c
+   5:Core/Src/main.c ****   * @brief          : Main program body
+   6:Core/Src/main.c ****   ******************************************************************************
+   7:Core/Src/main.c ****   * @attention
+   8:Core/Src/main.c ****   *
+   9:Core/Src/main.c ****   * Copyright (c) 2026 STMicroelectronics.
+  10:Core/Src/main.c ****   * All rights reserved.
+  11:Core/Src/main.c ****   *
+  12:Core/Src/main.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  13:Core/Src/main.c ****   * in the root directory of this software component.
+  14:Core/Src/main.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  15:Core/Src/main.c ****   *
+  16:Core/Src/main.c ****   ******************************************************************************
+  17:Core/Src/main.c ****   */
+  18:Core/Src/main.c **** /* USER CODE END Header */
+  19:Core/Src/main.c **** /* Includes ------------------------------------------------------------------*/
+  20:Core/Src/main.c **** #include "main.h"
+  21:Core/Src/main.c **** #include "adc.h"
+  22:Core/Src/main.c **** #include "dma.h"
+  23:Core/Src/main.c **** #include "i2c.h"
+  24:Core/Src/main.c **** #include "spi.h"
+  25:Core/Src/main.c **** #include "tim.h"
+  26:Core/Src/main.c **** #include "usart.h"
+  27:Core/Src/main.c **** #include "gpio.h"
+  28:Core/Src/main.c **** 
+  29:Core/Src/main.c **** /* Private includes ----------------------------------------------------------*/
+  30:Core/Src/main.c **** /* USER CODE BEGIN Includes */
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 2
+
+
+  31:Core/Src/main.c **** #include "../../componen/PWM/PWM.h"
+  32:Core/Src/main.c **** #include "../../componen/DRV8323RS/DRV8323RS.h"
+  33:Core/Src/main.c **** #include "../../componen/TLE5012B/TLE5012B.h"
+  34:Core/Src/main.c **** #include "../../componen/Current_Sensor/Current_Sensor.h"
+  35:Core/Src/main.c **** #include "../../componen/FOC/Current_Loop.h"
+  36:Core/Src/main.c **** #if APP_ENABLE_COMM
+  37:Core/Src/main.c **** #include "../../componen/CDCTL/CDCTL.h"
+  38:Core/Src/main.c **** #include "../../componen/TuneControl/TuneControl.h"
+  39:Core/Src/main.c **** #include "../../componen/WaveTrace/WaveTrace.h"
+  40:Core/Src/main.c **** #endif
+  41:Core/Src/main.c **** #include "../../componen/Debug/Debug.h"
+  42:Core/Src/main.c **** /* USER CODE END Includes */
+  43:Core/Src/main.c **** 
+  44:Core/Src/main.c **** /* Private typedef -----------------------------------------------------------*/
+  45:Core/Src/main.c **** /* USER CODE BEGIN PTD */
+  46:Core/Src/main.c **** 
+  47:Core/Src/main.c **** /* USER CODE END PTD */
+  48:Core/Src/main.c **** 
+  49:Core/Src/main.c **** /* Private define ------------------------------------------------------------*/
+  50:Core/Src/main.c **** /* USER CODE BEGIN PD */
+  51:Core/Src/main.c **** 
+  52:Core/Src/main.c **** /* USER CODE END PD */
+  53:Core/Src/main.c **** 
+  54:Core/Src/main.c **** /* Private macro -------------------------------------------------------------*/
+  55:Core/Src/main.c **** /* USER CODE BEGIN PM */
+  56:Core/Src/main.c **** 
+  57:Core/Src/main.c **** /* USER CODE END PM */
+  58:Core/Src/main.c **** 
+  59:Core/Src/main.c **** /* Private variables ---------------------------------------------------------*/
+  60:Core/Src/main.c **** 
+  61:Core/Src/main.c **** /* USER CODE BEGIN PV */
+  62:Core/Src/main.c **** 
+  63:Core/Src/main.c **** /* USER CODE END PV */
+  64:Core/Src/main.c **** 
+  65:Core/Src/main.c **** /* Private function prototypes -----------------------------------------------*/
+  66:Core/Src/main.c **** void SystemClock_Config(void);
+  67:Core/Src/main.c **** /* USER CODE BEGIN PFP */
+  68:Core/Src/main.c **** 
+  69:Core/Src/main.c **** /* USER CODE END PFP */
+  70:Core/Src/main.c **** 
+  71:Core/Src/main.c **** /* Private user code ---------------------------------------------------------*/
+  72:Core/Src/main.c **** /* USER CODE BEGIN 0 */
+  73:Core/Src/main.c **** 
+  74:Core/Src/main.c **** /* USER CODE END 0 */
+  75:Core/Src/main.c **** 
+  76:Core/Src/main.c **** /**
+  77:Core/Src/main.c ****   * @brief  The application entry point.
+  78:Core/Src/main.c ****   * @retval int
+  79:Core/Src/main.c ****   */
+  80:Core/Src/main.c **** int main(void)
+  81:Core/Src/main.c **** {
+  82:Core/Src/main.c **** 
+  83:Core/Src/main.c ****   /* USER CODE BEGIN 1 */
+  84:Core/Src/main.c **** 
+  85:Core/Src/main.c ****   /* USER CODE END 1 */
+  86:Core/Src/main.c **** 
+  87:Core/Src/main.c ****   /* MCU Configuration--------------------------------------------------------*/
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 3
+
+
+  88:Core/Src/main.c **** 
+  89:Core/Src/main.c ****   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  90:Core/Src/main.c ****   HAL_Init();
+  91:Core/Src/main.c **** 
+  92:Core/Src/main.c ****   /* USER CODE BEGIN Init */
+  93:Core/Src/main.c **** 
+  94:Core/Src/main.c ****   /* USER CODE END Init */
+  95:Core/Src/main.c **** 
+  96:Core/Src/main.c ****   /* Configure the system clock */
+  97:Core/Src/main.c ****   SystemClock_Config();
+  98:Core/Src/main.c **** 
+  99:Core/Src/main.c ****   /* USER CODE BEGIN SysInit */
+ 100:Core/Src/main.c **** 
+ 101:Core/Src/main.c ****   /* USER CODE END SysInit */
+ 102:Core/Src/main.c **** 
+ 103:Core/Src/main.c ****   /* Initialize all configured peripherals */
+ 104:Core/Src/main.c ****   MX_GPIO_Init();
+ 105:Core/Src/main.c ****   MX_DMA_Init();
+ 106:Core/Src/main.c ****   MX_TIM1_Init();
+ 107:Core/Src/main.c ****   MX_SPI1_Init();
+ 108:Core/Src/main.c ****   MX_SPI2_Init();
+ 109:Core/Src/main.c ****   MX_SPI3_Init();
+ 110:Core/Src/main.c ****   MX_USART3_UART_Init();
+ 111:Core/Src/main.c ****   MX_ADC1_Init();
+ 112:Core/Src/main.c ****   MX_ADC2_Init();
+ 113:Core/Src/main.c ****   MX_I2C1_Init();
+ 114:Core/Src/main.c **** 
+ 115:Core/Src/main.c **** #if APP_ENABLE_COMM
+ 116:Core/Src/main.c ****   HAL_NVIC_SetPriority(DMA2_Channel1_IRQn, 2, 2);
+ 117:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(DMA2_Channel1_IRQn);
+ 118:Core/Src/main.c ****   HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 1);
+ 119:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+ 120:Core/Src/main.c **** #endif
+ 121:Core/Src/main.c **** 
+ 122:Core/Src/main.c ****   Debug("boot: peripherals ready\r\n");
+ 123:Core/Src/main.c **** 
+ 124:Core/Src/main.c ****   /* USER CODE BEGIN 2 */
+ 125:Core/Src/main.c **** 
+ 126:Core/Src/main.c **** 
+ 127:Core/Src/main.c ****   /* USER CODE END 2 */
+ 128:Core/Src/main.c ****   Debug("boot: drv init\r\n");
+ 129:Core/Src/main.c ****   DRV8323RS_Init();
+ 130:Core/Src/main.c ****   Debug("boot: current sensor init\r\n");
+ 131:Core/Src/main.c ****   Current_Sensor_Init();
+ 132:Core/Src/main.c ****   Debug("boot: tle5012b init\r\n");
+ 133:Core/Src/main.c ****   TLE5012B_Init();
+ 134:Core/Src/main.c ****   Debug("boot: pwm start\r\n");
+ 135:Core/Src/main.c ****   PWM_Start();
+ 136:Core/Src/main.c ****   Debug("boot: current loop init begin\r\n");
+ 137:Core/Src/main.c ****   CurrentLoop_Init();
+ 138:Core/Src/main.c ****   {
+ 139:Core/Src/main.c ****     char calib_log[256];
+ 140:Core/Src/main.c ****     size_t calib_len = CurrentLoop_GetCalibLog(calib_log, sizeof(calib_log));
+ 141:Core/Src/main.c ****     Debug("boot: current loop init done, calib_len=%u\r\n", (unsigned)calib_len);
+ 142:Core/Src/main.c ****     if (calib_len > 0U)
+ 143:Core/Src/main.c ****     {
+ 144:Core/Src/main.c ****       Debug("boot: calib log:\r\n%s", calib_log);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 4
+
+
+ 145:Core/Src/main.c ****       if (calib_log[calib_len - 1U] != '\n')
+ 146:Core/Src/main.c ****       {
+ 147:Core/Src/main.c ****         Debug("\r\n");
+ 148:Core/Src/main.c ****       }
+ 149:Core/Src/main.c ****     }
+ 150:Core/Src/main.c ****   }
+ 151:Core/Src/main.c **** #if APP_ENABLE_COMM
+ 152:Core/Src/main.c ****   Debug("boot: cdctl init begin\r\n");
+ 153:Core/Src/main.c ****   CDCTL_Init();
+ 154:Core/Src/main.c ****   Debug("boot: tunectl init begin\r\n");
+ 155:Core/Src/main.c ****   TuneControl_Init();
+ 156:Core/Src/main.c ****   Debug("boot: wavetrace init begin\r\n");
+ 157:Core/Src/main.c ****   WaveTrace_Init();
+ 158:Core/Src/main.c **** #else
+ 159:Core/Src/main.c ****   Debug("boot: comm bypass\r\n");
+ 160:Core/Src/main.c **** #endif
+ 161:Core/Src/main.c ****   Debug("boot: main loop enter\r\n");
+ 162:Core/Src/main.c ****   /* USER CODE BEGIN WHILE */
+ 163:Core/Src/main.c ****   while (1)
+ 164:Core/Src/main.c ****   {
+ 165:Core/Src/main.c ****     /* USER CODE END WHILE */
+ 166:Core/Src/main.c **** #if APP_ENABLE_COMM
+ 167:Core/Src/main.c ****     CDCTL_Routine();
+ 168:Core/Src/main.c ****     TuneControl_Service();
+ 169:Core/Src/main.c ****     WaveTrace_Service();
+ 170:Core/Src/main.c **** #endif
+ 171:Core/Src/main.c **** #if APP_ENABLE_RUNTIME_LOG
+ 172:Core/Src/main.c ****     {
+ 173:Core/Src/main.c ****       static uint32_t last_log_ms = 0U;
+ 174:Core/Src/main.c ****       uint32_t now = HAL_GetTick();
+ 175:Core/Src/main.c ****       if ((now - last_log_ms) >= 200U)
+ 176:Core/Src/main.c ****       {
+ 177:Core/Src/main.c ****         last_log_ms = now;
+ 178:Core/Src/main.c ****         Current_Sensor_LoopState loop;
+ 179:Core/Src/main.c ****         float va = 0.0f;
+ 180:Core/Src/main.c ****         float vb = 0.0f;
+ 181:Core/Src/main.c ****         float vc = 0.0f;
+ 182:Core/Src/main.c ****         uint32_t late_cnt = TLE5012B_GetDmaLateCount();
+ 183:Core/Src/main.c ****         uint16_t late_used = TLE5012B_GetDmaLateUsedRaw();
+ 184:Core/Src/main.c ****         uint16_t late_seen = TLE5012B_GetDmaLateObservedRaw();
+ 185:Core/Src/main.c ****         Current_Sensor_GetLoopState(&loop);
+ 186:Core/Src/main.c ****         CurrentLoop_GetVabc(&va, &vb, &vc);
+ 187:Core/Src/main.c ****         Debug("run: raw=%u elec=%u ia=%d ib=%d ic=%d id=%.1f iq=%.1f va=%.0f vb=%.0f vc=%.0f bus=%.
+ 188:Core/Src/main.c ****               loop.angle_raw,
+ 189:Core/Src/main.c ****               loop.angle_elec,
+ 190:Core/Src/main.c ****               loop.ia,
+ 191:Core/Src/main.c ****               loop.ib,
+ 192:Core/Src/main.c ****               loop.ic,
+ 193:Core/Src/main.c ****               loop.id,
+ 194:Core/Src/main.c ****               loop.iq,
+ 195:Core/Src/main.c ****               va,
+ 196:Core/Src/main.c ****               vb,
+ 197:Core/Src/main.c ****               vc,
+ 198:Core/Src/main.c ****               Current_Sensor_GetBusVoltage(),
+ 199:Core/Src/main.c ****               DRV8323RS_FaultActive() ? 1U : 0U,
+ 200:Core/Src/main.c ****               (unsigned long)late_cnt,
+ 201:Core/Src/main.c ****               late_used,
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 5
+
+
+ 202:Core/Src/main.c ****               late_seen);
+ 203:Core/Src/main.c ****       }
+ 204:Core/Src/main.c ****     }
+ 205:Core/Src/main.c **** #endif
+ 206:Core/Src/main.c ****     /* USER CODE BEGIN 3 */
+ 207:Core/Src/main.c ****   }
+ 208:Core/Src/main.c ****   /* USER CODE END 3 */
+ 209:Core/Src/main.c **** }
+ 210:Core/Src/main.c **** 
+ 211:Core/Src/main.c **** /**
+ 212:Core/Src/main.c ****   * @brief System Clock Configuration
+ 213:Core/Src/main.c ****   * @retval None
+ 214:Core/Src/main.c ****   */
+ 215:Core/Src/main.c **** void SystemClock_Config(void)
+ 216:Core/Src/main.c **** {
+ 217:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+ 218:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+ 219:Core/Src/main.c **** 
+ 220:Core/Src/main.c ****   /** Configure the main internal regulator output voltage
+ 221:Core/Src/main.c ****   */
+ 222:Core/Src/main.c ****   HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1_BOOST);
+ 223:Core/Src/main.c **** 
+ 224:Core/Src/main.c ****   /** Initializes the RCC Oscillators according to the specified parameters
+ 225:Core/Src/main.c ****   * in the RCC_OscInitTypeDef structure.
+ 226:Core/Src/main.c ****   */
+ 227:Core/Src/main.c ****   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+ 228:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+ 229:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+ 230:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+ 231:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLM = RCC_PLLM_DIV3;
+ 232:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLN = 85;
+ 233:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
+ 234:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLQ = RCC_PLLQ_DIV2;
+ 235:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLR = RCC_PLLR_DIV2;
+ 236:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 237:Core/Src/main.c ****   {
+ 238:Core/Src/main.c ****     Error_Handler();
+ 239:Core/Src/main.c ****   }
+ 240:Core/Src/main.c **** 
+ 241:Core/Src/main.c ****   /** Initializes the CPU, AHB and APB buses clocks
+ 242:Core/Src/main.c ****   */
+ 243:Core/Src/main.c ****   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+ 244:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 245:Core/Src/main.c ****   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+ 246:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 247:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+ 248:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 249:Core/Src/main.c **** 
+ 250:Core/Src/main.c ****   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK)
+ 251:Core/Src/main.c ****   {
+ 252:Core/Src/main.c ****     Error_Handler();
+ 253:Core/Src/main.c ****   }
+ 254:Core/Src/main.c ****   HAL_RCC_MCOConfig(RCC_MCO_PG10, RCC_MCO1SOURCE_HSE, RCC_MCODIV_1);
+ 255:Core/Src/main.c **** }
+ 256:Core/Src/main.c **** 
+ 257:Core/Src/main.c **** /* USER CODE BEGIN 4 */
+ 258:Core/Src/main.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 6
+
+
+ 259:Core/Src/main.c **** /* USER CODE END 4 */
+ 260:Core/Src/main.c **** 
+ 261:Core/Src/main.c **** /**
+ 262:Core/Src/main.c ****   * @brief  This function is executed in case of error occurrence.
+ 263:Core/Src/main.c ****   * @retval None
+ 264:Core/Src/main.c ****   */
+ 265:Core/Src/main.c **** void Error_Handler(void)
+ 266:Core/Src/main.c **** {
+  29              		.loc 1 266 1 view -0
+  30              		.cfi_startproc
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+ 267:Core/Src/main.c ****   /* USER CODE BEGIN Error_Handler_Debug */
+ 268:Core/Src/main.c ****   /* User can add his own implementation to report the HAL error return state */
+ 269:Core/Src/main.c ****   __disable_irq();
+  35              		.loc 1 269 3 view .LVU1
+  36              	.LBB4:
+  37              	.LBI4:
+  38              		.file 2 "Drivers/CMSIS/Include/cmsis_gcc.h"
+   1:Drivers/CMSIS/Include/cmsis_gcc.h **** /**************************************************************************//**
+   2:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @file     cmsis_gcc.h
+   3:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @brief    CMSIS compiler GCC header file
+   4:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @version  V5.2.0
+   5:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @date     08. May 2019
+   6:Drivers/CMSIS/Include/cmsis_gcc.h ****  ******************************************************************************/
+   7:Drivers/CMSIS/Include/cmsis_gcc.h **** /*
+   8:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Copyright (c) 2009-2019 Arm Limited. All rights reserved.
+   9:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  10:Drivers/CMSIS/Include/cmsis_gcc.h ****  * SPDX-License-Identifier: Apache-2.0
+  11:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  12:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  13:Drivers/CMSIS/Include/cmsis_gcc.h ****  * not use this file except in compliance with the License.
+  14:Drivers/CMSIS/Include/cmsis_gcc.h ****  * You may obtain a copy of the License at
+  15:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  16:Drivers/CMSIS/Include/cmsis_gcc.h ****  * www.apache.org/licenses/LICENSE-2.0
+  17:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  18:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Unless required by applicable law or agreed to in writing, software
+  19:Drivers/CMSIS/Include/cmsis_gcc.h ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  20:Drivers/CMSIS/Include/cmsis_gcc.h ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  21:Drivers/CMSIS/Include/cmsis_gcc.h ****  * See the License for the specific language governing permissions and
+  22:Drivers/CMSIS/Include/cmsis_gcc.h ****  * limitations under the License.
+  23:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+  24:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  25:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __CMSIS_GCC_H
+  26:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __CMSIS_GCC_H
+  27:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  28:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ignore some GCC warnings */
+  29:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic push
+  30:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wsign-conversion"
+  31:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wconversion"
+  32:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wunused-parameter"
+  33:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  34:Drivers/CMSIS/Include/cmsis_gcc.h **** /* Fallback for __has_builtin */
+  35:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __has_builtin
+  36:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __has_builtin(x) (0)
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 7
+
+
+  37:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  38:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  39:Drivers/CMSIS/Include/cmsis_gcc.h **** /* CMSIS compiler specific defines */
+  40:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ASM
+  41:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ASM                                  __asm
+  42:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  43:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __INLINE
+  44:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __INLINE                               inline
+  45:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  46:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_INLINE
+  47:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_INLINE                        static inline
+  48:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  49:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_FORCEINLINE                 
+  50:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_FORCEINLINE                   __attribute__((always_inline)) static inline
+  51:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif                                           
+  52:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __NO_RETURN
+  53:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __NO_RETURN                            __attribute__((__noreturn__))
+  54:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  55:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __USED
+  56:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __USED                                 __attribute__((used))
+  57:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  58:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __WEAK
+  59:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __WEAK                                 __attribute__((weak))
+  60:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  61:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED
+  62:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED                               __attribute__((packed, aligned(1)))
+  63:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  64:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_STRUCT
+  65:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_STRUCT                        struct __attribute__((packed, aligned(1)))
+  66:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  67:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_UNION
+  68:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_UNION                         union __attribute__((packed, aligned(1)))
+  69:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  70:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32        /* deprecated */
+  71:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  72:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  73:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  74:Drivers/CMSIS/Include/cmsis_gcc.h ****   struct __attribute__((packed)) T_UINT32 { uint32_t v; };
+  75:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  76:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32(x)                  (((struct T_UINT32 *)(x))->v)
+  77:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  78:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_WRITE
+  79:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  80:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  81:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  82:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_WRITE { uint16_t v; };
+  83:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  84:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_WRITE(addr, val)    (void)((((struct T_UINT16_WRITE *)(void *)(addr))-
+  85:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  86:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_READ
+  87:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  88:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  89:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  90:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_READ { uint16_t v; };
+  91:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  92:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_READ(addr)          (((const struct T_UINT16_READ *)(const void *)(add
+  93:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 8
+
+
+  94:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_WRITE
+  95:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  96:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  97:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  98:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_WRITE { uint32_t v; };
+  99:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 100:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_WRITE(addr, val)    (void)((((struct T_UINT32_WRITE *)(void *)(addr))-
+ 101:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 102:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_READ
+ 103:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+ 104:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+ 105:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+ 106:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_READ { uint32_t v; };
+ 107:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 108:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_READ(addr)          (((const struct T_UINT32_READ *)(const void *)(add
+ 109:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 110:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ALIGNED
+ 111:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ALIGNED(x)                           __attribute__((aligned(x)))
+ 112:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 113:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __RESTRICT
+ 114:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __RESTRICT                             __restrict
+ 115:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 116:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __COMPILER_BARRIER
+ 117:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __COMPILER_BARRIER()                   __ASM volatile("":::"memory")
+ 118:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 119:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 120:Drivers/CMSIS/Include/cmsis_gcc.h **** /* #########################  Startup and Lowlevel Init  ######################## */
+ 121:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 122:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __PROGRAM_START
+ 123:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 124:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 125:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Initializes data and bss sections
+ 126:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details This default implementations initialized all data and additional bss
+ 127:Drivers/CMSIS/Include/cmsis_gcc.h ****            sections relying on .copy.table and .zero.table specified properly
+ 128:Drivers/CMSIS/Include/cmsis_gcc.h ****            in the used linker script.
+ 129:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 130:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 131:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE __NO_RETURN void __cmsis_start(void)
+ 132:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 133:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern void _start(void) __NO_RETURN;
+ 134:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 135:Drivers/CMSIS/Include/cmsis_gcc.h ****   typedef struct {
+ 136:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t const* src;
+ 137:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t* dest;
+ 138:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t  wlen;
+ 139:Drivers/CMSIS/Include/cmsis_gcc.h ****   } __copy_table_t;
+ 140:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 141:Drivers/CMSIS/Include/cmsis_gcc.h ****   typedef struct {
+ 142:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t* dest;
+ 143:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t  wlen;
+ 144:Drivers/CMSIS/Include/cmsis_gcc.h ****   } __zero_table_t;
+ 145:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 146:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __copy_table_t __copy_table_start__;
+ 147:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __copy_table_t __copy_table_end__;
+ 148:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __zero_table_t __zero_table_start__;
+ 149:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __zero_table_t __zero_table_end__;
+ 150:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 9
+
+
+ 151:Drivers/CMSIS/Include/cmsis_gcc.h ****   for (__copy_table_t const* pTable = &__copy_table_start__; pTable < &__copy_table_end__; ++pTable
+ 152:Drivers/CMSIS/Include/cmsis_gcc.h ****     for(uint32_t i=0u; i<pTable->wlen; ++i) {
+ 153:Drivers/CMSIS/Include/cmsis_gcc.h ****       pTable->dest[i] = pTable->src[i];
+ 154:Drivers/CMSIS/Include/cmsis_gcc.h ****     }
+ 155:Drivers/CMSIS/Include/cmsis_gcc.h ****   }
+ 156:Drivers/CMSIS/Include/cmsis_gcc.h ****  
+ 157:Drivers/CMSIS/Include/cmsis_gcc.h ****   for (__zero_table_t const* pTable = &__zero_table_start__; pTable < &__zero_table_end__; ++pTable
+ 158:Drivers/CMSIS/Include/cmsis_gcc.h ****     for(uint32_t i=0u; i<pTable->wlen; ++i) {
+ 159:Drivers/CMSIS/Include/cmsis_gcc.h ****       pTable->dest[i] = 0u;
+ 160:Drivers/CMSIS/Include/cmsis_gcc.h ****     }
+ 161:Drivers/CMSIS/Include/cmsis_gcc.h ****   }
+ 162:Drivers/CMSIS/Include/cmsis_gcc.h ****  
+ 163:Drivers/CMSIS/Include/cmsis_gcc.h ****   _start();
+ 164:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 165:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 166:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __PROGRAM_START           __cmsis_start
+ 167:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 168:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 169:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __INITIAL_SP
+ 170:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __INITIAL_SP              __StackTop
+ 171:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 172:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 173:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __STACK_LIMIT
+ 174:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __STACK_LIMIT             __StackLimit
+ 175:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 176:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 177:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __VECTOR_TABLE
+ 178:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __VECTOR_TABLE            __Vectors
+ 179:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 180:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 181:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __VECTOR_TABLE_ATTRIBUTE
+ 182:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __VECTOR_TABLE_ATTRIBUTE  __attribute((used, section(".vectors")))
+ 183:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 184:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 185:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ###########################  Core Function Access  ########################### */
+ 186:Drivers/CMSIS/Include/cmsis_gcc.h **** /** \ingroup  CMSIS_Core_FunctionInterface
+ 187:Drivers/CMSIS/Include/cmsis_gcc.h ****     \defgroup CMSIS_Core_RegAccFunctions CMSIS Core Register Access Functions
+ 188:Drivers/CMSIS/Include/cmsis_gcc.h ****   @{
+ 189:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 190:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 191:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 192:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Enable IRQ Interrupts
+ 193:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Enables IRQ interrupts by clearing the I-bit in the CPSR.
+ 194:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 195:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 196:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __enable_irq(void)
+ 197:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 198:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsie i" : : : "memory");
+ 199:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 200:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 201:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 202:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 203:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Disable IRQ Interrupts
+ 204:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Disables IRQ interrupts by setting the I-bit in the CPSR.
+ 205:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 206:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 207:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __disable_irq(void)
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 10
+
+
+  39              		.loc 2 207 27 view .LVU2
+  40              	.LBB5:
+ 208:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 209:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsid i" : : : "memory");
+  41              		.loc 2 209 3 view .LVU3
+  42              		.syntax unified
+  43              	@ 209 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+  44 0000 72B6     		cpsid i
+  45              	@ 0 "" 2
+  46              		.thumb
+  47              		.syntax unified
+  48              	.L2:
+  49              	.LBE5:
+  50              	.LBE4:
+ 270:Core/Src/main.c ****   while (1)
+  51              		.loc 1 270 3 view .LVU4
+ 271:Core/Src/main.c ****   {
+ 272:Core/Src/main.c ****   }
+  52              		.loc 1 272 3 view .LVU5
+ 270:Core/Src/main.c ****   while (1)
+  53              		.loc 1 270 9 view .LVU6
+  54 0002 FEE7     		b	.L2
+  55              		.cfi_endproc
+  56              	.LFE366:
+  58              		.section	.text.SystemClock_Config,"ax",%progbits
+  59              		.align	1
+  60              		.global	SystemClock_Config
+  61              		.syntax unified
+  62              		.thumb
+  63              		.thumb_func
+  65              	SystemClock_Config:
+  66              	.LFB365:
+ 216:Core/Src/main.c ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  67              		.loc 1 216 1 view -0
+  68              		.cfi_startproc
+  69              		@ args = 0, pretend = 0, frame = 80
+  70              		@ frame_needed = 0, uses_anonymous_args = 0
+  71 0000 00B5     		push	{lr}
+  72              	.LCFI0:
+  73              		.cfi_def_cfa_offset 4
+  74              		.cfi_offset 14, -4
+  75 0002 95B0     		sub	sp, sp, #84
+  76              	.LCFI1:
+  77              		.cfi_def_cfa_offset 88
+ 217:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  78              		.loc 1 217 3 view .LVU8
+ 217:Core/Src/main.c ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  79              		.loc 1 217 22 is_stmt 0 view .LVU9
+  80 0004 3822     		movs	r2, #56
+  81 0006 0021     		movs	r1, #0
+  82 0008 06A8     		add	r0, sp, #24
+  83 000a FFF7FEFF 		bl	memset
+  84              	.LVL0:
+ 218:Core/Src/main.c **** 
+  85              		.loc 1 218 3 is_stmt 1 view .LVU10
+ 218:Core/Src/main.c **** 
+  86              		.loc 1 218 22 is_stmt 0 view .LVU11
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 11
+
+
+  87 000e 0020     		movs	r0, #0
+  88 0010 0190     		str	r0, [sp, #4]
+  89 0012 0290     		str	r0, [sp, #8]
+  90 0014 0390     		str	r0, [sp, #12]
+  91 0016 0490     		str	r0, [sp, #16]
+  92 0018 0590     		str	r0, [sp, #20]
+ 222:Core/Src/main.c **** 
+  93              		.loc 1 222 3 is_stmt 1 view .LVU12
+  94 001a FFF7FEFF 		bl	HAL_PWREx_ControlVoltageScaling
+  95              	.LVL1:
+ 227:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  96              		.loc 1 227 3 view .LVU13
+ 227:Core/Src/main.c ****   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  97              		.loc 1 227 36 is_stmt 0 view .LVU14
+  98 001e 0123     		movs	r3, #1
+  99 0020 0693     		str	r3, [sp, #24]
+ 228:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+ 100              		.loc 1 228 3 is_stmt 1 view .LVU15
+ 228:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+ 101              		.loc 1 228 30 is_stmt 0 view .LVU16
+ 102 0022 4FF48033 		mov	r3, #65536
+ 103 0026 0793     		str	r3, [sp, #28]
+ 229:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+ 104              		.loc 1 229 3 is_stmt 1 view .LVU17
+ 229:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+ 105              		.loc 1 229 34 is_stmt 0 view .LVU18
+ 106 0028 0223     		movs	r3, #2
+ 107 002a 0D93     		str	r3, [sp, #52]
+ 230:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLM = RCC_PLLM_DIV3;
+ 108              		.loc 1 230 3 is_stmt 1 view .LVU19
+ 230:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLM = RCC_PLLM_DIV3;
+ 109              		.loc 1 230 35 is_stmt 0 view .LVU20
+ 110 002c 0322     		movs	r2, #3
+ 111 002e 0E92     		str	r2, [sp, #56]
+ 231:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLN = 85;
+ 112              		.loc 1 231 3 is_stmt 1 view .LVU21
+ 231:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLN = 85;
+ 113              		.loc 1 231 30 is_stmt 0 view .LVU22
+ 114 0030 0F92     		str	r2, [sp, #60]
+ 232:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
+ 115              		.loc 1 232 3 is_stmt 1 view .LVU23
+ 232:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
+ 116              		.loc 1 232 30 is_stmt 0 view .LVU24
+ 117 0032 5522     		movs	r2, #85
+ 118 0034 1092     		str	r2, [sp, #64]
+ 233:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLQ = RCC_PLLQ_DIV2;
+ 119              		.loc 1 233 3 is_stmt 1 view .LVU25
+ 233:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLQ = RCC_PLLQ_DIV2;
+ 120              		.loc 1 233 30 is_stmt 0 view .LVU26
+ 121 0036 1193     		str	r3, [sp, #68]
+ 234:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLR = RCC_PLLR_DIV2;
+ 122              		.loc 1 234 3 is_stmt 1 view .LVU27
+ 234:Core/Src/main.c ****   RCC_OscInitStruct.PLL.PLLR = RCC_PLLR_DIV2;
+ 123              		.loc 1 234 30 is_stmt 0 view .LVU28
+ 124 0038 1293     		str	r3, [sp, #72]
+ 235:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 125              		.loc 1 235 3 is_stmt 1 view .LVU29
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 12
+
+
+ 235:Core/Src/main.c ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 126              		.loc 1 235 30 is_stmt 0 view .LVU30
+ 127 003a 1393     		str	r3, [sp, #76]
+ 236:Core/Src/main.c ****   {
+ 128              		.loc 1 236 3 is_stmt 1 view .LVU31
+ 236:Core/Src/main.c ****   {
+ 129              		.loc 1 236 7 is_stmt 0 view .LVU32
+ 130 003c 06A8     		add	r0, sp, #24
+ 131 003e FFF7FEFF 		bl	HAL_RCC_OscConfig
+ 132              	.LVL2:
+ 236:Core/Src/main.c ****   {
+ 133              		.loc 1 236 6 discriminator 1 view .LVU33
+ 134 0042 B0B9     		cbnz	r0, .L7
+ 243:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 135              		.loc 1 243 3 is_stmt 1 view .LVU34
+ 243:Core/Src/main.c ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 136              		.loc 1 243 31 is_stmt 0 view .LVU35
+ 137 0044 0F23     		movs	r3, #15
+ 138 0046 0193     		str	r3, [sp, #4]
+ 245:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 139              		.loc 1 245 3 is_stmt 1 view .LVU36
+ 245:Core/Src/main.c ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 140              		.loc 1 245 34 is_stmt 0 view .LVU37
+ 141 0048 0323     		movs	r3, #3
+ 142 004a 0293     		str	r3, [sp, #8]
+ 246:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+ 143              		.loc 1 246 3 is_stmt 1 view .LVU38
+ 246:Core/Src/main.c ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
+ 144              		.loc 1 246 35 is_stmt 0 view .LVU39
+ 145 004c 0023     		movs	r3, #0
+ 146 004e 0393     		str	r3, [sp, #12]
+ 247:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 147              		.loc 1 247 3 is_stmt 1 view .LVU40
+ 247:Core/Src/main.c ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+ 148              		.loc 1 247 36 is_stmt 0 view .LVU41
+ 149 0050 0493     		str	r3, [sp, #16]
+ 248:Core/Src/main.c **** 
+ 150              		.loc 1 248 3 is_stmt 1 view .LVU42
+ 248:Core/Src/main.c **** 
+ 151              		.loc 1 248 36 is_stmt 0 view .LVU43
+ 152 0052 0593     		str	r3, [sp, #20]
+ 250:Core/Src/main.c ****   {
+ 153              		.loc 1 250 3 is_stmt 1 view .LVU44
+ 250:Core/Src/main.c ****   {
+ 154              		.loc 1 250 7 is_stmt 0 view .LVU45
+ 155 0054 0421     		movs	r1, #4
+ 156 0056 0DEB0100 		add	r0, sp, r1
+ 157 005a FFF7FEFF 		bl	HAL_RCC_ClockConfig
+ 158              	.LVL3:
+ 250:Core/Src/main.c ****   {
+ 159              		.loc 1 250 6 discriminator 1 view .LVU46
+ 160 005e 50B9     		cbnz	r0, .L8
+ 254:Core/Src/main.c **** }
+ 161              		.loc 1 254 3 is_stmt 1 view .LVU47
+ 162 0060 0022     		movs	r2, #0
+ 163 0062 4FF08061 		mov	r1, #67108864
+ 164 0066 0548     		ldr	r0, .L9
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 13
+
+
+ 165 0068 FFF7FEFF 		bl	HAL_RCC_MCOConfig
+ 166              	.LVL4:
+ 255:Core/Src/main.c **** 
+ 167              		.loc 1 255 1 is_stmt 0 view .LVU48
+ 168 006c 15B0     		add	sp, sp, #84
+ 169              	.LCFI2:
+ 170              		.cfi_remember_state
+ 171              		.cfi_def_cfa_offset 4
+ 172              		@ sp needed
+ 173 006e 5DF804FB 		ldr	pc, [sp], #4
+ 174              	.L7:
+ 175              	.LCFI3:
+ 176              		.cfi_restore_state
+ 238:Core/Src/main.c ****   }
+ 177              		.loc 1 238 5 is_stmt 1 view .LVU49
+ 178 0072 FFF7FEFF 		bl	Error_Handler
+ 179              	.LVL5:
+ 180              	.L8:
+ 252:Core/Src/main.c ****   }
+ 181              		.loc 1 252 5 view .LVU50
+ 182 0076 FFF7FEFF 		bl	Error_Handler
+ 183              	.LVL6:
+ 184              	.L10:
+ 185 007a 00BF     		.align	2
+ 186              	.L9:
+ 187 007c 00040600 		.word	394240
+ 188              		.cfi_endproc
+ 189              	.LFE365:
+ 191              		.section	.rodata.main.str1.4,"aMS",%progbits,1
+ 192              		.align	2
+ 193              	.LC0:
+ 194 0000 626F6F74 		.ascii	"boot: peripherals ready\015\012\000"
+ 194      3A207065 
+ 194      72697068 
+ 194      6572616C 
+ 194      73207265 
+ 195 001a 0000     		.align	2
+ 196              	.LC1:
+ 197 001c 626F6F74 		.ascii	"boot: drv init\015\012\000"
+ 197      3A206472 
+ 197      7620696E 
+ 197      69740D0A 
+ 197      00
+ 198 002d 000000   		.align	2
+ 199              	.LC2:
+ 200 0030 626F6F74 		.ascii	"boot: current sensor init\015\012\000"
+ 200      3A206375 
+ 200      7272656E 
+ 200      74207365 
+ 200      6E736F72 
+ 201              		.align	2
+ 202              	.LC3:
+ 203 004c 626F6F74 		.ascii	"boot: tle5012b init\015\012\000"
+ 203      3A20746C 
+ 203      65353031 
+ 203      32622069 
+ 203      6E69740D 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 14
+
+
+ 204 0062 0000     		.align	2
+ 205              	.LC4:
+ 206 0064 626F6F74 		.ascii	"boot: pwm start\015\012\000"
+ 206      3A207077 
+ 206      6D207374 
+ 206      6172740D 
+ 206      0A00
+ 207 0076 0000     		.align	2
+ 208              	.LC5:
+ 209 0078 626F6F74 		.ascii	"boot: current loop init begin\015\012\000"
+ 209      3A206375 
+ 209      7272656E 
+ 209      74206C6F 
+ 209      6F702069 
+ 210              		.align	2
+ 211              	.LC6:
+ 212 0098 626F6F74 		.ascii	"boot: current loop init done, calib_len=%u\015\012\000"
+ 212      3A206375 
+ 212      7272656E 
+ 212      74206C6F 
+ 212      6F702069 
+ 213 00c5 000000   		.align	2
+ 214              	.LC7:
+ 215 00c8 626F6F74 		.ascii	"boot: calib log:\015\012%s\000"
+ 215      3A206361 
+ 215      6C696220 
+ 215      6C6F673A 
+ 215      0D0A2573 
+ 216 00dd 000000   		.align	2
+ 217              	.LC8:
+ 218 00e0 0D0A00   		.ascii	"\015\012\000"
+ 219 00e3 00       		.align	2
+ 220              	.LC9:
+ 221 00e4 626F6F74 		.ascii	"boot: cdctl init begin\015\012\000"
+ 221      3A206364 
+ 221      63746C20 
+ 221      696E6974 
+ 221      20626567 
+ 222 00fd 000000   		.align	2
+ 223              	.LC10:
+ 224 0100 626F6F74 		.ascii	"boot: tunectl init begin\015\012\000"
+ 224      3A207475 
+ 224      6E656374 
+ 224      6C20696E 
+ 224      69742062 
+ 225 011b 00       		.align	2
+ 226              	.LC11:
+ 227 011c 626F6F74 		.ascii	"boot: wavetrace init begin\015\012\000"
+ 227      3A207761 
+ 227      76657472 
+ 227      61636520 
+ 227      696E6974 
+ 228 0139 000000   		.align	2
+ 229              	.LC12:
+ 230 013c 626F6F74 		.ascii	"boot: main loop enter\015\012\000"
+ 230      3A206D61 
+ 230      696E206C 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 15
+
+
+ 230      6F6F7020 
+ 230      656E7465 
+ 231              		.section	.text.main,"ax",%progbits
+ 232              		.align	1
+ 233              		.global	main
+ 234              		.syntax unified
+ 235              		.thumb
+ 236              		.thumb_func
+ 238              	main:
+ 239              	.LFB364:
+  81:Core/Src/main.c **** 
+ 240              		.loc 1 81 1 view -0
+ 241              		.cfi_startproc
+ 242              		@ args = 0, pretend = 0, frame = 256
+ 243              		@ frame_needed = 0, uses_anonymous_args = 0
+ 244 0000 10B5     		push	{r4, lr}
+ 245              	.LCFI4:
+ 246              		.cfi_def_cfa_offset 8
+ 247              		.cfi_offset 4, -8
+ 248              		.cfi_offset 14, -4
+ 249 0002 C0B0     		sub	sp, sp, #256
+ 250              	.LCFI5:
+ 251              		.cfi_def_cfa_offset 264
+  90:Core/Src/main.c **** 
+ 252              		.loc 1 90 3 view .LVU52
+ 253 0004 FFF7FEFF 		bl	HAL_Init
+ 254              	.LVL7:
+  97:Core/Src/main.c **** 
+ 255              		.loc 1 97 3 view .LVU53
+ 256 0008 FFF7FEFF 		bl	SystemClock_Config
+ 257              	.LVL8:
+ 104:Core/Src/main.c ****   MX_DMA_Init();
+ 258              		.loc 1 104 3 view .LVU54
+ 259 000c FFF7FEFF 		bl	MX_GPIO_Init
+ 260              	.LVL9:
+ 105:Core/Src/main.c ****   MX_TIM1_Init();
+ 261              		.loc 1 105 3 view .LVU55
+ 262 0010 FFF7FEFF 		bl	MX_DMA_Init
+ 263              	.LVL10:
+ 106:Core/Src/main.c ****   MX_SPI1_Init();
+ 264              		.loc 1 106 3 view .LVU56
+ 265 0014 FFF7FEFF 		bl	MX_TIM1_Init
+ 266              	.LVL11:
+ 107:Core/Src/main.c ****   MX_SPI2_Init();
+ 267              		.loc 1 107 3 view .LVU57
+ 268 0018 FFF7FEFF 		bl	MX_SPI1_Init
+ 269              	.LVL12:
+ 108:Core/Src/main.c ****   MX_SPI3_Init();
+ 270              		.loc 1 108 3 view .LVU58
+ 271 001c FFF7FEFF 		bl	MX_SPI2_Init
+ 272              	.LVL13:
+ 109:Core/Src/main.c ****   MX_USART3_UART_Init();
+ 273              		.loc 1 109 3 view .LVU59
+ 274 0020 FFF7FEFF 		bl	MX_SPI3_Init
+ 275              	.LVL14:
+ 110:Core/Src/main.c ****   MX_ADC1_Init();
+ 276              		.loc 1 110 3 view .LVU60
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 16
+
+
+ 277 0024 FFF7FEFF 		bl	MX_USART3_UART_Init
+ 278              	.LVL15:
+ 111:Core/Src/main.c ****   MX_ADC2_Init();
+ 279              		.loc 1 111 3 view .LVU61
+ 280 0028 FFF7FEFF 		bl	MX_ADC1_Init
+ 281              	.LVL16:
+ 112:Core/Src/main.c ****   MX_I2C1_Init();
+ 282              		.loc 1 112 3 view .LVU62
+ 283 002c FFF7FEFF 		bl	MX_ADC2_Init
+ 284              	.LVL17:
+ 113:Core/Src/main.c **** 
+ 285              		.loc 1 113 3 view .LVU63
+ 286 0030 FFF7FEFF 		bl	MX_I2C1_Init
+ 287              	.LVL18:
+ 116:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(DMA2_Channel1_IRQn);
+ 288              		.loc 1 116 3 view .LVU64
+ 289 0034 0222     		movs	r2, #2
+ 290 0036 1146     		mov	r1, r2
+ 291 0038 3820     		movs	r0, #56
+ 292 003a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 293              	.LVL19:
+ 117:Core/Src/main.c ****   HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 1);
+ 294              		.loc 1 117 3 view .LVU65
+ 295 003e 3820     		movs	r0, #56
+ 296 0040 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 297              	.LVL20:
+ 118:Core/Src/main.c ****   HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+ 298              		.loc 1 118 3 view .LVU66
+ 299 0044 0122     		movs	r2, #1
+ 300 0046 0221     		movs	r1, #2
+ 301 0048 1720     		movs	r0, #23
+ 302 004a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 303              	.LVL21:
+ 119:Core/Src/main.c **** #endif
+ 304              		.loc 1 119 3 view .LVU67
+ 305 004e 1720     		movs	r0, #23
+ 306 0050 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 307              	.LVL22:
+ 122:Core/Src/main.c **** 
+ 308              		.loc 1 122 3 view .LVU68
+ 309 0054 2648     		ldr	r0, .L16
+ 310 0056 FFF7FEFF 		bl	Debug
+ 311              	.LVL23:
+ 128:Core/Src/main.c ****   DRV8323RS_Init();
+ 312              		.loc 1 128 3 view .LVU69
+ 313 005a 2648     		ldr	r0, .L16+4
+ 314 005c FFF7FEFF 		bl	Debug
+ 315              	.LVL24:
+ 129:Core/Src/main.c ****   Debug("boot: current sensor init\r\n");
+ 316              		.loc 1 129 3 view .LVU70
+ 317 0060 FFF7FEFF 		bl	DRV8323RS_Init
+ 318              	.LVL25:
+ 130:Core/Src/main.c ****   Current_Sensor_Init();
+ 319              		.loc 1 130 3 view .LVU71
+ 320 0064 2448     		ldr	r0, .L16+8
+ 321 0066 FFF7FEFF 		bl	Debug
+ 322              	.LVL26:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 17
+
+
+ 131:Core/Src/main.c ****   Debug("boot: tle5012b init\r\n");
+ 323              		.loc 1 131 3 view .LVU72
+ 324 006a FFF7FEFF 		bl	Current_Sensor_Init
+ 325              	.LVL27:
+ 132:Core/Src/main.c ****   TLE5012B_Init();
+ 326              		.loc 1 132 3 view .LVU73
+ 327 006e 2348     		ldr	r0, .L16+12
+ 328 0070 FFF7FEFF 		bl	Debug
+ 329              	.LVL28:
+ 133:Core/Src/main.c ****   Debug("boot: pwm start\r\n");
+ 330              		.loc 1 133 3 view .LVU74
+ 331 0074 FFF7FEFF 		bl	TLE5012B_Init
+ 332              	.LVL29:
+ 134:Core/Src/main.c ****   PWM_Start();
+ 333              		.loc 1 134 3 view .LVU75
+ 334 0078 2148     		ldr	r0, .L16+16
+ 335 007a FFF7FEFF 		bl	Debug
+ 336              	.LVL30:
+ 135:Core/Src/main.c ****   Debug("boot: current loop init begin\r\n");
+ 337              		.loc 1 135 3 view .LVU76
+ 338 007e FFF7FEFF 		bl	PWM_Start
+ 339              	.LVL31:
+ 136:Core/Src/main.c ****   CurrentLoop_Init();
+ 340              		.loc 1 136 3 view .LVU77
+ 341 0082 2048     		ldr	r0, .L16+20
+ 342 0084 FFF7FEFF 		bl	Debug
+ 343              	.LVL32:
+ 137:Core/Src/main.c ****   {
+ 344              		.loc 1 137 3 view .LVU78
+ 345 0088 FFF7FEFF 		bl	CurrentLoop_Init
+ 346              	.LVL33:
+ 347              	.LBB6:
+ 139:Core/Src/main.c ****     size_t calib_len = CurrentLoop_GetCalibLog(calib_log, sizeof(calib_log));
+ 348              		.loc 1 139 5 view .LVU79
+ 140:Core/Src/main.c ****     Debug("boot: current loop init done, calib_len=%u\r\n", (unsigned)calib_len);
+ 349              		.loc 1 140 5 view .LVU80
+ 140:Core/Src/main.c ****     Debug("boot: current loop init done, calib_len=%u\r\n", (unsigned)calib_len);
+ 350              		.loc 1 140 24 is_stmt 0 view .LVU81
+ 351 008c 4FF48071 		mov	r1, #256
+ 352 0090 6846     		mov	r0, sp
+ 353 0092 FFF7FEFF 		bl	CurrentLoop_GetCalibLog
+ 354              	.LVL34:
+ 355 0096 0446     		mov	r4, r0
+ 356              	.LVL35:
+ 141:Core/Src/main.c ****     if (calib_len > 0U)
+ 357              		.loc 1 141 5 is_stmt 1 view .LVU82
+ 358 0098 0146     		mov	r1, r0
+ 359 009a 1B48     		ldr	r0, .L16+24
+ 360              	.LVL36:
+ 141:Core/Src/main.c ****     if (calib_len > 0U)
+ 361              		.loc 1 141 5 is_stmt 0 view .LVU83
+ 362 009c FFF7FEFF 		bl	Debug
+ 363              	.LVL37:
+ 142:Core/Src/main.c ****     {
+ 364              		.loc 1 142 5 is_stmt 1 view .LVU84
+ 142:Core/Src/main.c ****     {
+ 365              		.loc 1 142 8 is_stmt 0 view .LVU85
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 18
+
+
+ 366 00a0 C4B9     		cbnz	r4, .L15
+ 367              	.LVL38:
+ 368              	.L12:
+ 142:Core/Src/main.c ****     {
+ 369              		.loc 1 142 8 view .LVU86
+ 370              	.LBE6:
+ 152:Core/Src/main.c ****   CDCTL_Init();
+ 371              		.loc 1 152 3 is_stmt 1 view .LVU87
+ 372 00a2 1A48     		ldr	r0, .L16+28
+ 373 00a4 FFF7FEFF 		bl	Debug
+ 374              	.LVL39:
+ 153:Core/Src/main.c ****   Debug("boot: tunectl init begin\r\n");
+ 375              		.loc 1 153 3 view .LVU88
+ 376 00a8 FFF7FEFF 		bl	CDCTL_Init
+ 377              	.LVL40:
+ 154:Core/Src/main.c ****   TuneControl_Init();
+ 378              		.loc 1 154 3 view .LVU89
+ 379 00ac 1848     		ldr	r0, .L16+32
+ 380 00ae FFF7FEFF 		bl	Debug
+ 381              	.LVL41:
+ 155:Core/Src/main.c ****   Debug("boot: wavetrace init begin\r\n");
+ 382              		.loc 1 155 3 view .LVU90
+ 383 00b2 FFF7FEFF 		bl	TuneControl_Init
+ 384              	.LVL42:
+ 156:Core/Src/main.c ****   WaveTrace_Init();
+ 385              		.loc 1 156 3 view .LVU91
+ 386 00b6 1748     		ldr	r0, .L16+36
+ 387 00b8 FFF7FEFF 		bl	Debug
+ 388              	.LVL43:
+ 157:Core/Src/main.c **** #else
+ 389              		.loc 1 157 3 view .LVU92
+ 390 00bc FFF7FEFF 		bl	WaveTrace_Init
+ 391              	.LVL44:
+ 161:Core/Src/main.c ****   /* USER CODE BEGIN WHILE */
+ 392              		.loc 1 161 3 view .LVU93
+ 393 00c0 1548     		ldr	r0, .L16+40
+ 394 00c2 FFF7FEFF 		bl	Debug
+ 395              	.LVL45:
+ 396              	.L13:
+ 163:Core/Src/main.c ****   {
+ 397              		.loc 1 163 3 view .LVU94
+ 167:Core/Src/main.c ****     TuneControl_Service();
+ 398              		.loc 1 167 5 view .LVU95
+ 399 00c6 FFF7FEFF 		bl	CDCTL_Routine
+ 400              	.LVL46:
+ 168:Core/Src/main.c ****     WaveTrace_Service();
+ 401              		.loc 1 168 5 view .LVU96
+ 402 00ca FFF7FEFF 		bl	TuneControl_Service
+ 403              	.LVL47:
+ 169:Core/Src/main.c **** #endif
+ 404              		.loc 1 169 5 discriminator 1 view .LVU97
+ 405 00ce FFF7FEFF 		bl	WaveTrace_Service
+ 406              	.LVL48:
+ 163:Core/Src/main.c ****   {
+ 407              		.loc 1 163 9 view .LVU98
+ 408 00d2 F8E7     		b	.L13
+ 409              	.LVL49:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 19
+
+
+ 410              	.L15:
+ 411              	.LBB7:
+ 144:Core/Src/main.c ****       if (calib_log[calib_len - 1U] != '\n')
+ 412              		.loc 1 144 7 view .LVU99
+ 413 00d4 6946     		mov	r1, sp
+ 414 00d6 1148     		ldr	r0, .L16+44
+ 415 00d8 FFF7FEFF 		bl	Debug
+ 416              	.LVL50:
+ 145:Core/Src/main.c ****       {
+ 417              		.loc 1 145 7 view .LVU100
+ 145:Core/Src/main.c ****       {
+ 418              		.loc 1 145 31 is_stmt 0 view .LVU101
+ 419 00dc 013C     		subs	r4, r4, #1
+ 420              	.LVL51:
+ 145:Core/Src/main.c ****       {
+ 421              		.loc 1 145 20 view .LVU102
+ 422 00de 1DF80430 		ldrb	r3, [sp, r4]	@ zero_extendqisi2
+ 145:Core/Src/main.c ****       {
+ 423              		.loc 1 145 10 view .LVU103
+ 424 00e2 0A2B     		cmp	r3, #10
+ 425 00e4 DDD0     		beq	.L12
+ 147:Core/Src/main.c ****       }
+ 426              		.loc 1 147 9 is_stmt 1 view .LVU104
+ 427 00e6 0E48     		ldr	r0, .L16+48
+ 428 00e8 FFF7FEFF 		bl	Debug
+ 429              	.LVL52:
+ 430 00ec D9E7     		b	.L12
+ 431              	.L17:
+ 432 00ee 00BF     		.align	2
+ 433              	.L16:
+ 434 00f0 00000000 		.word	.LC0
+ 435 00f4 1C000000 		.word	.LC1
+ 436 00f8 30000000 		.word	.LC2
+ 437 00fc 4C000000 		.word	.LC3
+ 438 0100 64000000 		.word	.LC4
+ 439 0104 78000000 		.word	.LC5
+ 440 0108 98000000 		.word	.LC6
+ 441 010c E4000000 		.word	.LC9
+ 442 0110 00010000 		.word	.LC10
+ 443 0114 1C010000 		.word	.LC11
+ 444 0118 3C010000 		.word	.LC12
+ 445 011c C8000000 		.word	.LC7
+ 446 0120 E0000000 		.word	.LC8
+ 447              	.LBE7:
+ 448              		.cfi_endproc
+ 449              	.LFE364:
+ 451              		.text
+ 452              	.Letext0:
+ 453              		.file 3 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 454              		.file 4 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 455              		.file 5 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 456              		.file 6 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 457              		.file 7 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h"
+ 458              		.file 8 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h"
+ 459              		.file 9 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr_ex.h"
+ 460              		.file 10 "Core/Src/../../componen/WaveTrace/WaveTrace.h"
+ 461              		.file 11 "Core/Src/../../componen/TuneControl/TuneControl.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 20
+
+
+ 462              		.file 12 "Core/Src/../../componen/CDCTL/CDCTL.h"
+ 463              		.file 13 "Core/Src/../../componen/FOC/Current_Loop.h"
+ 464              		.file 14 "Core/Src/../../componen/PWM/PWM.h"
+ 465              		.file 15 "Core/Src/../../componen/TLE5012B/TLE5012B.h"
+ 466              		.file 16 "Core/Src/../../componen/Current_Sensor/Current_Sensor.h"
+ 467              		.file 17 "Core/Src/../../componen/DRV8323RS/DRV8323RS.h"
+ 468              		.file 18 "Core/Src/../../componen/Debug/Debug.h"
+ 469              		.file 19 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h"
+ 470              		.file 20 "Core/Inc/i2c.h"
+ 471              		.file 21 "Core/Inc/adc.h"
+ 472              		.file 22 "Core/Inc/usart.h"
+ 473              		.file 23 "Core/Inc/spi.h"
+ 474              		.file 24 "Core/Inc/tim.h"
+ 475              		.file 25 "Core/Inc/dma.h"
+ 476              		.file 26 "Core/Inc/gpio.h"
+ 477              		.file 27 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h"
+ 478              		.file 28 "<built-in>"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s 			page 21
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:21     .text.Error_Handler:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:27     .text.Error_Handler:00000000 Error_Handler
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:59     .text.SystemClock_Config:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:65     .text.SystemClock_Config:00000000 SystemClock_Config
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:187    .text.SystemClock_Config:0000007c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:192    .rodata.main.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:232    .text.main:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:238    .text.main:00000000 main
+C:\Users\ADMINI~1\AppData\Local\Temp\ccIrPw40.s:434    .text.main:000000f0 $d
+
+UNDEFINED SYMBOLS
+memset
+HAL_PWREx_ControlVoltageScaling
+HAL_RCC_OscConfig
+HAL_RCC_ClockConfig
+HAL_RCC_MCOConfig
+HAL_Init
+MX_GPIO_Init
+MX_DMA_Init
+MX_TIM1_Init
+MX_SPI1_Init
+MX_SPI2_Init
+MX_SPI3_Init
+MX_USART3_UART_Init
+MX_ADC1_Init
+MX_ADC2_Init
+MX_I2C1_Init
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ
+Debug
+DRV8323RS_Init
+Current_Sensor_Init
+TLE5012B_Init
+PWM_Start
+CurrentLoop_Init
+CurrentLoop_GetCalibLog
+CDCTL_Init
+TuneControl_Init
+WaveTrace_Init
+CDCTL_Routine
+TuneControl_Service
+WaveTrace_Service

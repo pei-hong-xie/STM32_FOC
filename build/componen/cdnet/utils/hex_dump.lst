@@ -1,0 +1,502 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"hex_dump.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/utils/hex_dump.c"
+  20              		.section	.rodata.hex_dump_small.str1.4,"aMS",%progbits,1
+  21              		.align	2
+  22              	.LC0:
+  23 0000 20253032 		.ascii	" %02x\000"
+  23      7800
+  24 0006 0000     		.align	2
+  25              	.LC1:
+  26 0008 25303278 		.ascii	"%02x\000"
+  26      00
+  27 000d 000000   		.align	2
+  28              	.LC2:
+  29 0010 202E2E2E 		.ascii	" ...\000"
+  29      00
+  30              		.section	.text.hex_dump_small,"ax",%progbits
+  31              		.align	1
+  32              		.global	hex_dump_small
+  33              		.syntax unified
+  34              		.thumb
+  35              		.thumb_func
+  37              	hex_dump_small:
+  38              	.LVL0:
+  39              	.LFB355:
+   1:componen/cdnet/utils/hex_dump.c **** /*
+   2:componen/cdnet/utils/hex_dump.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/utils/hex_dump.c ****  *
+   4:componen/cdnet/utils/hex_dump.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/utils/hex_dump.c ****  * All rights reserved.
+   6:componen/cdnet/utils/hex_dump.c ****  *
+   7:componen/cdnet/utils/hex_dump.c ****  * Author:
+   8:componen/cdnet/utils/hex_dump.c ****  *   Dominik Liebler
+   9:componen/cdnet/utils/hex_dump.c ****  *   Duke Fong <d@d-l.io>
+  10:componen/cdnet/utils/hex_dump.c ****  */
+  11:componen/cdnet/utils/hex_dump.c **** 
+  12:componen/cdnet/utils/hex_dump.c **** #include "cd_utils.h"
+  13:componen/cdnet/utils/hex_dump.c **** #include "cd_debug.h"
+  14:componen/cdnet/utils/hex_dump.c **** 
+  15:componen/cdnet/utils/hex_dump.c **** 
+  16:componen/cdnet/utils/hex_dump.c **** void hex_dump_small(char *pbuf, const void *addr, int len, int limit)
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 2
+
+
+  17:componen/cdnet/utils/hex_dump.c **** {
+  40              		.loc 1 17 1 view -0
+  41              		.cfi_startproc
+  42              		@ args = 0, pretend = 0, frame = 0
+  43              		@ frame_needed = 0, uses_anonymous_args = 0
+  44              		.loc 1 17 1 is_stmt 0 view .LVU1
+  45 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+  46              	.LCFI0:
+  47              		.cfi_def_cfa_offset 32
+  48              		.cfi_offset 4, -32
+  49              		.cfi_offset 5, -28
+  50              		.cfi_offset 6, -24
+  51              		.cfi_offset 7, -20
+  52              		.cfi_offset 8, -16
+  53              		.cfi_offset 9, -12
+  54              		.cfi_offset 10, -8
+  55              		.cfi_offset 14, -4
+  56 0004 0646     		mov	r6, r0
+  57 0006 0F46     		mov	r7, r1
+  58 0008 9146     		mov	r9, r2
+  59 000a 9A46     		mov	r10, r3
+  18:componen/cdnet/utils/hex_dump.c ****     int i;
+  60              		.loc 1 18 5 is_stmt 1 view .LVU2
+  19:componen/cdnet/utils/hex_dump.c ****     int dump_len = min(len, limit);
+  61              		.loc 1 19 5 view .LVU3
+  62              	.LBB2:
+  63              		.loc 1 19 20 view .LVU4
+  64              	.LVL1:
+  65              		.loc 1 19 20 view .LVU5
+  66              		.loc 1 19 20 view .LVU6
+  67 000c 9046     		mov	r8, r2
+  68 000e 9A42     		cmp	r2, r3
+  69 0010 A8BF     		it	ge
+  70 0012 9846     		movge	r8, r3
+  71              	.LVL2:
+  72              		.loc 1 19 20 is_stmt 0 view .LVU7
+  73              	.LBE2:
+  20:componen/cdnet/utils/hex_dump.c ****     int pos = 0;
+  74              		.loc 1 20 5 is_stmt 1 view .LVU8
+  21:componen/cdnet/utils/hex_dump.c ****     const uint8_t *pc = (const uint8_t *)addr;
+  75              		.loc 1 21 5 view .LVU9
+  22:componen/cdnet/utils/hex_dump.c **** 
+  23:componen/cdnet/utils/hex_dump.c ****     if (len == 0 || len < 0)
+  76              		.loc 1 23 5 view .LVU10
+  77              		.loc 1 23 8 is_stmt 0 view .LVU11
+  78 0014 002A     		cmp	r2, #0
+  79 0016 02DD     		ble	.L9
+  80              	.LVL3:
+  81              	.L2:
+  24:componen/cdnet/utils/hex_dump.c ****         pbuf[0] = '\0';
+  25:componen/cdnet/utils/hex_dump.c ****     for (i = 0; i < dump_len; i++)
+  26:componen/cdnet/utils/hex_dump.c ****         pos += sprintf(pbuf + pos, i ? " %02x" : "%02x", pc[i]);
+  82              		.loc 1 26 16 discriminator 2 view .LVU12
+  83 0018 0025     		movs	r5, #0
+  84 001a 2C46     		mov	r4, r5
+  85 001c 08E0     		b	.L3
+  86              	.LVL4:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 3
+
+
+  87              	.L9:
+  24:componen/cdnet/utils/hex_dump.c ****         pbuf[0] = '\0';
+  88              		.loc 1 24 9 is_stmt 1 view .LVU13
+  24:componen/cdnet/utils/hex_dump.c ****         pbuf[0] = '\0';
+  89              		.loc 1 24 17 is_stmt 0 view .LVU14
+  90 001e 0023     		movs	r3, #0
+  91              	.LVL5:
+  24:componen/cdnet/utils/hex_dump.c ****         pbuf[0] = '\0';
+  92              		.loc 1 24 17 view .LVU15
+  93 0020 0370     		strb	r3, [r0]
+  94 0022 F9E7     		b	.L2
+  95              	.LVL6:
+  96              	.L7:
+  97              		.loc 1 26 16 discriminator 2 view .LVU16
+  98 0024 0B49     		ldr	r1, .L12
+  99              	.L4:
+ 100              		.loc 1 26 16 discriminator 4 view .LVU17
+ 101 0026 3A5D     		ldrb	r2, [r7, r4]	@ zero_extendqisi2
+ 102 0028 FFF7FEFF 		bl	sprintf
+ 103              	.LVL7:
+ 104              		.loc 1 26 13 discriminator 1 view .LVU18
+ 105 002c 0544     		add	r5, r5, r0
+ 106              	.LVL8:
+  25:componen/cdnet/utils/hex_dump.c ****         pos += sprintf(pbuf + pos, i ? " %02x" : "%02x", pc[i]);
+ 107              		.loc 1 25 32 is_stmt 1 discriminator 2 view .LVU19
+ 108 002e 0134     		adds	r4, r4, #1
+ 109              	.LVL9:
+ 110              	.L3:
+  25:componen/cdnet/utils/hex_dump.c ****         pos += sprintf(pbuf + pos, i ? " %02x" : "%02x", pc[i]);
+ 111              		.loc 1 25 19 discriminator 1 view .LVU20
+ 112 0030 4445     		cmp	r4, r8
+ 113 0032 04DA     		bge	.L10
+ 114              		.loc 1 26 9 view .LVU21
+ 115              		.loc 1 26 16 is_stmt 0 view .LVU22
+ 116 0034 7019     		adds	r0, r6, r5
+ 117 0036 002C     		cmp	r4, #0
+ 118 0038 F4D0     		beq	.L7
+ 119              		.loc 1 26 16 discriminator 1 view .LVU23
+ 120 003a 0749     		ldr	r1, .L12+4
+ 121 003c F3E7     		b	.L4
+ 122              	.L10:
+  27:componen/cdnet/utils/hex_dump.c ****     if (dump_len != len)
+ 123              		.loc 1 27 5 is_stmt 1 view .LVU24
+ 124              		.loc 1 27 8 is_stmt 0 view .LVU25
+ 125 003e D145     		cmp	r9, r10
+ 126 0040 01DC     		bgt	.L11
+ 127              	.L1:
+  28:componen/cdnet/utils/hex_dump.c ****         sprintf(pbuf + pos, " ...");
+  29:componen/cdnet/utils/hex_dump.c **** }
+ 128              		.loc 1 29 1 view .LVU26
+ 129 0042 BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 130              	.LVL10:
+ 131              	.L11:
+  28:componen/cdnet/utils/hex_dump.c ****         sprintf(pbuf + pos, " ...");
+ 132              		.loc 1 28 9 is_stmt 1 view .LVU27
+ 133 0046 7219     		adds	r2, r6, r5
+ 134 0048 044B     		ldr	r3, .L12+8
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 4
+
+
+ 135 004a 1868     		ldr	r0, [r3]
+ 136 004c 7051     		str	r0, [r6, r5]	@ unaligned
+ 137 004e 1B79     		ldrb	r3, [r3, #4]	@ zero_extendqisi2
+ 138 0050 1371     		strb	r3, [r2, #4]
+ 139              		.loc 1 29 1 is_stmt 0 view .LVU28
+ 140 0052 F6E7     		b	.L1
+ 141              	.L13:
+ 142              		.align	2
+ 143              	.L12:
+ 144 0054 08000000 		.word	.LC1
+ 145 0058 00000000 		.word	.LC0
+ 146 005c 10000000 		.word	.LC2
+ 147              		.cfi_endproc
+ 148              	.LFE355:
+ 150              		.section	.rodata.hex_dump.str1.4,"aMS",%progbits,1
+ 151              		.align	2
+ 152              	.LC3:
+ 153 0000 20202573 		.ascii	"  %s\012\000"
+ 153      0A00
+ 154 0006 0000     		.align	2
+ 155              	.LC4:
+ 156 0008 257300   		.ascii	"%s\000"
+ 157 000b 00       		.align	2
+ 158              	.LC5:
+ 159 000c 20202530 		.ascii	"  %04x \000"
+ 159      34782000 
+ 160              		.align	2
+ 161              	.LC6:
+ 162 0014 20202000 		.ascii	"   \000"
+ 163              		.section	.text.hex_dump,"ax",%progbits
+ 164              		.align	1
+ 165              		.global	hex_dump
+ 166              		.syntax unified
+ 167              		.thumb
+ 168              		.thumb_func
+ 170              	hex_dump:
+ 171              	.LVL11:
+ 172              	.LFB356:
+  30:componen/cdnet/utils/hex_dump.c **** 
+  31:componen/cdnet/utils/hex_dump.c **** void hex_dump(const void *addr, int len)
+  32:componen/cdnet/utils/hex_dump.c **** {
+ 173              		.loc 1 32 1 is_stmt 1 view -0
+ 174              		.cfi_startproc
+ 175              		@ args = 0, pretend = 0, frame = 96
+ 176              		@ frame_needed = 0, uses_anonymous_args = 0
+ 177              		.loc 1 32 1 is_stmt 0 view .LVU30
+ 178 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 179              	.LCFI1:
+ 180              		.cfi_def_cfa_offset 24
+ 181              		.cfi_offset 4, -24
+ 182              		.cfi_offset 5, -20
+ 183              		.cfi_offset 6, -16
+ 184              		.cfi_offset 7, -12
+ 185              		.cfi_offset 8, -8
+ 186              		.cfi_offset 14, -4
+ 187 0004 98B0     		sub	sp, sp, #96
+ 188              	.LCFI2:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 5
+
+
+ 189              		.cfi_def_cfa_offset 120
+  33:componen/cdnet/utils/hex_dump.c ****     int i;
+ 190              		.loc 1 33 5 is_stmt 1 view .LVU31
+  34:componen/cdnet/utils/hex_dump.c ****     int pos = 0;
+ 191              		.loc 1 34 5 view .LVU32
+ 192              	.LVL12:
+  35:componen/cdnet/utils/hex_dump.c ****     char pbuf[75];
+ 193              		.loc 1 35 5 view .LVU33
+  36:componen/cdnet/utils/hex_dump.c ****     char sbuf[17];
+ 194              		.loc 1 36 5 view .LVU34
+  37:componen/cdnet/utils/hex_dump.c ****     const uint8_t *pc = (const uint8_t *)addr;
+ 195              		.loc 1 37 5 view .LVU35
+  38:componen/cdnet/utils/hex_dump.c **** 
+  39:componen/cdnet/utils/hex_dump.c ****     if (len == 0 || len < 0)
+ 196              		.loc 1 39 5 view .LVU36
+ 197              		.loc 1 39 8 is_stmt 0 view .LVU37
+ 198 0006 0F1E     		subs	r7, r1, #0
+ 199 0008 62DD     		ble	.L14
+ 200 000a 0646     		mov	r6, r0
+  34:componen/cdnet/utils/hex_dump.c ****     char pbuf[75];
+ 201              		.loc 1 34 9 view .LVU38
+ 202 000c 0025     		movs	r5, #0
+  40:componen/cdnet/utils/hex_dump.c ****         return;
+  41:componen/cdnet/utils/hex_dump.c **** 
+  42:componen/cdnet/utils/hex_dump.c ****     for (i = 0; i < len; i++) {
+ 203              		.loc 1 42 12 view .LVU39
+ 204 000e 2C46     		mov	r4, r5
+ 205 0010 2CE0     		b	.L15
+ 206              	.LVL13:
+ 207              	.L18:
+  43:componen/cdnet/utils/hex_dump.c ****         if ((i % 16) == 0) {
+  44:componen/cdnet/utils/hex_dump.c ****             if (i != 0) {
+  45:componen/cdnet/utils/hex_dump.c ****                 pos += sprintf(pbuf + pos, "  %s\n", sbuf);
+  46:componen/cdnet/utils/hex_dump.c ****                 d_puts(pbuf);
+  47:componen/cdnet/utils/hex_dump.c ****                 pos = 0;
+  48:componen/cdnet/utils/hex_dump.c ****             }
+  49:componen/cdnet/utils/hex_dump.c ****             pos += sprintf(pbuf + pos, "  %04x ", i); // offset
+ 208              		.loc 1 49 13 is_stmt 1 view .LVU40
+ 209              		.loc 1 49 20 is_stmt 0 view .LVU41
+ 210 0012 2246     		mov	r2, r4
+ 211 0014 3049     		ldr	r1, .L26
+ 212 0016 05AB     		add	r3, sp, #20
+ 213 0018 5819     		adds	r0, r3, r5
+ 214 001a FFF7FEFF 		bl	sprintf
+ 215              	.LVL14:
+ 216              		.loc 1 49 17 discriminator 1 view .LVU42
+ 217 001e 0544     		add	r5, r5, r0
+ 218              	.LVL15:
+ 219              	.L17:
+  50:componen/cdnet/utils/hex_dump.c ****         }
+  51:componen/cdnet/utils/hex_dump.c ****         pos += sprintf(pbuf + pos, " %02x", pc[i]);
+ 220              		.loc 1 51 9 is_stmt 1 view .LVU43
+ 221              		.loc 1 51 16 is_stmt 0 view .LVU44
+ 222 0020 325D     		ldrb	r2, [r6, r4]	@ zero_extendqisi2
+ 223 0022 2E49     		ldr	r1, .L26+4
+ 224 0024 05AB     		add	r3, sp, #20
+ 225 0026 5819     		adds	r0, r3, r5
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 6
+
+
+ 226 0028 FFF7FEFF 		bl	sprintf
+ 227              	.LVL16:
+ 228              		.loc 1 51 13 discriminator 1 view .LVU45
+ 229 002c 0335     		adds	r5, r5, #3
+ 230              	.LVL17:
+  52:componen/cdnet/utils/hex_dump.c **** 
+  53:componen/cdnet/utils/hex_dump.c ****         // printable ascii character
+  54:componen/cdnet/utils/hex_dump.c ****         if (pc[i] < 0x20 || pc[i] > 0x7e)
+ 231              		.loc 1 54 9 is_stmt 1 view .LVU46
+ 232              		.loc 1 54 15 is_stmt 0 view .LVU47
+ 233 002e 325D     		ldrb	r2, [r6, r4]	@ zero_extendqisi2
+ 234              		.loc 1 54 26 view .LVU48
+ 235 0030 A2F12003 		sub	r3, r2, #32
+ 236 0034 DBB2     		uxtb	r3, r3
+ 237              		.loc 1 54 12 view .LVU49
+ 238 0036 5E2B     		cmp	r3, #94
+ 239 0038 2BD9     		bls	.L19
+  55:componen/cdnet/utils/hex_dump.c ****             sbuf[i % 16] = '.';
+ 240              		.loc 1 55 13 is_stmt 1 view .LVU50
+ 241              		.loc 1 55 20 is_stmt 0 view .LVU51
+ 242 003a 6242     		rsbs	r2, r4, #0
+ 243 003c 04F00F03 		and	r3, r4, #15
+ 244 0040 02F00F02 		and	r2, r2, #15
+ 245 0044 58BF     		it	pl
+ 246 0046 5342     		rsbpl	r3, r2, #0
+ 247              		.loc 1 55 26 view .LVU52
+ 248 0048 6033     		adds	r3, r3, #96
+ 249 004a 6B44     		add	r3, sp, r3
+ 250 004c 2E22     		movs	r2, #46
+ 251 004e 03F8602C 		strb	r2, [r3, #-96]
+ 252              	.L20:
+  56:componen/cdnet/utils/hex_dump.c ****         else
+  57:componen/cdnet/utils/hex_dump.c ****             sbuf[i % 16] = pc[i];
+  58:componen/cdnet/utils/hex_dump.c ****         sbuf[(i % 16) + 1] = '\0';
+ 253              		.loc 1 58 9 is_stmt 1 view .LVU53
+ 254              		.loc 1 58 17 is_stmt 0 view .LVU54
+ 255 0052 6242     		rsbs	r2, r4, #0
+ 256 0054 04F00F03 		and	r3, r4, #15
+ 257 0058 02F00F02 		and	r2, r2, #15
+ 258 005c 58BF     		it	pl
+ 259 005e 5342     		rsbpl	r3, r2, #0
+ 260              		.loc 1 58 28 view .LVU55
+ 261 0060 6133     		adds	r3, r3, #97
+ 262 0062 6B44     		add	r3, sp, r3
+ 263 0064 0022     		movs	r2, #0
+ 264 0066 03F8602C 		strb	r2, [r3, #-96]
+  42:componen/cdnet/utils/hex_dump.c ****         if ((i % 16) == 0) {
+ 265              		.loc 1 42 27 is_stmt 1 discriminator 2 view .LVU56
+ 266 006a 0134     		adds	r4, r4, #1
+ 267              	.LVL18:
+ 268              	.L15:
+  42:componen/cdnet/utils/hex_dump.c ****         if ((i % 16) == 0) {
+ 269              		.loc 1 42 19 discriminator 1 view .LVU57
+ 270 006c BC42     		cmp	r4, r7
+ 271 006e 22DA     		bge	.L22
+  43:componen/cdnet/utils/hex_dump.c ****             if (i != 0) {
+ 272              		.loc 1 43 9 view .LVU58
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 7
+
+
+  43:componen/cdnet/utils/hex_dump.c ****             if (i != 0) {
+ 273              		.loc 1 43 12 is_stmt 0 view .LVU59
+ 274 0070 14F00F08 		ands	r8, r4, #15
+ 275 0074 D4D1     		bne	.L17
+  44:componen/cdnet/utils/hex_dump.c ****                 pos += sprintf(pbuf + pos, "  %s\n", sbuf);
+ 276              		.loc 1 44 13 is_stmt 1 view .LVU60
+  44:componen/cdnet/utils/hex_dump.c ****                 pos += sprintf(pbuf + pos, "  %s\n", sbuf);
+ 277              		.loc 1 44 16 is_stmt 0 view .LVU61
+ 278 0076 002C     		cmp	r4, #0
+ 279 0078 CBD0     		beq	.L18
+  45:componen/cdnet/utils/hex_dump.c ****                 d_puts(pbuf);
+ 280              		.loc 1 45 17 is_stmt 1 view .LVU62
+  45:componen/cdnet/utils/hex_dump.c ****                 d_puts(pbuf);
+ 281              		.loc 1 45 24 is_stmt 0 view .LVU63
+ 282 007a 6A46     		mov	r2, sp
+ 283 007c 1849     		ldr	r1, .L26+8
+ 284 007e 05AB     		add	r3, sp, #20
+ 285 0080 5819     		adds	r0, r3, r5
+ 286 0082 FFF7FEFF 		bl	sprintf
+ 287              	.LVL19:
+  46:componen/cdnet/utils/hex_dump.c ****                 pos = 0;
+ 288              		.loc 1 46 17 is_stmt 1 view .LVU64
+ 289 0086 05A9     		add	r1, sp, #20
+ 290 0088 1648     		ldr	r0, .L26+12
+ 291 008a FFF7FEFF 		bl	printf
+ 292              	.LVL20:
+  47:componen/cdnet/utils/hex_dump.c ****             }
+ 293              		.loc 1 47 17 view .LVU65
+  47:componen/cdnet/utils/hex_dump.c ****             }
+ 294              		.loc 1 47 21 is_stmt 0 view .LVU66
+ 295 008e 4546     		mov	r5, r8
+ 296 0090 BFE7     		b	.L18
+ 297              	.LVL21:
+ 298              	.L19:
+  57:componen/cdnet/utils/hex_dump.c ****         sbuf[(i % 16) + 1] = '\0';
+ 299              		.loc 1 57 13 is_stmt 1 view .LVU67
+  57:componen/cdnet/utils/hex_dump.c ****         sbuf[(i % 16) + 1] = '\0';
+ 300              		.loc 1 57 20 is_stmt 0 view .LVU68
+ 301 0092 6142     		rsbs	r1, r4, #0
+ 302 0094 04F00F03 		and	r3, r4, #15
+ 303 0098 01F00F01 		and	r1, r1, #15
+ 304 009c 58BF     		it	pl
+ 305 009e 4B42     		rsbpl	r3, r1, #0
+  57:componen/cdnet/utils/hex_dump.c ****         sbuf[(i % 16) + 1] = '\0';
+ 306              		.loc 1 57 26 view .LVU69
+ 307 00a0 6033     		adds	r3, r3, #96
+ 308 00a2 6B44     		add	r3, sp, r3
+ 309 00a4 03F8602C 		strb	r2, [r3, #-96]
+ 310 00a8 D3E7     		b	.L20
+ 311              	.L23:
+  59:componen/cdnet/utils/hex_dump.c ****     }
+  60:componen/cdnet/utils/hex_dump.c **** 
+  61:componen/cdnet/utils/hex_dump.c ****     // pad out last line
+  62:componen/cdnet/utils/hex_dump.c ****     while ((i % 16) != 0) {
+  63:componen/cdnet/utils/hex_dump.c ****         pos += sprintf(pbuf + pos, "   ");
+ 312              		.loc 1 63 9 is_stmt 1 view .LVU70
+ 313              		.loc 1 63 16 is_stmt 0 view .LVU71
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 8
+
+
+ 314 00aa 0F4B     		ldr	r3, .L26+16
+ 315 00ac 1868     		ldr	r0, [r3]
+ 316 00ae 05AB     		add	r3, sp, #20
+ 317 00b0 5851     		str	r0, [r3, r5]	@ unaligned
+ 318              		.loc 1 63 13 discriminator 1 view .LVU72
+ 319 00b2 0335     		adds	r5, r5, #3
+ 320              	.LVL22:
+  64:componen/cdnet/utils/hex_dump.c ****         i++;
+ 321              		.loc 1 64 9 is_stmt 1 view .LVU73
+ 322              		.loc 1 64 10 is_stmt 0 view .LVU74
+ 323 00b4 0134     		adds	r4, r4, #1
+ 324              	.LVL23:
+ 325              	.L22:
+  62:componen/cdnet/utils/hex_dump.c ****         pos += sprintf(pbuf + pos, "   ");
+ 326              		.loc 1 62 21 is_stmt 1 view .LVU75
+ 327 00b6 14F00F0F 		tst	r4, #15
+ 328 00ba F6D1     		bne	.L23
+  65:componen/cdnet/utils/hex_dump.c ****     }
+  66:componen/cdnet/utils/hex_dump.c ****     // print the final ascii field
+  67:componen/cdnet/utils/hex_dump.c ****     pos += sprintf(pbuf + pos, "  %s\n", sbuf);
+ 329              		.loc 1 67 5 view .LVU76
+ 330              		.loc 1 67 12 is_stmt 0 view .LVU77
+ 331 00bc 6A46     		mov	r2, sp
+ 332 00be 0849     		ldr	r1, .L26+8
+ 333 00c0 05AB     		add	r3, sp, #20
+ 334 00c2 5819     		adds	r0, r3, r5
+ 335 00c4 FFF7FEFF 		bl	sprintf
+ 336              	.LVL24:
+  68:componen/cdnet/utils/hex_dump.c ****     d_puts(pbuf);
+ 337              		.loc 1 68 5 is_stmt 1 view .LVU78
+ 338 00c8 05A9     		add	r1, sp, #20
+ 339 00ca 0648     		ldr	r0, .L26+12
+ 340 00cc FFF7FEFF 		bl	printf
+ 341              	.LVL25:
+ 342              	.L14:
+  69:componen/cdnet/utils/hex_dump.c **** }
+ 343              		.loc 1 69 1 is_stmt 0 view .LVU79
+ 344 00d0 18B0     		add	sp, sp, #96
+ 345              	.LCFI3:
+ 346              		.cfi_def_cfa_offset 24
+ 347              		@ sp needed
+ 348 00d2 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 349              	.LVL26:
+ 350              	.L27:
+ 351              		.loc 1 69 1 view .LVU80
+ 352 00d6 00BF     		.align	2
+ 353              	.L26:
+ 354 00d8 0C000000 		.word	.LC5
+ 355 00dc 00000000 		.word	.LC0
+ 356 00e0 00000000 		.word	.LC3
+ 357 00e4 08000000 		.word	.LC4
+ 358 00e8 14000000 		.word	.LC6
+ 359              		.cfi_endproc
+ 360              	.LFE356:
+ 362              		.text
+ 363              	.Letext0:
+ 364              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 9
+
+
+ 365              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 366              		.file 4 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 hex_dump.c
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:21     .rodata.hex_dump_small.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:31     .text.hex_dump_small:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:37     .text.hex_dump_small:00000000 hex_dump_small
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:144    .text.hex_dump_small:00000054 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:151    .rodata.hex_dump.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:164    .text.hex_dump:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:170    .text.hex_dump:00000000 hex_dump
+C:\Users\ADMINI~1\AppData\Local\Temp\cc7Bpsty.s:354    .text.hex_dump:000000d8 $d
+
+UNDEFINED SYMBOLS
+sprintf
+printf

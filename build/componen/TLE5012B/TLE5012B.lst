@@ -1,0 +1,1527 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"TLE5012B.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/TLE5012B/TLE5012B.c"
+  20              		.section	.text.TLE5012B_GetLoopHz,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	TLE5012B_GetLoopHz:
+  27              	.LFB329:
+   1:componen/TLE5012B/TLE5012B.c **** #include "TLE5012B.h"
+   2:componen/TLE5012B/TLE5012B.c **** 
+   3:componen/TLE5012B/TLE5012B.c **** #include "spi.h"
+   4:componen/TLE5012B/TLE5012B.c **** #include "tim.h"
+   5:componen/TLE5012B/TLE5012B.c **** 
+   6:componen/TLE5012B/TLE5012B.c **** #define SEN_CNT 2U
+   7:componen/TLE5012B/TLE5012B.c **** #define TLE5012B_SPEED_WIN 5U
+   8:componen/TLE5012B/TLE5012B.c **** 
+   9:componen/TLE5012B/TLE5012B.c **** static uint16_t gpo_tx_val = SEN_CS_Pin;
+  10:componen/TLE5012B/TLE5012B.c **** static volatile uint16_t sen_rx_val[SEN_CNT] = {0};
+  11:componen/TLE5012B/TLE5012B.c **** static uint16_t sen_tx_val[SEN_CNT] = {0x8021, 0};
+  12:componen/TLE5012B/TLE5012B.c **** static uint16_t g_pos_rec[TLE5012B_SPEED_WIN];
+  13:componen/TLE5012B/TLE5012B.c **** static int32_t g_pos_tmp[TLE5012B_SPEED_WIN];
+  14:componen/TLE5012B/TLE5012B.c **** static int32_t g_speed_rec[TLE5012B_SPEED_WIN];
+  15:componen/TLE5012B/TLE5012B.c **** static uint16_t g_pos_avg;
+  16:componen/TLE5012B/TLE5012B.c **** static int32_t g_speed_cps;
+  17:componen/TLE5012B/TLE5012B.c **** static uint8_t g_speed_ready;
+  18:componen/TLE5012B/TLE5012B.c **** static volatile uint32_t g_dma_late_count;
+  19:componen/TLE5012B/TLE5012B.c **** static volatile uint16_t g_dma_late_used_raw;
+  20:componen/TLE5012B/TLE5012B.c **** static volatile uint16_t g_dma_late_observed_raw;
+  21:componen/TLE5012B/TLE5012B.c **** 
+  22:componen/TLE5012B/TLE5012B.c **** static uint32_t TLE5012B_GetLoopHz(void)
+  23:componen/TLE5012B/TLE5012B.c **** {
+  28              		.loc 1 23 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+  24:componen/TLE5012B/TLE5012B.c ****     uint32_t period = __HAL_TIM_GET_AUTORELOAD(&htim1);
+  33              		.loc 1 24 5 view .LVU1
+  34              		.loc 1 24 23 is_stmt 0 view .LVU2
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 2
+
+
+  35 0000 064B     		ldr	r3, .L5
+  36 0002 1B68     		ldr	r3, [r3]
+  37              		.loc 1 24 14 view .LVU3
+  38 0004 D86A     		ldr	r0, [r3, #44]
+  39              	.LVL0:
+  25:componen/TLE5012B/TLE5012B.c ****     if (period == 0U)
+  40              		.loc 1 25 5 is_stmt 1 view .LVU4
+  41              		.loc 1 25 8 is_stmt 0 view .LVU5
+  42 0006 18B1     		cbz	r0, .L3
+  26:componen/TLE5012B/TLE5012B.c ****     {
+  27:componen/TLE5012B/TLE5012B.c ****         period = 1U;
+  28:componen/TLE5012B/TLE5012B.c ****     }
+  29:componen/TLE5012B/TLE5012B.c ****     period *= 2U;
+  43              		.loc 1 29 5 is_stmt 1 view .LVU6
+  44              	.LVL1:
+  30:componen/TLE5012B/TLE5012B.c ****     if (period == 0U)
+  45              		.loc 1 30 5 view .LVU7
+  46              		.loc 1 30 8 is_stmt 0 view .LVU8
+  47 0008 4000     		lsls	r0, r0, #1
+  48              	.LVL2:
+  49              		.loc 1 30 8 view .LVU9
+  50 000a 02D1     		bne	.L2
+  31:componen/TLE5012B/TLE5012B.c ****     {
+  32:componen/TLE5012B/TLE5012B.c ****         period = 1U;
+  51              		.loc 1 32 16 view .LVU10
+  52 000c 0120     		movs	r0, #1
+  53              	.LVL3:
+  54              		.loc 1 32 16 view .LVU11
+  55 000e 00E0     		b	.L2
+  56              	.LVL4:
+  57              	.L3:
+  29:componen/TLE5012B/TLE5012B.c ****     if (period == 0U)
+  58              		.loc 1 29 12 view .LVU12
+  59 0010 0220     		movs	r0, #2
+  60              	.LVL5:
+  61              	.L2:
+  33:componen/TLE5012B/TLE5012B.c ****     }
+  34:componen/TLE5012B/TLE5012B.c ****     return 170000000U / period;
+  62              		.loc 1 34 5 is_stmt 1 view .LVU13
+  35:componen/TLE5012B/TLE5012B.c **** }
+  63              		.loc 1 35 1 is_stmt 0 view .LVU14
+  64 0012 034B     		ldr	r3, .L5+4
+  65 0014 B3FBF0F0 		udiv	r0, r3, r0
+  66              	.LVL6:
+  67              		.loc 1 35 1 view .LVU15
+  68 0018 7047     		bx	lr
+  69              	.L6:
+  70 001a 00BF     		.align	2
+  71              	.L5:
+  72 001c 00000000 		.word	htim1
+  73 0020 80FE210A 		.word	170000000
+  74              		.cfi_endproc
+  75              	.LFE329:
+  77              		.section	.text.TLE5012B_Init,"ax",%progbits
+  78              		.align	1
+  79              		.global	TLE5012B_Init
+  80              		.syntax unified
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 3
+
+
+  81              		.thumb
+  82              		.thumb_func
+  84              	TLE5012B_Init:
+  85              	.LFB330:
+  36:componen/TLE5012B/TLE5012B.c **** 
+  37:componen/TLE5012B/TLE5012B.c **** void TLE5012B_Init(void)
+  38:componen/TLE5012B/TLE5012B.c **** {
+  86              		.loc 1 38 1 is_stmt 1 view -0
+  87              		.cfi_startproc
+  88              		@ args = 0, pretend = 0, frame = 0
+  89              		@ frame_needed = 0, uses_anonymous_args = 0
+  90 0000 08B5     		push	{r3, lr}
+  91              	.LCFI0:
+  92              		.cfi_def_cfa_offset 8
+  93              		.cfi_offset 3, -8
+  94              		.cfi_offset 14, -4
+  39:componen/TLE5012B/TLE5012B.c ****     HAL_GPIO_WritePin(SEN_CS_GPIO_Port, SEN_CS_Pin, GPIO_PIN_SET);
+  95              		.loc 1 39 5 view .LVU17
+  96 0002 0122     		movs	r2, #1
+  97 0004 1021     		movs	r1, #16
+  98 0006 4FF09040 		mov	r0, #1207959552
+  99 000a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 100              	.LVL7:
+  40:componen/TLE5012B/TLE5012B.c **** 
+  41:componen/TLE5012B/TLE5012B.c ****     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_4, 300);
+ 101              		.loc 1 41 5 view .LVU18
+ 102 000e 0A4B     		ldr	r3, .L9
+ 103 0010 1B68     		ldr	r3, [r3]
+ 104 0012 4FF49672 		mov	r2, #300
+ 105 0016 1A64     		str	r2, [r3, #64]
+  42:componen/TLE5012B/TLE5012B.c ****     __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_5, 190);
+ 106              		.loc 1 42 5 view .LVU19
+ 107 0018 BE22     		movs	r2, #190
+ 108 001a 9A64     		str	r2, [r3, #72]
+  43:componen/TLE5012B/TLE5012B.c **** 
+  44:componen/TLE5012B/TLE5012B.c **** #if TLE5012B_USE_DMA_SAMPLING
+  45:componen/TLE5012B/TLE5012B.c ****     HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
+  46:componen/TLE5012B/TLE5012B.c ****     __HAL_TIM_CLEAR_FLAG(&htim1, TIM_FLAG_CC4);
+  47:componen/TLE5012B/TLE5012B.c ****     __HAL_TIM_ENABLE_IT(&htim1, TIM_IT_CC4);
+  48:componen/TLE5012B/TLE5012B.c **** 
+  49:componen/TLE5012B/TLE5012B.c ****     HAL_DMA_Start(htim1.hdma[TIM_DMA_ID_CC4], (uint32_t)&gpo_tx_val,
+  50:componen/TLE5012B/TLE5012B.c ****                   (uint32_t)&SEN_CS_GPIO_Port->BRR, 1);
+  51:componen/TLE5012B/TLE5012B.c ****     __HAL_TIM_ENABLE_DMA(&htim1, TIM_DMA_CC4);
+  52:componen/TLE5012B/TLE5012B.c **** 
+  53:componen/TLE5012B/TLE5012B.c ****     SET_BIT(hspi1.Instance->CR2, SPI_CR2_RXDMAEN);
+  54:componen/TLE5012B/TLE5012B.c ****     SET_BIT(hspi1.Instance->CR2, SPI_CR2_TXDMAEN);
+  55:componen/TLE5012B/TLE5012B.c ****     TLE5012B_PrepareDma();
+  56:componen/TLE5012B/TLE5012B.c ****     __HAL_SPI_ENABLE(&hspi1);
+  57:componen/TLE5012B/TLE5012B.c **** 
+  58:componen/TLE5012B/TLE5012B.c ****     HAL_NVIC_SetPriority(TIM1_CC_IRQn, 0, 0);
+  59:componen/TLE5012B/TLE5012B.c ****     HAL_NVIC_EnableIRQ(TIM1_CC_IRQn);
+  60:componen/TLE5012B/TLE5012B.c **** #endif
+  61:componen/TLE5012B/TLE5012B.c **** 
+  62:componen/TLE5012B/TLE5012B.c ****     g_speed_ready = 0U;
+ 109              		.loc 1 62 5 view .LVU20
+ 110              		.loc 1 62 19 is_stmt 0 view .LVU21
+ 111 001c 0023     		movs	r3, #0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 4
+
+
+ 112 001e 074A     		ldr	r2, .L9+4
+ 113 0020 1370     		strb	r3, [r2]
+  63:componen/TLE5012B/TLE5012B.c ****     g_speed_cps = 0;
+ 114              		.loc 1 63 5 is_stmt 1 view .LVU22
+ 115              		.loc 1 63 17 is_stmt 0 view .LVU23
+ 116 0022 074A     		ldr	r2, .L9+8
+ 117 0024 1360     		str	r3, [r2]
+  64:componen/TLE5012B/TLE5012B.c ****     g_pos_avg = 0U;
+ 118              		.loc 1 64 5 is_stmt 1 view .LVU24
+ 119              		.loc 1 64 15 is_stmt 0 view .LVU25
+ 120 0026 074A     		ldr	r2, .L9+12
+ 121 0028 1380     		strh	r3, [r2]	@ movhi
+  65:componen/TLE5012B/TLE5012B.c ****     g_dma_late_count = 0U;
+ 122              		.loc 1 65 5 is_stmt 1 view .LVU26
+ 123              		.loc 1 65 22 is_stmt 0 view .LVU27
+ 124 002a 074A     		ldr	r2, .L9+16
+ 125 002c 1360     		str	r3, [r2]
+  66:componen/TLE5012B/TLE5012B.c ****     g_dma_late_used_raw = 0U;
+ 126              		.loc 1 66 5 is_stmt 1 view .LVU28
+ 127              		.loc 1 66 25 is_stmt 0 view .LVU29
+ 128 002e 074A     		ldr	r2, .L9+20
+ 129 0030 1380     		strh	r3, [r2]	@ movhi
+  67:componen/TLE5012B/TLE5012B.c ****     g_dma_late_observed_raw = 0U;
+ 130              		.loc 1 67 5 is_stmt 1 view .LVU30
+ 131              		.loc 1 67 29 is_stmt 0 view .LVU31
+ 132 0032 074A     		ldr	r2, .L9+24
+ 133 0034 1380     		strh	r3, [r2]	@ movhi
+  68:componen/TLE5012B/TLE5012B.c **** }
+ 134              		.loc 1 68 1 view .LVU32
+ 135 0036 08BD     		pop	{r3, pc}
+ 136              	.L10:
+ 137              		.align	2
+ 138              	.L9:
+ 139 0038 00000000 		.word	htim1
+ 140 003c 00000000 		.word	g_speed_ready
+ 141 0040 00000000 		.word	g_speed_cps
+ 142 0044 00000000 		.word	g_pos_avg
+ 143 0048 00000000 		.word	g_dma_late_count
+ 144 004c 00000000 		.word	g_dma_late_used_raw
+ 145 0050 00000000 		.word	g_dma_late_observed_raw
+ 146              		.cfi_endproc
+ 147              	.LFE330:
+ 149              		.section	.text.TLE5012B_PrepareDma,"ax",%progbits
+ 150              		.align	1
+ 151              		.global	TLE5012B_PrepareDma
+ 152              		.syntax unified
+ 153              		.thumb
+ 154              		.thumb_func
+ 156              	TLE5012B_PrepareDma:
+ 157              	.LFB331:
+  69:componen/TLE5012B/TLE5012B.c **** 
+  70:componen/TLE5012B/TLE5012B.c **** void TLE5012B_PrepareDma(void)
+  71:componen/TLE5012B/TLE5012B.c **** {
+ 158              		.loc 1 71 1 is_stmt 1 view -0
+ 159              		.cfi_startproc
+ 160              		@ args = 0, pretend = 0, frame = 0
+ 161              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 5
+
+
+ 162              		@ link register save eliminated.
+  72:componen/TLE5012B/TLE5012B.c ****     __HAL_DMA_DISABLE(hspi1.hdmarx);
+ 163              		.loc 1 72 5 view .LVU34
+ 164 0000 164B     		ldr	r3, .L12
+ 165 0002 9A6D     		ldr	r2, [r3, #88]
+ 166 0004 1168     		ldr	r1, [r2]
+ 167 0006 0A68     		ldr	r2, [r1]
+ 168 0008 22F00102 		bic	r2, r2, #1
+ 169 000c 0A60     		str	r2, [r1]
+  73:componen/TLE5012B/TLE5012B.c ****     hspi1.hdmarx->Instance->CNDTR = SEN_CNT;
+ 170              		.loc 1 73 5 view .LVU35
+ 171              		.loc 1 73 10 is_stmt 0 view .LVU36
+ 172 000e 9A6D     		ldr	r2, [r3, #88]
+ 173              		.loc 1 73 17 view .LVU37
+ 174 0010 1268     		ldr	r2, [r2]
+ 175              		.loc 1 73 35 view .LVU38
+ 176 0012 0221     		movs	r1, #2
+ 177 0014 5160     		str	r1, [r2, #4]
+  74:componen/TLE5012B/TLE5012B.c ****     hspi1.hdmarx->Instance->CPAR = (uint32_t)&hspi1.Instance->DR;
+ 178              		.loc 1 74 5 is_stmt 1 view .LVU39
+ 179              		.loc 1 74 52 is_stmt 0 view .LVU40
+ 180 0016 1A68     		ldr	r2, [r3]
+ 181              		.loc 1 74 46 view .LVU41
+ 182 0018 0C32     		adds	r2, r2, #12
+ 183              		.loc 1 74 10 view .LVU42
+ 184 001a 986D     		ldr	r0, [r3, #88]
+ 185              		.loc 1 74 17 view .LVU43
+ 186 001c 0068     		ldr	r0, [r0]
+ 187              		.loc 1 74 34 view .LVU44
+ 188 001e 8260     		str	r2, [r0, #8]
+  75:componen/TLE5012B/TLE5012B.c ****     hspi1.hdmarx->Instance->CMAR = (uint32_t)sen_rx_val;
+ 189              		.loc 1 75 5 is_stmt 1 view .LVU45
+ 190              		.loc 1 75 10 is_stmt 0 view .LVU46
+ 191 0020 9A6D     		ldr	r2, [r3, #88]
+ 192              		.loc 1 75 17 view .LVU47
+ 193 0022 1268     		ldr	r2, [r2]
+ 194              		.loc 1 75 36 view .LVU48
+ 195 0024 0E48     		ldr	r0, .L12+4
+ 196              		.loc 1 75 34 view .LVU49
+ 197 0026 D060     		str	r0, [r2, #12]
+  76:componen/TLE5012B/TLE5012B.c ****     __HAL_DMA_ENABLE(hspi1.hdmarx);
+ 198              		.loc 1 76 5 is_stmt 1 view .LVU50
+ 199 0028 9A6D     		ldr	r2, [r3, #88]
+ 200 002a 1068     		ldr	r0, [r2]
+ 201 002c 0268     		ldr	r2, [r0]
+ 202 002e 42F00102 		orr	r2, r2, #1
+ 203 0032 0260     		str	r2, [r0]
+  77:componen/TLE5012B/TLE5012B.c **** 
+  78:componen/TLE5012B/TLE5012B.c ****     __HAL_DMA_DISABLE(hspi1.hdmatx);
+ 204              		.loc 1 78 5 view .LVU51
+ 205 0034 5A6D     		ldr	r2, [r3, #84]
+ 206 0036 1068     		ldr	r0, [r2]
+ 207 0038 0268     		ldr	r2, [r0]
+ 208 003a 22F00102 		bic	r2, r2, #1
+ 209 003e 0260     		str	r2, [r0]
+  79:componen/TLE5012B/TLE5012B.c ****     hspi1.hdmatx->Instance->CNDTR = SEN_CNT;
+ 210              		.loc 1 79 5 view .LVU52
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 6
+
+
+ 211              		.loc 1 79 10 is_stmt 0 view .LVU53
+ 212 0040 5A6D     		ldr	r2, [r3, #84]
+ 213              		.loc 1 79 17 view .LVU54
+ 214 0042 1268     		ldr	r2, [r2]
+ 215              		.loc 1 79 35 view .LVU55
+ 216 0044 5160     		str	r1, [r2, #4]
+  80:componen/TLE5012B/TLE5012B.c ****     hspi1.hdmatx->Instance->CPAR = (uint32_t)&hspi1.Instance->DR;
+ 217              		.loc 1 80 5 is_stmt 1 view .LVU56
+ 218              		.loc 1 80 52 is_stmt 0 view .LVU57
+ 219 0046 1A68     		ldr	r2, [r3]
+ 220              		.loc 1 80 46 view .LVU58
+ 221 0048 0C32     		adds	r2, r2, #12
+ 222              		.loc 1 80 10 view .LVU59
+ 223 004a 596D     		ldr	r1, [r3, #84]
+ 224              		.loc 1 80 17 view .LVU60
+ 225 004c 0968     		ldr	r1, [r1]
+ 226              		.loc 1 80 34 view .LVU61
+ 227 004e 8A60     		str	r2, [r1, #8]
+  81:componen/TLE5012B/TLE5012B.c ****     hspi1.hdmatx->Instance->CMAR = (uint32_t)sen_tx_val;
+ 228              		.loc 1 81 5 is_stmt 1 view .LVU62
+ 229              		.loc 1 81 10 is_stmt 0 view .LVU63
+ 230 0050 5B6D     		ldr	r3, [r3, #84]
+ 231              		.loc 1 81 17 view .LVU64
+ 232 0052 1B68     		ldr	r3, [r3]
+ 233              		.loc 1 81 36 view .LVU65
+ 234 0054 034A     		ldr	r2, .L12+8
+ 235              		.loc 1 81 34 view .LVU66
+ 236 0056 DA60     		str	r2, [r3, #12]
+  82:componen/TLE5012B/TLE5012B.c **** }
+ 237              		.loc 1 82 1 view .LVU67
+ 238 0058 7047     		bx	lr
+ 239              	.L13:
+ 240 005a 00BF     		.align	2
+ 241              	.L12:
+ 242 005c 00000000 		.word	hspi1
+ 243 0060 00000000 		.word	sen_rx_val
+ 244 0064 00000000 		.word	sen_tx_val
+ 245              		.cfi_endproc
+ 246              	.LFE331:
+ 248              		.section	.text.TLE5012B_ReadReg,"ax",%progbits
+ 249              		.align	1
+ 250              		.global	TLE5012B_ReadReg
+ 251              		.syntax unified
+ 252              		.thumb
+ 253              		.thumb_func
+ 255              	TLE5012B_ReadReg:
+ 256              	.LVL8:
+ 257              	.LFB332:
+  83:componen/TLE5012B/TLE5012B.c **** 
+  84:componen/TLE5012B/TLE5012B.c **** uint16_t TLE5012B_ReadReg(uint8_t addr)
+  85:componen/TLE5012B/TLE5012B.c **** {
+ 258              		.loc 1 85 1 is_stmt 1 view -0
+ 259              		.cfi_startproc
+ 260              		@ args = 0, pretend = 0, frame = 8
+ 261              		@ frame_needed = 0, uses_anonymous_args = 0
+ 262              		.loc 1 85 1 is_stmt 0 view .LVU69
+ 263 0000 10B5     		push	{r4, lr}
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 7
+
+
+ 264              	.LCFI1:
+ 265              		.cfi_def_cfa_offset 8
+ 266              		.cfi_offset 4, -8
+ 267              		.cfi_offset 14, -4
+ 268 0002 82B0     		sub	sp, sp, #8
+ 269              	.LCFI2:
+ 270              		.cfi_def_cfa_offset 16
+  86:componen/TLE5012B/TLE5012B.c ****     uint16_t buf[2];
+ 271              		.loc 1 86 5 is_stmt 1 view .LVU70
+  87:componen/TLE5012B/TLE5012B.c ****     buf[0] = 0x8001U | ((uint16_t)addr << 4);
+ 272              		.loc 1 87 5 view .LVU71
+ 273              		.loc 1 87 22 is_stmt 0 view .LVU72
+ 274 0004 48F20103 		movw	r3, #32769
+ 275 0008 43EA0013 		orr	r3, r3, r0, lsl #4
+ 276              		.loc 1 87 12 view .LVU73
+ 277 000c ADF80430 		strh	r3, [sp, #4]	@ movhi
+  88:componen/TLE5012B/TLE5012B.c **** 
+  89:componen/TLE5012B/TLE5012B.c ****     HAL_GPIO_WritePin(SEN_CS_GPIO_Port, SEN_CS_Pin, GPIO_PIN_RESET);
+ 278              		.loc 1 89 5 is_stmt 1 view .LVU74
+ 279 0010 0022     		movs	r2, #0
+ 280 0012 1021     		movs	r1, #16
+ 281 0014 4FF09040 		mov	r0, #1207959552
+ 282              	.LVL9:
+ 283              		.loc 1 89 5 is_stmt 0 view .LVU75
+ 284 0018 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 285              	.LVL10:
+  90:componen/TLE5012B/TLE5012B.c ****     HAL_SPI_Transmit(&hspi1, (uint8_t *)buf, 1, HAL_MAX_DELAY);
+ 286              		.loc 1 90 5 is_stmt 1 view .LVU76
+ 287 001c 0C4C     		ldr	r4, .L16
+ 288 001e 4FF0FF33 		mov	r3, #-1
+ 289 0022 0122     		movs	r2, #1
+ 290 0024 01A9     		add	r1, sp, #4
+ 291 0026 2046     		mov	r0, r4
+ 292 0028 FFF7FEFF 		bl	HAL_SPI_Transmit
+ 293              	.LVL11:
+  91:componen/TLE5012B/TLE5012B.c ****     HAL_SPI_Receive(&hspi1, (uint8_t *)buf, 1, HAL_MAX_DELAY);
+ 294              		.loc 1 91 5 view .LVU77
+ 295 002c 4FF0FF33 		mov	r3, #-1
+ 296 0030 0122     		movs	r2, #1
+ 297 0032 01A9     		add	r1, sp, #4
+ 298 0034 2046     		mov	r0, r4
+ 299 0036 FFF7FEFF 		bl	HAL_SPI_Receive
+ 300              	.LVL12:
+  92:componen/TLE5012B/TLE5012B.c ****     HAL_GPIO_WritePin(SEN_CS_GPIO_Port, SEN_CS_Pin, GPIO_PIN_SET);
+ 301              		.loc 1 92 5 view .LVU78
+ 302 003a 0122     		movs	r2, #1
+ 303 003c 1021     		movs	r1, #16
+ 304 003e 4FF09040 		mov	r0, #1207959552
+ 305 0042 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 306              	.LVL13:
+  93:componen/TLE5012B/TLE5012B.c **** 
+  94:componen/TLE5012B/TLE5012B.c ****     return buf[0];
+ 307              		.loc 1 94 5 view .LVU79
+  95:componen/TLE5012B/TLE5012B.c **** }
+ 308              		.loc 1 95 1 is_stmt 0 view .LVU80
+ 309 0046 BDF80400 		ldrh	r0, [sp, #4]
+ 310 004a 02B0     		add	sp, sp, #8
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 8
+
+
+ 311              	.LCFI3:
+ 312              		.cfi_def_cfa_offset 8
+ 313              		@ sp needed
+ 314 004c 10BD     		pop	{r4, pc}
+ 315              	.L17:
+ 316 004e 00BF     		.align	2
+ 317              	.L16:
+ 318 0050 00000000 		.word	hspi1
+ 319              		.cfi_endproc
+ 320              	.LFE332:
+ 322              		.section	.text.TLE5012B_WriteReg,"ax",%progbits
+ 323              		.align	1
+ 324              		.global	TLE5012B_WriteReg
+ 325              		.syntax unified
+ 326              		.thumb
+ 327              		.thumb_func
+ 329              	TLE5012B_WriteReg:
+ 330              	.LVL14:
+ 331              	.LFB333:
+  96:componen/TLE5012B/TLE5012B.c **** 
+  97:componen/TLE5012B/TLE5012B.c **** void TLE5012B_WriteReg(uint8_t addr, uint16_t value)
+  98:componen/TLE5012B/TLE5012B.c **** {
+ 332              		.loc 1 98 1 is_stmt 1 view -0
+ 333              		.cfi_startproc
+ 334              		@ args = 0, pretend = 0, frame = 8
+ 335              		@ frame_needed = 0, uses_anonymous_args = 0
+ 336              		.loc 1 98 1 is_stmt 0 view .LVU82
+ 337 0000 00B5     		push	{lr}
+ 338              	.LCFI4:
+ 339              		.cfi_def_cfa_offset 4
+ 340              		.cfi_offset 14, -4
+ 341 0002 83B0     		sub	sp, sp, #12
+ 342              	.LCFI5:
+ 343              		.cfi_def_cfa_offset 16
+  99:componen/TLE5012B/TLE5012B.c ****     uint16_t buf[2];
+ 344              		.loc 1 99 5 is_stmt 1 view .LVU83
+ 100:componen/TLE5012B/TLE5012B.c ****     buf[0] = 0x0001U | ((uint16_t)addr << 4);
+ 345              		.loc 1 100 5 view .LVU84
+ 346              		.loc 1 100 40 is_stmt 0 view .LVU85
+ 347 0004 0001     		lsls	r0, r0, #4
+ 348              	.LVL15:
+ 349              		.loc 1 100 22 view .LVU86
+ 350 0006 40F00100 		orr	r0, r0, #1
+ 351              		.loc 1 100 12 view .LVU87
+ 352 000a ADF80400 		strh	r0, [sp, #4]	@ movhi
+ 101:componen/TLE5012B/TLE5012B.c ****     buf[1] = value;
+ 353              		.loc 1 101 5 is_stmt 1 view .LVU88
+ 354              		.loc 1 101 12 is_stmt 0 view .LVU89
+ 355 000e ADF80610 		strh	r1, [sp, #6]	@ movhi
+ 102:componen/TLE5012B/TLE5012B.c **** 
+ 103:componen/TLE5012B/TLE5012B.c ****     HAL_GPIO_WritePin(SEN_CS_GPIO_Port, SEN_CS_Pin, GPIO_PIN_RESET);
+ 356              		.loc 1 103 5 is_stmt 1 view .LVU90
+ 357 0012 0022     		movs	r2, #0
+ 358 0014 1021     		movs	r1, #16
+ 359              	.LVL16:
+ 360              		.loc 1 103 5 is_stmt 0 view .LVU91
+ 361 0016 4FF09040 		mov	r0, #1207959552
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 9
+
+
+ 362 001a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 363              	.LVL17:
+ 104:componen/TLE5012B/TLE5012B.c ****     HAL_SPI_Transmit(&hspi1, (uint8_t *)buf, 2, HAL_MAX_DELAY);
+ 364              		.loc 1 104 5 is_stmt 1 view .LVU92
+ 365 001e 4FF0FF33 		mov	r3, #-1
+ 366 0022 0222     		movs	r2, #2
+ 367 0024 01A9     		add	r1, sp, #4
+ 368 0026 0648     		ldr	r0, .L20
+ 369 0028 FFF7FEFF 		bl	HAL_SPI_Transmit
+ 370              	.LVL18:
+ 105:componen/TLE5012B/TLE5012B.c ****     HAL_GPIO_WritePin(SEN_CS_GPIO_Port, SEN_CS_Pin, GPIO_PIN_SET);
+ 371              		.loc 1 105 5 view .LVU93
+ 372 002c 0122     		movs	r2, #1
+ 373 002e 1021     		movs	r1, #16
+ 374 0030 4FF09040 		mov	r0, #1207959552
+ 375 0034 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 376              	.LVL19:
+ 106:componen/TLE5012B/TLE5012B.c **** }
+ 377              		.loc 1 106 1 is_stmt 0 view .LVU94
+ 378 0038 03B0     		add	sp, sp, #12
+ 379              	.LCFI6:
+ 380              		.cfi_def_cfa_offset 4
+ 381              		@ sp needed
+ 382 003a 5DF804FB 		ldr	pc, [sp], #4
+ 383              	.L21:
+ 384 003e 00BF     		.align	2
+ 385              	.L20:
+ 386 0040 00000000 		.word	hspi1
+ 387              		.cfi_endproc
+ 388              	.LFE333:
+ 390              		.section	.text.TLE5012B_ReadAngleRaw,"ax",%progbits
+ 391              		.align	1
+ 392              		.global	TLE5012B_ReadAngleRaw
+ 393              		.syntax unified
+ 394              		.thumb
+ 395              		.thumb_func
+ 397              	TLE5012B_ReadAngleRaw:
+ 398              	.LFB334:
+ 107:componen/TLE5012B/TLE5012B.c **** 
+ 108:componen/TLE5012B/TLE5012B.c **** uint16_t TLE5012B_ReadAngleRaw(void)
+ 109:componen/TLE5012B/TLE5012B.c **** {
+ 399              		.loc 1 109 1 is_stmt 1 view -0
+ 400              		.cfi_startproc
+ 401              		@ args = 0, pretend = 0, frame = 0
+ 402              		@ frame_needed = 0, uses_anonymous_args = 0
+ 403              		@ link register save eliminated.
+ 110:componen/TLE5012B/TLE5012B.c ****     uint16_t raw = (uint16_t)(sen_rx_val[1] << 1);
+ 404              		.loc 1 110 5 view .LVU96
+ 405              		.loc 1 110 41 is_stmt 0 view .LVU97
+ 406 0000 044B     		ldr	r3, .L23
+ 407 0002 5888     		ldrh	r0, [r3, #2]
+ 408 0004 80B2     		uxth	r0, r0
+ 409              		.loc 1 110 14 view .LVU98
+ 410 0006 4000     		lsls	r0, r0, #1
+ 411 0008 80B2     		uxth	r0, r0
+ 412              	.LVL20:
+ 111:componen/TLE5012B/TLE5012B.c ****     return (uint16_t)(0xFFFFU - raw);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 10
+
+
+ 413              		.loc 1 111 5 is_stmt 1 view .LVU99
+ 112:componen/TLE5012B/TLE5012B.c **** }
+ 414              		.loc 1 112 1 is_stmt 0 view .LVU100
+ 415 000a 80F47F40 		eor	r0, r0, #65280
+ 416              	.LVL21:
+ 417              		.loc 1 112 1 view .LVU101
+ 418 000e 80F0FF00 		eor	r0, r0, #255
+ 419              	.LVL22:
+ 420              		.loc 1 112 1 view .LVU102
+ 421 0012 7047     		bx	lr
+ 422              	.L24:
+ 423              		.align	2
+ 424              	.L23:
+ 425 0014 00000000 		.word	sen_rx_val
+ 426              		.cfi_endproc
+ 427              	.LFE334:
+ 429              		.section	.text.TLE5012B_ReadAngleRawBlocking,"ax",%progbits
+ 430              		.align	1
+ 431              		.global	TLE5012B_ReadAngleRawBlocking
+ 432              		.syntax unified
+ 433              		.thumb
+ 434              		.thumb_func
+ 436              	TLE5012B_ReadAngleRawBlocking:
+ 437              	.LFB335:
+ 113:componen/TLE5012B/TLE5012B.c **** 
+ 114:componen/TLE5012B/TLE5012B.c **** uint16_t TLE5012B_ReadAngleRawBlocking(void)
+ 115:componen/TLE5012B/TLE5012B.c **** {
+ 438              		.loc 1 115 1 is_stmt 1 view -0
+ 439              		.cfi_startproc
+ 440              		@ args = 0, pretend = 0, frame = 0
+ 441              		@ frame_needed = 0, uses_anonymous_args = 0
+ 442 0000 08B5     		push	{r3, lr}
+ 443              	.LCFI7:
+ 444              		.cfi_def_cfa_offset 8
+ 445              		.cfi_offset 3, -8
+ 446              		.cfi_offset 14, -4
+ 116:componen/TLE5012B/TLE5012B.c ****     uint16_t raw = (uint16_t)(TLE5012B_ReadReg(0x02U) << 1);
+ 447              		.loc 1 116 5 view .LVU104
+ 448              		.loc 1 116 31 is_stmt 0 view .LVU105
+ 449 0002 0220     		movs	r0, #2
+ 450 0004 FFF7FEFF 		bl	TLE5012B_ReadReg
+ 451              	.LVL23:
+ 452              		.loc 1 116 14 discriminator 1 view .LVU106
+ 453 0008 4000     		lsls	r0, r0, #1
+ 454 000a 80B2     		uxth	r0, r0
+ 455              	.LVL24:
+ 117:componen/TLE5012B/TLE5012B.c ****     return (uint16_t)(0xFFFFU - raw);
+ 456              		.loc 1 117 5 is_stmt 1 view .LVU107
+ 118:componen/TLE5012B/TLE5012B.c **** }
+ 457              		.loc 1 118 1 is_stmt 0 view .LVU108
+ 458 000c 80F47F40 		eor	r0, r0, #65280
+ 459              	.LVL25:
+ 460              		.loc 1 118 1 view .LVU109
+ 461 0010 80F0FF00 		eor	r0, r0, #255
+ 462              	.LVL26:
+ 463              		.loc 1 118 1 view .LVU110
+ 464 0014 08BD     		pop	{r3, pc}
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 11
+
+
+ 465              		.cfi_endproc
+ 466              	.LFE335:
+ 468              		.section	.text.TLE5012B_RecordDmaLate,"ax",%progbits
+ 469              		.align	1
+ 470              		.global	TLE5012B_RecordDmaLate
+ 471              		.syntax unified
+ 472              		.thumb
+ 473              		.thumb_func
+ 475              	TLE5012B_RecordDmaLate:
+ 476              	.LVL27:
+ 477              	.LFB336:
+ 119:componen/TLE5012B/TLE5012B.c **** 
+ 120:componen/TLE5012B/TLE5012B.c **** void TLE5012B_RecordDmaLate(uint16_t used_raw, uint16_t observed_raw)
+ 121:componen/TLE5012B/TLE5012B.c **** {
+ 478              		.loc 1 121 1 is_stmt 1 view -0
+ 479              		.cfi_startproc
+ 480              		@ args = 0, pretend = 0, frame = 0
+ 481              		@ frame_needed = 0, uses_anonymous_args = 0
+ 482              		@ link register save eliminated.
+ 122:componen/TLE5012B/TLE5012B.c ****     g_dma_late_count++;
+ 483              		.loc 1 122 5 view .LVU112
+ 484              		.loc 1 122 21 is_stmt 0 view .LVU113
+ 485 0000 044A     		ldr	r2, .L28
+ 486 0002 1368     		ldr	r3, [r2]
+ 487 0004 0133     		adds	r3, r3, #1
+ 488 0006 1360     		str	r3, [r2]
+ 123:componen/TLE5012B/TLE5012B.c ****     g_dma_late_used_raw = used_raw;
+ 489              		.loc 1 123 5 is_stmt 1 view .LVU114
+ 490              		.loc 1 123 25 is_stmt 0 view .LVU115
+ 491 0008 034B     		ldr	r3, .L28+4
+ 492 000a 1880     		strh	r0, [r3]	@ movhi
+ 124:componen/TLE5012B/TLE5012B.c ****     g_dma_late_observed_raw = observed_raw;
+ 493              		.loc 1 124 5 is_stmt 1 view .LVU116
+ 494              		.loc 1 124 29 is_stmt 0 view .LVU117
+ 495 000c 034B     		ldr	r3, .L28+8
+ 496 000e 1980     		strh	r1, [r3]	@ movhi
+ 125:componen/TLE5012B/TLE5012B.c **** }
+ 497              		.loc 1 125 1 view .LVU118
+ 498 0010 7047     		bx	lr
+ 499              	.L29:
+ 500 0012 00BF     		.align	2
+ 501              	.L28:
+ 502 0014 00000000 		.word	g_dma_late_count
+ 503 0018 00000000 		.word	g_dma_late_used_raw
+ 504 001c 00000000 		.word	g_dma_late_observed_raw
+ 505              		.cfi_endproc
+ 506              	.LFE336:
+ 508              		.section	.text.TLE5012B_UpdateSpeed,"ax",%progbits
+ 509              		.align	1
+ 510              		.global	TLE5012B_UpdateSpeed
+ 511              		.syntax unified
+ 512              		.thumb
+ 513              		.thumb_func
+ 515              	TLE5012B_UpdateSpeed:
+ 516              	.LVL28:
+ 517              	.LFB337:
+ 126:componen/TLE5012B/TLE5012B.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 12
+
+
+ 127:componen/TLE5012B/TLE5012B.c **** void TLE5012B_UpdateSpeed(uint16_t angle_raw)
+ 128:componen/TLE5012B/TLE5012B.c **** {
+ 518              		.loc 1 128 1 is_stmt 1 view -0
+ 519              		.cfi_startproc
+ 520              		@ args = 0, pretend = 0, frame = 0
+ 521              		@ frame_needed = 0, uses_anonymous_args = 0
+ 129:componen/TLE5012B/TLE5012B.c ****     if (g_speed_ready == 0U)
+ 522              		.loc 1 129 5 view .LVU120
+ 523              		.loc 1 129 23 is_stmt 0 view .LVU121
+ 524 0000 4B4B     		ldr	r3, .L55
+ 525 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 526              		.loc 1 129 8 view .LVU122
+ 527 0004 13B1     		cbz	r3, .L46
+ 128:componen/TLE5012B/TLE5012B.c ****     if (g_speed_ready == 0U)
+ 528              		.loc 1 128 1 view .LVU123
+ 529 0006 10B5     		push	{r4, lr}
+ 530              	.LCFI8:
+ 531              		.cfi_def_cfa_offset 8
+ 532              		.cfi_offset 4, -8
+ 533              		.cfi_offset 14, -4
+ 534              	.LBB2:
+ 130:componen/TLE5012B/TLE5012B.c ****     {
+ 131:componen/TLE5012B/TLE5012B.c ****         for (uint32_t i = 0; i < TLE5012B_SPEED_WIN; i++)
+ 132:componen/TLE5012B/TLE5012B.c ****         {
+ 133:componen/TLE5012B/TLE5012B.c ****             g_pos_rec[i] = angle_raw;
+ 134:componen/TLE5012B/TLE5012B.c ****             g_speed_rec[i] = 0;
+ 135:componen/TLE5012B/TLE5012B.c ****         }
+ 136:componen/TLE5012B/TLE5012B.c ****         g_pos_avg = angle_raw;
+ 137:componen/TLE5012B/TLE5012B.c ****         g_speed_cps = 0;
+ 138:componen/TLE5012B/TLE5012B.c ****         g_speed_ready = 1U;
+ 139:componen/TLE5012B/TLE5012B.c ****         return;
+ 140:componen/TLE5012B/TLE5012B.c ****     }
+ 141:componen/TLE5012B/TLE5012B.c **** 
+ 142:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 535              		.loc 1 142 19 view .LVU124
+ 536 0008 0022     		movs	r2, #0
+ 537 000a 1AE0     		b	.L32
+ 538              	.L46:
+ 539              	.LCFI9:
+ 540              		.cfi_def_cfa_offset 0
+ 541              		.cfi_restore 4
+ 542              		.cfi_restore 14
+ 543              	.LBE2:
+ 544              	.LBB3:
+ 131:componen/TLE5012B/TLE5012B.c ****         {
+ 545              		.loc 1 131 23 view .LVU125
+ 546 000c 0023     		movs	r3, #0
+ 547              	.L31:
+ 548              	.LVL29:
+ 131:componen/TLE5012B/TLE5012B.c ****         {
+ 549              		.loc 1 131 32 is_stmt 1 discriminator 1 view .LVU126
+ 550 000e 042B     		cmp	r3, #4
+ 551 0010 08D8     		bhi	.L53
+ 133:componen/TLE5012B/TLE5012B.c ****             g_speed_rec[i] = 0;
+ 552              		.loc 1 133 13 view .LVU127
+ 133:componen/TLE5012B/TLE5012B.c ****             g_speed_rec[i] = 0;
+ 553              		.loc 1 133 26 is_stmt 0 view .LVU128
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 13
+
+
+ 554 0012 484A     		ldr	r2, .L55+4
+ 555 0014 22F81300 		strh	r0, [r2, r3, lsl #1]	@ movhi
+ 134:componen/TLE5012B/TLE5012B.c ****         }
+ 556              		.loc 1 134 13 is_stmt 1 view .LVU129
+ 134:componen/TLE5012B/TLE5012B.c ****         }
+ 557              		.loc 1 134 28 is_stmt 0 view .LVU130
+ 558 0018 474A     		ldr	r2, .L55+8
+ 559 001a 0021     		movs	r1, #0
+ 560 001c 42F82310 		str	r1, [r2, r3, lsl #2]
+ 131:componen/TLE5012B/TLE5012B.c ****         {
+ 561              		.loc 1 131 55 is_stmt 1 discriminator 3 view .LVU131
+ 562 0020 0133     		adds	r3, r3, #1
+ 563              	.LVL30:
+ 131:componen/TLE5012B/TLE5012B.c ****         {
+ 564              		.loc 1 131 55 is_stmt 0 discriminator 3 view .LVU132
+ 565 0022 F4E7     		b	.L31
+ 566              	.L53:
+ 131:componen/TLE5012B/TLE5012B.c ****         {
+ 567              		.loc 1 131 55 discriminator 3 view .LVU133
+ 568              	.LBE3:
+ 136:componen/TLE5012B/TLE5012B.c ****         g_speed_cps = 0;
+ 569              		.loc 1 136 9 is_stmt 1 view .LVU134
+ 136:componen/TLE5012B/TLE5012B.c ****         g_speed_cps = 0;
+ 570              		.loc 1 136 19 is_stmt 0 view .LVU135
+ 571 0024 454B     		ldr	r3, .L55+12
+ 572              	.LVL31:
+ 136:componen/TLE5012B/TLE5012B.c ****         g_speed_cps = 0;
+ 573              		.loc 1 136 19 view .LVU136
+ 574 0026 1880     		strh	r0, [r3]	@ movhi
+ 137:componen/TLE5012B/TLE5012B.c ****         g_speed_ready = 1U;
+ 575              		.loc 1 137 9 is_stmt 1 view .LVU137
+ 137:componen/TLE5012B/TLE5012B.c ****         g_speed_ready = 1U;
+ 576              		.loc 1 137 21 is_stmt 0 view .LVU138
+ 577 0028 454B     		ldr	r3, .L55+16
+ 578 002a 0022     		movs	r2, #0
+ 579 002c 1A60     		str	r2, [r3]
+ 138:componen/TLE5012B/TLE5012B.c ****         return;
+ 580              		.loc 1 138 9 is_stmt 1 view .LVU139
+ 138:componen/TLE5012B/TLE5012B.c ****         return;
+ 581              		.loc 1 138 23 is_stmt 0 view .LVU140
+ 582 002e 404B     		ldr	r3, .L55
+ 583 0030 0122     		movs	r2, #1
+ 584 0032 1A70     		strb	r2, [r3]
+ 139:componen/TLE5012B/TLE5012B.c ****     }
+ 585              		.loc 1 139 9 is_stmt 1 view .LVU141
+ 586 0034 7047     		bx	lr
+ 587              	.LVL32:
+ 588              	.L35:
+ 589              	.LCFI10:
+ 590              		.cfi_def_cfa_offset 8
+ 591              		.cfi_offset 4, -8
+ 592              		.cfi_offset 14, -4
+ 593              	.LBB4:
+ 143:componen/TLE5012B/TLE5012B.c ****     {
+ 144:componen/TLE5012B/TLE5012B.c ****         g_pos_rec[i] = g_pos_rec[i + 1U];
+ 594              		.loc 1 144 9 view .LVU142
+ 595              		.loc 1 144 33 is_stmt 0 view .LVU143
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 14
+
+
+ 596 0036 3F49     		ldr	r1, .L55+4
+ 597 0038 31F813C0 		ldrh	ip, [r1, r3, lsl #1]
+ 598              		.loc 1 144 22 view .LVU144
+ 599 003c 21F812C0 		strh	ip, [r1, r2, lsl #1]	@ movhi
+ 142:componen/TLE5012B/TLE5012B.c ****     {
+ 600              		.loc 1 142 56 is_stmt 1 discriminator 3 view .LVU145
+ 601              	.LVL33:
+ 142:componen/TLE5012B/TLE5012B.c ****     {
+ 602              		.loc 1 142 56 is_stmt 0 discriminator 3 view .LVU146
+ 603 0040 1A46     		mov	r2, r3
+ 604              	.LVL34:
+ 605              	.L32:
+ 142:componen/TLE5012B/TLE5012B.c ****     {
+ 606              		.loc 1 142 33 is_stmt 1 discriminator 1 view .LVU147
+ 142:componen/TLE5012B/TLE5012B.c ****     {
+ 607              		.loc 1 142 28 is_stmt 0 discriminator 1 view .LVU148
+ 608 0042 531C     		adds	r3, r2, #1
+ 142:componen/TLE5012B/TLE5012B.c ****     {
+ 609              		.loc 1 142 33 discriminator 1 view .LVU149
+ 610 0044 042B     		cmp	r3, #4
+ 611 0046 F6D9     		bls	.L35
+ 612              	.LBE4:
+ 145:componen/TLE5012B/TLE5012B.c ****     }
+ 146:componen/TLE5012B/TLE5012B.c ****     g_pos_rec[TLE5012B_SPEED_WIN - 1U] = angle_raw;
+ 613              		.loc 1 146 5 is_stmt 1 view .LVU150
+ 614              		.loc 1 146 40 is_stmt 0 view .LVU151
+ 615 0048 3A4B     		ldr	r3, .L55+4
+ 616 004a 1881     		strh	r0, [r3, #8]	@ movhi
+ 147:componen/TLE5012B/TLE5012B.c **** 
+ 148:componen/TLE5012B/TLE5012B.c ****     g_pos_tmp[0] = g_pos_rec[0];
+ 617              		.loc 1 148 5 is_stmt 1 view .LVU152
+ 618              		.loc 1 148 29 is_stmt 0 view .LVU153
+ 619 004c 1C88     		ldrh	r4, [r3]
+ 620              		.loc 1 148 18 view .LVU154
+ 621 004e 3D4B     		ldr	r3, .L55+20
+ 622 0050 1C60     		str	r4, [r3]
+ 149:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 623              		.loc 1 149 5 is_stmt 1 view .LVU155
+ 624              	.LBB5:
+ 625              		.loc 1 149 10 view .LVU156
+ 626              	.LVL35:
+ 627              		.loc 1 149 19 is_stmt 0 view .LVU157
+ 628 0052 0023     		movs	r3, #0
+ 629              		.loc 1 149 5 view .LVU158
+ 630 0054 09E0     		b	.L36
+ 631              	.LVL36:
+ 632              	.L37:
+ 633              	.LBB6:
+ 150:componen/TLE5012B/TLE5012B.c ****     {
+ 151:componen/TLE5012B/TLE5012B.c ****         int16_t delta = (int16_t)(g_pos_rec[i + 1U] - g_pos_rec[0]);
+ 634              		.loc 1 151 9 is_stmt 1 view .LVU159
+ 635              		.loc 1 151 44 is_stmt 0 view .LVU160
+ 636 0056 374A     		ldr	r2, .L55+4
+ 637              		.loc 1 151 44 view .LVU161
+ 638 0058 32F81320 		ldrh	r2, [r2, r3, lsl #1]
+ 639              		.loc 1 151 53 view .LVU162
+ 640 005c 121B     		subs	r2, r2, r4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 15
+
+
+ 641              	.LVL37:
+ 152:componen/TLE5012B/TLE5012B.c ****         g_pos_tmp[i + 1U] = g_pos_tmp[0] + delta;
+ 642              		.loc 1 152 9 is_stmt 1 view .LVU163
+ 643              		.loc 1 152 38 is_stmt 0 view .LVU164
+ 644 005e 3949     		ldr	r1, .L55+20
+ 645 0060 0868     		ldr	r0, [r1]
+ 646              		.loc 1 152 42 view .LVU165
+ 647 0062 00FA82F2 		sxtah	r2, r0, r2
+ 648              	.LVL38:
+ 649              		.loc 1 152 27 view .LVU166
+ 650 0066 41F82320 		str	r2, [r1, r3, lsl #2]
+ 651              	.LBE6:
+ 149:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 652              		.loc 1 149 56 is_stmt 1 discriminator 3 view .LVU167
+ 653              	.LVL39:
+ 654              	.L36:
+ 149:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 655              		.loc 1 149 33 discriminator 1 view .LVU168
+ 149:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 656              		.loc 1 149 28 is_stmt 0 discriminator 1 view .LVU169
+ 657 006a 0133     		adds	r3, r3, #1
+ 658              	.LVL40:
+ 149:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 659              		.loc 1 149 33 discriminator 1 view .LVU170
+ 660 006c 042B     		cmp	r3, #4
+ 661 006e F2D9     		bls	.L37
+ 662              	.LBE5:
+ 153:componen/TLE5012B/TLE5012B.c ****     }
+ 154:componen/TLE5012B/TLE5012B.c **** 
+ 155:componen/TLE5012B/TLE5012B.c ****     int32_t pos_sum = 0;
+ 663              		.loc 1 155 5 is_stmt 1 view .LVU171
+ 664              	.LVL41:
+ 156:componen/TLE5012B/TLE5012B.c ****     int32_t pos_min = g_pos_tmp[0];
+ 665              		.loc 1 156 5 view .LVU172
+ 666              		.loc 1 156 13 is_stmt 0 view .LVU173
+ 667 0070 344B     		ldr	r3, .L55+20
+ 668              	.LVL42:
+ 669              		.loc 1 156 13 view .LVU174
+ 670 0072 1868     		ldr	r0, [r3]
+ 671              	.LVL43:
+ 157:componen/TLE5012B/TLE5012B.c ****     int32_t pos_max = g_pos_tmp[0];
+ 672              		.loc 1 157 5 is_stmt 1 view .LVU175
+ 158:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i < TLE5012B_SPEED_WIN; i++)
+ 673              		.loc 1 158 5 view .LVU176
+ 674              	.LBB7:
+ 675              		.loc 1 158 10 view .LVU177
+ 676              		.loc 1 158 10 is_stmt 0 view .LVU178
+ 677              	.LBE7:
+ 157:componen/TLE5012B/TLE5012B.c ****     int32_t pos_max = g_pos_tmp[0];
+ 678              		.loc 1 157 13 view .LVU179
+ 679 0074 8446     		mov	ip, r0
+ 680              	.LBB8:
+ 681              		.loc 1 158 19 view .LVU180
+ 682 0076 0022     		movs	r2, #0
+ 683              	.LBE8:
+ 155:componen/TLE5012B/TLE5012B.c ****     int32_t pos_min = g_pos_tmp[0];
+ 684              		.loc 1 155 13 view .LVU181
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 16
+
+
+ 685 0078 1146     		mov	r1, r2
+ 686              	.LBB9:
+ 687              		.loc 1 158 5 view .LVU182
+ 688 007a 00E0     		b	.L38
+ 689              	.LVL44:
+ 690              	.L40:
+ 691              		.loc 1 158 51 is_stmt 1 discriminator 2 view .LVU183
+ 692 007c 0132     		adds	r2, r2, #1
+ 693              	.LVL45:
+ 694              	.L38:
+ 695              		.loc 1 158 28 discriminator 1 view .LVU184
+ 696 007e 042A     		cmp	r2, #4
+ 697 0080 0AD8     		bhi	.L54
+ 159:componen/TLE5012B/TLE5012B.c ****     {
+ 160:componen/TLE5012B/TLE5012B.c ****         pos_sum += g_pos_tmp[i];
+ 698              		.loc 1 160 9 view .LVU185
+ 699              		.loc 1 160 29 is_stmt 0 view .LVU186
+ 700 0082 304B     		ldr	r3, .L55+20
+ 701 0084 53F82230 		ldr	r3, [r3, r2, lsl #2]
+ 702              		.loc 1 160 17 view .LVU187
+ 703 0088 1944     		add	r1, r1, r3
+ 704              	.LVL46:
+ 161:componen/TLE5012B/TLE5012B.c ****         if (g_pos_tmp[i] < pos_min)
+ 705              		.loc 1 161 9 is_stmt 1 view .LVU188
+ 706              		.loc 1 161 12 is_stmt 0 view .LVU189
+ 707 008a 8342     		cmp	r3, r0
+ 708 008c 00DA     		bge	.L39
+ 162:componen/TLE5012B/TLE5012B.c ****         {
+ 163:componen/TLE5012B/TLE5012B.c ****             pos_min = g_pos_tmp[i];
+ 709              		.loc 1 163 21 view .LVU190
+ 710 008e 1846     		mov	r0, r3
+ 711              	.LVL47:
+ 712              	.L39:
+ 164:componen/TLE5012B/TLE5012B.c ****         }
+ 165:componen/TLE5012B/TLE5012B.c ****         if (g_pos_tmp[i] > pos_max)
+ 713              		.loc 1 165 9 is_stmt 1 view .LVU191
+ 714              		.loc 1 165 12 is_stmt 0 view .LVU192
+ 715 0090 6345     		cmp	r3, ip
+ 716 0092 F3DD     		ble	.L40
+ 166:componen/TLE5012B/TLE5012B.c ****         {
+ 167:componen/TLE5012B/TLE5012B.c ****             pos_max = g_pos_tmp[i];
+ 717              		.loc 1 167 21 view .LVU193
+ 718 0094 9C46     		mov	ip, r3
+ 719              	.LVL48:
+ 720              		.loc 1 167 21 view .LVU194
+ 721 0096 F1E7     		b	.L40
+ 722              	.LVL49:
+ 723              	.L54:
+ 724              		.loc 1 167 21 view .LVU195
+ 725              	.LBE9:
+ 168:componen/TLE5012B/TLE5012B.c ****         }
+ 169:componen/TLE5012B/TLE5012B.c ****     }
+ 170:componen/TLE5012B/TLE5012B.c **** 
+ 171:componen/TLE5012B/TLE5012B.c ****     uint16_t pos_avg = (uint16_t)((pos_sum - pos_min - pos_max) / 3);
+ 726              		.loc 1 171 5 is_stmt 1 view .LVU196
+ 727              		.loc 1 171 44 is_stmt 0 view .LVU197
+ 728 0098 091A     		subs	r1, r1, r0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 17
+
+
+ 729              	.LVL50:
+ 730              		.loc 1 171 54 view .LVU198
+ 731 009a A1EB0C01 		sub	r1, r1, ip
+ 732              		.loc 1 171 65 view .LVU199
+ 733 009e 2A4B     		ldr	r3, .L55+24
+ 734 00a0 83FB0123 		smull	r2, r3, r3, r1
+ 735              	.LVL51:
+ 736              		.loc 1 171 65 view .LVU200
+ 737 00a4 A3EBE173 		sub	r3, r3, r1, asr #31
+ 738              		.loc 1 171 14 view .LVU201
+ 739 00a8 9BB2     		uxth	r3, r3
+ 740              	.LVL52:
+ 172:componen/TLE5012B/TLE5012B.c ****     int16_t pos_delta = (int16_t)(pos_avg - g_pos_avg);
+ 741              		.loc 1 172 5 is_stmt 1 view .LVU202
+ 742              		.loc 1 172 43 is_stmt 0 view .LVU203
+ 743 00aa 244A     		ldr	r2, .L55+12
+ 744 00ac 1488     		ldrh	r4, [r2]
+ 745 00ae 1C1B     		subs	r4, r3, r4
+ 746              		.loc 1 172 13 view .LVU204
+ 747 00b0 24B2     		sxth	r4, r4
+ 748              	.LVL53:
+ 173:componen/TLE5012B/TLE5012B.c ****     g_pos_avg = pos_avg;
+ 749              		.loc 1 173 5 is_stmt 1 view .LVU205
+ 750              		.loc 1 173 15 is_stmt 0 view .LVU206
+ 751 00b2 1380     		strh	r3, [r2]	@ movhi
+ 174:componen/TLE5012B/TLE5012B.c **** 
+ 175:componen/TLE5012B/TLE5012B.c ****     int32_t speed = (int32_t)pos_delta * (int32_t)TLE5012B_GetLoopHz();
+ 752              		.loc 1 175 5 is_stmt 1 view .LVU207
+ 753              		.loc 1 175 51 is_stmt 0 view .LVU208
+ 754 00b4 FFF7FEFF 		bl	TLE5012B_GetLoopHz
+ 755              	.LVL54:
+ 756              		.loc 1 175 13 discriminator 1 view .LVU209
+ 757 00b8 00FB04F4 		mul	r4, r0, r4
+ 758              	.LVL55:
+ 176:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 759              		.loc 1 176 5 is_stmt 1 view .LVU210
+ 760              	.LBB10:
+ 761              		.loc 1 176 10 view .LVU211
+ 762              		.loc 1 176 19 is_stmt 0 view .LVU212
+ 763 00bc 0022     		movs	r2, #0
+ 764              		.loc 1 176 5 view .LVU213
+ 765 00be 05E0     		b	.L42
+ 766              	.LVL56:
+ 767              	.L43:
+ 177:componen/TLE5012B/TLE5012B.c ****     {
+ 178:componen/TLE5012B/TLE5012B.c ****         g_speed_rec[i] = g_speed_rec[i + 1U];
+ 768              		.loc 1 178 9 is_stmt 1 view .LVU214
+ 769              		.loc 1 178 37 is_stmt 0 view .LVU215
+ 770 00c0 1D49     		ldr	r1, .L55+8
+ 771              		.loc 1 178 24 view .LVU216
+ 772 00c2 51F82300 		ldr	r0, [r1, r3, lsl #2]
+ 773 00c6 41F82200 		str	r0, [r1, r2, lsl #2]
+ 176:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 774              		.loc 1 176 56 is_stmt 1 discriminator 3 view .LVU217
+ 775              	.LVL57:
+ 176:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 776              		.loc 1 176 56 is_stmt 0 discriminator 3 view .LVU218
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 18
+
+
+ 777 00ca 1A46     		mov	r2, r3
+ 778              	.LVL58:
+ 779              	.L42:
+ 176:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 780              		.loc 1 176 33 is_stmt 1 discriminator 1 view .LVU219
+ 176:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 781              		.loc 1 176 28 is_stmt 0 discriminator 1 view .LVU220
+ 782 00cc 531C     		adds	r3, r2, #1
+ 176:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i + 1U < TLE5012B_SPEED_WIN; i++)
+ 783              		.loc 1 176 33 discriminator 1 view .LVU221
+ 784 00ce 042B     		cmp	r3, #4
+ 785 00d0 F6D9     		bls	.L43
+ 786              	.LBE10:
+ 179:componen/TLE5012B/TLE5012B.c ****     }
+ 180:componen/TLE5012B/TLE5012B.c ****     g_speed_rec[TLE5012B_SPEED_WIN - 1U] = speed;
+ 787              		.loc 1 180 5 is_stmt 1 view .LVU222
+ 788              		.loc 1 180 42 is_stmt 0 view .LVU223
+ 789 00d2 194B     		ldr	r3, .L55+8
+ 790 00d4 1C61     		str	r4, [r3, #16]
+ 181:componen/TLE5012B/TLE5012B.c **** 
+ 182:componen/TLE5012B/TLE5012B.c ****     int64_t speed_sum = 0;
+ 791              		.loc 1 182 5 is_stmt 1 view .LVU224
+ 792              	.LVL59:
+ 183:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i < TLE5012B_SPEED_WIN; i++)
+ 793              		.loc 1 183 5 view .LVU225
+ 794              	.LBB11:
+ 795              		.loc 1 183 10 view .LVU226
+ 796              		.loc 1 183 19 is_stmt 0 view .LVU227
+ 797 00d6 0021     		movs	r1, #0
+ 798              	.LBE11:
+ 182:componen/TLE5012B/TLE5012B.c ****     for (uint32_t i = 0; i < TLE5012B_SPEED_WIN; i++)
+ 799              		.loc 1 182 13 view .LVU228
+ 800 00d8 0B46     		mov	r3, r1
+ 801 00da 0846     		mov	r0, r1
+ 802              	.LBB12:
+ 803              		.loc 1 183 5 view .LVU229
+ 804 00dc 06E0     		b	.L44
+ 805              	.LVL60:
+ 806              	.L45:
+ 184:componen/TLE5012B/TLE5012B.c ****     {
+ 185:componen/TLE5012B/TLE5012B.c ****         speed_sum += g_speed_rec[i];
+ 807              		.loc 1 185 9 is_stmt 1 view .LVU230
+ 808              		.loc 1 185 33 is_stmt 0 view .LVU231
+ 809 00de 164A     		ldr	r2, .L55+8
+ 810 00e0 52F82120 		ldr	r2, [r2, r1, lsl #2]
+ 811              		.loc 1 185 19 view .LVU232
+ 812 00e4 D318     		adds	r3, r2, r3
+ 813              	.LVL61:
+ 814              		.loc 1 185 19 view .LVU233
+ 815 00e6 40EBE270 		adc	r0, r0, r2, asr #31
+ 816              	.LVL62:
+ 183:componen/TLE5012B/TLE5012B.c ****     {
+ 817              		.loc 1 183 51 is_stmt 1 discriminator 3 view .LVU234
+ 818 00ea 0131     		adds	r1, r1, #1
+ 819              	.LVL63:
+ 820              	.L44:
+ 183:componen/TLE5012B/TLE5012B.c ****     {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 19
+
+
+ 821              		.loc 1 183 28 discriminator 1 view .LVU235
+ 822 00ec 0429     		cmp	r1, #4
+ 823 00ee F6D9     		bls	.L45
+ 824              	.LBE12:
+ 186:componen/TLE5012B/TLE5012B.c ****     }
+ 187:componen/TLE5012B/TLE5012B.c ****     g_speed_cps = (int32_t)(speed_sum / (int64_t)TLE5012B_SPEED_WIN);
+ 825              		.loc 1 187 5 view .LVU236
+ 826              		.loc 1 187 39 is_stmt 0 view .LVU237
+ 827 00f0 C417     		asrs	r4, r0, #31
+ 828              	.LVL64:
+ 829              		.loc 1 187 39 view .LVU238
+ 830 00f2 04F0030C 		and	ip, r4, #3
+ 831 00f6 23F07042 		bic	r2, r3, #-268435456
+ 832 00fa 190F     		lsrs	r1, r3, #28
+ 833              	.LVL65:
+ 834              		.loc 1 187 39 view .LVU239
+ 835 00fc 41EA0011 		orr	r1, r1, r0, lsl #4
+ 836 0100 21F07041 		bic	r1, r1, #-268435456
+ 837 0104 0A44     		add	r2, r2, r1
+ 838 0106 02EB1062 		add	r2, r2, r0, lsr #24
+ 839 010a 6244     		add	r2, r2, ip
+ 840 010c 0F49     		ldr	r1, .L55+28
+ 841 010e A1FB020C 		umull	r0, ip, r1, r2
+ 842              	.LVL66:
+ 843              		.loc 1 187 39 view .LVU240
+ 844 0112 2CF00300 		bic	r0, ip, #3
+ 845 0116 00EB9C00 		add	r0, r0, ip, lsr #2
+ 846 011a 121A     		subs	r2, r2, r0
+ 847 011c 24F00304 		bic	r4, r4, #3
+ 848 0120 2244     		add	r2, r2, r4
+ 849 0122 9B1A     		subs	r3, r3, r2
+ 850              		.loc 1 187 39 view .LVU241
+ 851 0124 A3FB0131 		umull	r3, r1, r3, r1
+ 852              		.loc 1 187 17 view .LVU242
+ 853 0128 054A     		ldr	r2, .L55+16
+ 854 012a 1360     		str	r3, [r2]
+ 188:componen/TLE5012B/TLE5012B.c **** }
+ 855              		.loc 1 188 1 view .LVU243
+ 856 012c 10BD     		pop	{r4, pc}
+ 857              	.L56:
+ 858 012e 00BF     		.align	2
+ 859              	.L55:
+ 860 0130 00000000 		.word	g_speed_ready
+ 861 0134 00000000 		.word	g_pos_rec
+ 862 0138 00000000 		.word	g_speed_rec
+ 863 013c 00000000 		.word	g_pos_avg
+ 864 0140 00000000 		.word	g_speed_cps
+ 865 0144 00000000 		.word	g_pos_tmp
+ 866 0148 56555555 		.word	1431655766
+ 867 014c CDCCCCCC 		.word	-858993459
+ 868              		.cfi_endproc
+ 869              	.LFE337:
+ 871              		.section	.text.TLE5012B_GetAngleFiltered,"ax",%progbits
+ 872              		.align	1
+ 873              		.global	TLE5012B_GetAngleFiltered
+ 874              		.syntax unified
+ 875              		.thumb
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 20
+
+
+ 876              		.thumb_func
+ 878              	TLE5012B_GetAngleFiltered:
+ 879              	.LFB338:
+ 189:componen/TLE5012B/TLE5012B.c **** 
+ 190:componen/TLE5012B/TLE5012B.c **** uint16_t TLE5012B_GetAngleFiltered(void)
+ 191:componen/TLE5012B/TLE5012B.c **** {
+ 880              		.loc 1 191 1 is_stmt 1 view -0
+ 881              		.cfi_startproc
+ 882              		@ args = 0, pretend = 0, frame = 0
+ 883              		@ frame_needed = 0, uses_anonymous_args = 0
+ 884              		@ link register save eliminated.
+ 192:componen/TLE5012B/TLE5012B.c ****     return g_pos_avg;
+ 885              		.loc 1 192 5 view .LVU245
+ 193:componen/TLE5012B/TLE5012B.c **** }
+ 886              		.loc 1 193 1 is_stmt 0 view .LVU246
+ 887 0000 014B     		ldr	r3, .L58
+ 888 0002 1888     		ldrh	r0, [r3]
+ 889 0004 7047     		bx	lr
+ 890              	.L59:
+ 891 0006 00BF     		.align	2
+ 892              	.L58:
+ 893 0008 00000000 		.word	g_pos_avg
+ 894              		.cfi_endproc
+ 895              	.LFE338:
+ 897              		.section	.text.TLE5012B_GetSpeed,"ax",%progbits
+ 898              		.align	1
+ 899              		.global	TLE5012B_GetSpeed
+ 900              		.syntax unified
+ 901              		.thumb
+ 902              		.thumb_func
+ 904              	TLE5012B_GetSpeed:
+ 905              	.LFB339:
+ 194:componen/TLE5012B/TLE5012B.c **** 
+ 195:componen/TLE5012B/TLE5012B.c **** int32_t TLE5012B_GetSpeed(void)
+ 196:componen/TLE5012B/TLE5012B.c **** {
+ 906              		.loc 1 196 1 is_stmt 1 view -0
+ 907              		.cfi_startproc
+ 908              		@ args = 0, pretend = 0, frame = 0
+ 909              		@ frame_needed = 0, uses_anonymous_args = 0
+ 910              		@ link register save eliminated.
+ 197:componen/TLE5012B/TLE5012B.c ****     return g_speed_cps;
+ 911              		.loc 1 197 5 view .LVU248
+ 198:componen/TLE5012B/TLE5012B.c **** }
+ 912              		.loc 1 198 1 is_stmt 0 view .LVU249
+ 913 0000 014B     		ldr	r3, .L61
+ 914 0002 1868     		ldr	r0, [r3]
+ 915 0004 7047     		bx	lr
+ 916              	.L62:
+ 917 0006 00BF     		.align	2
+ 918              	.L61:
+ 919 0008 00000000 		.word	g_speed_cps
+ 920              		.cfi_endproc
+ 921              	.LFE339:
+ 923              		.section	.text.TLE5012B_GetSpeedRpm,"ax",%progbits
+ 924              		.align	1
+ 925              		.global	TLE5012B_GetSpeedRpm
+ 926              		.syntax unified
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 21
+
+
+ 927              		.thumb
+ 928              		.thumb_func
+ 930              	TLE5012B_GetSpeedRpm:
+ 931              	.LFB340:
+ 199:componen/TLE5012B/TLE5012B.c **** 
+ 200:componen/TLE5012B/TLE5012B.c **** float TLE5012B_GetSpeedRpm(void)
+ 201:componen/TLE5012B/TLE5012B.c **** {
+ 932              		.loc 1 201 1 is_stmt 1 view -0
+ 933              		.cfi_startproc
+ 934              		@ args = 0, pretend = 0, frame = 0
+ 935              		@ frame_needed = 0, uses_anonymous_args = 0
+ 936              		@ link register save eliminated.
+ 202:componen/TLE5012B/TLE5012B.c ****     return (float)g_speed_cps * (60.0f / 65536.0f);
+ 937              		.loc 1 202 5 view .LVU251
+ 938              		.loc 1 202 12 is_stmt 0 view .LVU252
+ 939 0000 044B     		ldr	r3, .L64
+ 940 0002 93ED000A 		vldr.32	s0, [r3]	@ int
+ 941 0006 B8EEC00A 		vcvt.f32.s32	s0, s0
+ 203:componen/TLE5012B/TLE5012B.c **** }
+ 942              		.loc 1 203 1 view .LVU253
+ 943 000a DFED037A 		vldr.32	s15, .L64+4
+ 944 000e 20EE270A 		vmul.f32	s0, s0, s15
+ 945 0012 7047     		bx	lr
+ 946              	.L65:
+ 947              		.align	2
+ 948              	.L64:
+ 949 0014 00000000 		.word	g_speed_cps
+ 950 0018 0000703A 		.word	980418560
+ 951              		.cfi_endproc
+ 952              	.LFE340:
+ 954              		.section	.text.TLE5012B_GetDmaLateCount,"ax",%progbits
+ 955              		.align	1
+ 956              		.global	TLE5012B_GetDmaLateCount
+ 957              		.syntax unified
+ 958              		.thumb
+ 959              		.thumb_func
+ 961              	TLE5012B_GetDmaLateCount:
+ 962              	.LFB341:
+ 204:componen/TLE5012B/TLE5012B.c **** 
+ 205:componen/TLE5012B/TLE5012B.c **** uint32_t TLE5012B_GetDmaLateCount(void)
+ 206:componen/TLE5012B/TLE5012B.c **** {
+ 963              		.loc 1 206 1 is_stmt 1 view -0
+ 964              		.cfi_startproc
+ 965              		@ args = 0, pretend = 0, frame = 0
+ 966              		@ frame_needed = 0, uses_anonymous_args = 0
+ 967              		@ link register save eliminated.
+ 207:componen/TLE5012B/TLE5012B.c ****     return g_dma_late_count;
+ 968              		.loc 1 207 5 view .LVU255
+ 969              		.loc 1 207 12 is_stmt 0 view .LVU256
+ 970 0000 014B     		ldr	r3, .L67
+ 971 0002 1868     		ldr	r0, [r3]
+ 208:componen/TLE5012B/TLE5012B.c **** }
+ 972              		.loc 1 208 1 view .LVU257
+ 973 0004 7047     		bx	lr
+ 974              	.L68:
+ 975 0006 00BF     		.align	2
+ 976              	.L67:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 22
+
+
+ 977 0008 00000000 		.word	g_dma_late_count
+ 978              		.cfi_endproc
+ 979              	.LFE341:
+ 981              		.section	.text.TLE5012B_GetDmaLateUsedRaw,"ax",%progbits
+ 982              		.align	1
+ 983              		.global	TLE5012B_GetDmaLateUsedRaw
+ 984              		.syntax unified
+ 985              		.thumb
+ 986              		.thumb_func
+ 988              	TLE5012B_GetDmaLateUsedRaw:
+ 989              	.LFB342:
+ 209:componen/TLE5012B/TLE5012B.c **** 
+ 210:componen/TLE5012B/TLE5012B.c **** uint16_t TLE5012B_GetDmaLateUsedRaw(void)
+ 211:componen/TLE5012B/TLE5012B.c **** {
+ 990              		.loc 1 211 1 is_stmt 1 view -0
+ 991              		.cfi_startproc
+ 992              		@ args = 0, pretend = 0, frame = 0
+ 993              		@ frame_needed = 0, uses_anonymous_args = 0
+ 994              		@ link register save eliminated.
+ 212:componen/TLE5012B/TLE5012B.c ****     return g_dma_late_used_raw;
+ 995              		.loc 1 212 5 view .LVU259
+ 996              		.loc 1 212 12 is_stmt 0 view .LVU260
+ 997 0000 014B     		ldr	r3, .L70
+ 998 0002 1888     		ldrh	r0, [r3]
+ 213:componen/TLE5012B/TLE5012B.c **** }
+ 999              		.loc 1 213 1 view .LVU261
+ 1000 0004 80B2     		uxth	r0, r0
+ 1001 0006 7047     		bx	lr
+ 1002              	.L71:
+ 1003              		.align	2
+ 1004              	.L70:
+ 1005 0008 00000000 		.word	g_dma_late_used_raw
+ 1006              		.cfi_endproc
+ 1007              	.LFE342:
+ 1009              		.section	.text.TLE5012B_GetDmaLateObservedRaw,"ax",%progbits
+ 1010              		.align	1
+ 1011              		.global	TLE5012B_GetDmaLateObservedRaw
+ 1012              		.syntax unified
+ 1013              		.thumb
+ 1014              		.thumb_func
+ 1016              	TLE5012B_GetDmaLateObservedRaw:
+ 1017              	.LFB343:
+ 214:componen/TLE5012B/TLE5012B.c **** 
+ 215:componen/TLE5012B/TLE5012B.c **** uint16_t TLE5012B_GetDmaLateObservedRaw(void)
+ 216:componen/TLE5012B/TLE5012B.c **** {
+ 1018              		.loc 1 216 1 is_stmt 1 view -0
+ 1019              		.cfi_startproc
+ 1020              		@ args = 0, pretend = 0, frame = 0
+ 1021              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1022              		@ link register save eliminated.
+ 217:componen/TLE5012B/TLE5012B.c ****     return g_dma_late_observed_raw;
+ 1023              		.loc 1 217 5 view .LVU263
+ 1024              		.loc 1 217 12 is_stmt 0 view .LVU264
+ 1025 0000 014B     		ldr	r3, .L73
+ 1026 0002 1888     		ldrh	r0, [r3]
+ 218:componen/TLE5012B/TLE5012B.c **** }
+ 1027              		.loc 1 218 1 view .LVU265
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 23
+
+
+ 1028 0004 80B2     		uxth	r0, r0
+ 1029 0006 7047     		bx	lr
+ 1030              	.L74:
+ 1031              		.align	2
+ 1032              	.L73:
+ 1033 0008 00000000 		.word	g_dma_late_observed_raw
+ 1034              		.cfi_endproc
+ 1035              	.LFE343:
+ 1037              		.section	.text.TIM1_CC_IRQHandler,"ax",%progbits
+ 1038              		.align	1
+ 1039              		.global	TIM1_CC_IRQHandler
+ 1040              		.syntax unified
+ 1041              		.thumb
+ 1042              		.thumb_func
+ 1044              	TIM1_CC_IRQHandler:
+ 1045              	.LFB344:
+ 219:componen/TLE5012B/TLE5012B.c **** 
+ 220:componen/TLE5012B/TLE5012B.c **** void TIM1_CC_IRQHandler(void)
+ 221:componen/TLE5012B/TLE5012B.c **** {
+ 1046              		.loc 1 221 1 is_stmt 1 view -0
+ 1047              		.cfi_startproc
+ 1048              		@ args = 0, pretend = 0, frame = 0
+ 1049              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1050              		@ link register save eliminated.
+ 222:componen/TLE5012B/TLE5012B.c ****     __HAL_DMA_ENABLE(hspi1.hdmatx);
+ 1051              		.loc 1 222 5 view .LVU267
+ 1052 0000 064B     		ldr	r3, .L76
+ 1053 0002 5B6D     		ldr	r3, [r3, #84]
+ 1054 0004 1A68     		ldr	r2, [r3]
+ 1055 0006 1368     		ldr	r3, [r2]
+ 1056 0008 43F00103 		orr	r3, r3, #1
+ 1057 000c 1360     		str	r3, [r2]
+ 223:componen/TLE5012B/TLE5012B.c ****     __HAL_TIM_CLEAR_FLAG(&htim1, TIM_FLAG_CC4);
+ 1058              		.loc 1 223 5 view .LVU268
+ 1059 000e 044B     		ldr	r3, .L76+4
+ 1060 0010 1B68     		ldr	r3, [r3]
+ 1061 0012 6FF01002 		mvn	r2, #16
+ 1062 0016 1A61     		str	r2, [r3, #16]
+ 224:componen/TLE5012B/TLE5012B.c **** }
+ 1063              		.loc 1 224 1 is_stmt 0 view .LVU269
+ 1064 0018 7047     		bx	lr
+ 1065              	.L77:
+ 1066 001a 00BF     		.align	2
+ 1067              	.L76:
+ 1068 001c 00000000 		.word	hspi1
+ 1069 0020 00000000 		.word	htim1
+ 1070              		.cfi_endproc
+ 1071              	.LFE344:
+ 1073              		.section	.bss.g_dma_late_observed_raw,"aw",%nobits
+ 1074              		.align	1
+ 1077              	g_dma_late_observed_raw:
+ 1078 0000 0000     		.space	2
+ 1079              		.section	.bss.g_dma_late_used_raw,"aw",%nobits
+ 1080              		.align	1
+ 1083              	g_dma_late_used_raw:
+ 1084 0000 0000     		.space	2
+ 1085              		.section	.bss.g_dma_late_count,"aw",%nobits
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 24
+
+
+ 1086              		.align	2
+ 1089              	g_dma_late_count:
+ 1090 0000 00000000 		.space	4
+ 1091              		.section	.bss.g_speed_ready,"aw",%nobits
+ 1094              	g_speed_ready:
+ 1095 0000 00       		.space	1
+ 1096              		.section	.bss.g_speed_cps,"aw",%nobits
+ 1097              		.align	2
+ 1100              	g_speed_cps:
+ 1101 0000 00000000 		.space	4
+ 1102              		.section	.bss.g_pos_avg,"aw",%nobits
+ 1103              		.align	1
+ 1106              	g_pos_avg:
+ 1107 0000 0000     		.space	2
+ 1108              		.section	.bss.g_speed_rec,"aw",%nobits
+ 1109              		.align	2
+ 1112              	g_speed_rec:
+ 1113 0000 00000000 		.space	20
+ 1113      00000000 
+ 1113      00000000 
+ 1113      00000000 
+ 1113      00000000 
+ 1114              		.section	.bss.g_pos_tmp,"aw",%nobits
+ 1115              		.align	2
+ 1118              	g_pos_tmp:
+ 1119 0000 00000000 		.space	20
+ 1119      00000000 
+ 1119      00000000 
+ 1119      00000000 
+ 1119      00000000 
+ 1120              		.section	.bss.g_pos_rec,"aw",%nobits
+ 1121              		.align	2
+ 1124              	g_pos_rec:
+ 1125 0000 00000000 		.space	10
+ 1125      00000000 
+ 1125      0000
+ 1126              		.section	.data.sen_tx_val,"aw"
+ 1127              		.align	2
+ 1130              	sen_tx_val:
+ 1131 0000 2180     		.short	-32735
+ 1132 0002 0000     		.short	0
+ 1133              		.section	.bss.sen_rx_val,"aw",%nobits
+ 1134              		.align	2
+ 1137              	sen_rx_val:
+ 1138 0000 00000000 		.space	4
+ 1139              		.text
+ 1140              	.Letext0:
+ 1141              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 1142              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 1143              		.file 4 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 1144              		.file 5 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h"
+ 1145              		.file 6 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h"
+ 1146              		.file 7 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h"
+ 1147              		.file 8 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi.h"
+ 1148              		.file 9 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h"
+ 1149              		.file 10 "Core/Inc/spi.h"
+ 1150              		.file 11 "Core/Inc/tim.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 25
+
+
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 26
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 TLE5012B.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:21     .text.TLE5012B_GetLoopHz:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:26     .text.TLE5012B_GetLoopHz:00000000 TLE5012B_GetLoopHz
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:72     .text.TLE5012B_GetLoopHz:0000001c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:78     .text.TLE5012B_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:84     .text.TLE5012B_Init:00000000 TLE5012B_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:139    .text.TLE5012B_Init:00000038 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1094   .bss.g_speed_ready:00000000 g_speed_ready
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1100   .bss.g_speed_cps:00000000 g_speed_cps
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1106   .bss.g_pos_avg:00000000 g_pos_avg
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1089   .bss.g_dma_late_count:00000000 g_dma_late_count
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1083   .bss.g_dma_late_used_raw:00000000 g_dma_late_used_raw
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1077   .bss.g_dma_late_observed_raw:00000000 g_dma_late_observed_raw
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:150    .text.TLE5012B_PrepareDma:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:156    .text.TLE5012B_PrepareDma:00000000 TLE5012B_PrepareDma
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:242    .text.TLE5012B_PrepareDma:0000005c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1137   .bss.sen_rx_val:00000000 sen_rx_val
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1130   .data.sen_tx_val:00000000 sen_tx_val
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:249    .text.TLE5012B_ReadReg:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:255    .text.TLE5012B_ReadReg:00000000 TLE5012B_ReadReg
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:318    .text.TLE5012B_ReadReg:00000050 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:323    .text.TLE5012B_WriteReg:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:329    .text.TLE5012B_WriteReg:00000000 TLE5012B_WriteReg
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:386    .text.TLE5012B_WriteReg:00000040 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:391    .text.TLE5012B_ReadAngleRaw:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:397    .text.TLE5012B_ReadAngleRaw:00000000 TLE5012B_ReadAngleRaw
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:425    .text.TLE5012B_ReadAngleRaw:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:430    .text.TLE5012B_ReadAngleRawBlocking:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:436    .text.TLE5012B_ReadAngleRawBlocking:00000000 TLE5012B_ReadAngleRawBlocking
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:469    .text.TLE5012B_RecordDmaLate:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:475    .text.TLE5012B_RecordDmaLate:00000000 TLE5012B_RecordDmaLate
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:502    .text.TLE5012B_RecordDmaLate:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:509    .text.TLE5012B_UpdateSpeed:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:515    .text.TLE5012B_UpdateSpeed:00000000 TLE5012B_UpdateSpeed
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:860    .text.TLE5012B_UpdateSpeed:00000130 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1124   .bss.g_pos_rec:00000000 g_pos_rec
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1112   .bss.g_speed_rec:00000000 g_speed_rec
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1118   .bss.g_pos_tmp:00000000 g_pos_tmp
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:872    .text.TLE5012B_GetAngleFiltered:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:878    .text.TLE5012B_GetAngleFiltered:00000000 TLE5012B_GetAngleFiltered
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:893    .text.TLE5012B_GetAngleFiltered:00000008 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:898    .text.TLE5012B_GetSpeed:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:904    .text.TLE5012B_GetSpeed:00000000 TLE5012B_GetSpeed
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:919    .text.TLE5012B_GetSpeed:00000008 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:924    .text.TLE5012B_GetSpeedRpm:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:930    .text.TLE5012B_GetSpeedRpm:00000000 TLE5012B_GetSpeedRpm
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:949    .text.TLE5012B_GetSpeedRpm:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:955    .text.TLE5012B_GetDmaLateCount:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:961    .text.TLE5012B_GetDmaLateCount:00000000 TLE5012B_GetDmaLateCount
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:977    .text.TLE5012B_GetDmaLateCount:00000008 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:982    .text.TLE5012B_GetDmaLateUsedRaw:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:988    .text.TLE5012B_GetDmaLateUsedRaw:00000000 TLE5012B_GetDmaLateUsedRaw
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1005   .text.TLE5012B_GetDmaLateUsedRaw:00000008 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1010   .text.TLE5012B_GetDmaLateObservedRaw:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1016   .text.TLE5012B_GetDmaLateObservedRaw:00000000 TLE5012B_GetDmaLateObservedRaw
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1033   .text.TLE5012B_GetDmaLateObservedRaw:00000008 $d
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s 			page 27
+
+
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1038   .text.TIM1_CC_IRQHandler:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1044   .text.TIM1_CC_IRQHandler:00000000 TIM1_CC_IRQHandler
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1068   .text.TIM1_CC_IRQHandler:0000001c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1074   .bss.g_dma_late_observed_raw:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1080   .bss.g_dma_late_used_raw:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1086   .bss.g_dma_late_count:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1095   .bss.g_speed_ready:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1097   .bss.g_speed_cps:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1103   .bss.g_pos_avg:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1109   .bss.g_speed_rec:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1115   .bss.g_pos_tmp:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1121   .bss.g_pos_rec:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1127   .data.sen_tx_val:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccwMaXU0.s:1134   .bss.sen_rx_val:00000000 $d
+
+UNDEFINED SYMBOLS
+htim1
+HAL_GPIO_WritePin
+hspi1
+HAL_SPI_Transmit
+HAL_SPI_Receive

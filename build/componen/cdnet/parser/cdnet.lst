@@ -1,0 +1,301 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"cdnet.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/parser/cdnet.c"
+  20              		.section	.text.cdn_hdr_size_pkt,"ax",%progbits
+  21              		.align	1
+  22              		.global	cdn_hdr_size_pkt
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	cdn_hdr_size_pkt:
+  28              	.LVL0:
+  29              	.LFB361:
+   1:componen/cdnet/parser/cdnet.c **** /*
+   2:componen/cdnet/parser/cdnet.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/parser/cdnet.c ****  *
+   4:componen/cdnet/parser/cdnet.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/parser/cdnet.c ****  * All rights reserved.
+   6:componen/cdnet/parser/cdnet.c ****  *
+   7:componen/cdnet/parser/cdnet.c ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/parser/cdnet.c ****  */
+   9:componen/cdnet/parser/cdnet.c **** 
+  10:componen/cdnet/parser/cdnet.c **** #include "cdbus.h"
+  11:componen/cdnet/parser/cdnet.c **** #include "cdnet.h"
+  12:componen/cdnet/parser/cdnet.c **** 
+  13:componen/cdnet/parser/cdnet.c **** 
+  14:componen/cdnet/parser/cdnet.c **** int cdn_hdr_size_pkt(const cdn_pkt_t *pkt)
+  15:componen/cdnet/parser/cdnet.c **** {
+  30              		.loc 1 15 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+  16:componen/cdnet/parser/cdnet.c ****     if (pkt->src.addr[0] == 0x10)   // localhost
+  35              		.loc 1 16 5 view .LVU1
+  36              		.loc 1 16 22 is_stmt 0 view .LVU2
+  37 0000 837A     		ldrb	r3, [r0, #10]	@ zero_extendqisi2
+  38              		.loc 1 16 8 view .LVU3
+  39 0002 102B     		cmp	r3, #16
+  40 0004 19D0     		beq	.L6
+  17:componen/cdnet/parser/cdnet.c ****         return 0;
+  18:componen/cdnet/parser/cdnet.c ****     if (pkt->src.addr[0] == 0x00)   // level 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s 			page 2
+
+
+  41              		.loc 1 18 5 is_stmt 1 view .LVU4
+  42              		.loc 1 18 8 is_stmt 0 view .LVU5
+  43 0006 D3B1     		cbz	r3, .L7
+  19:componen/cdnet/parser/cdnet.c ****         return 2;
+  20:componen/cdnet/parser/cdnet.c **** 
+  21:componen/cdnet/parser/cdnet.c ****     int hdr_size = 1;
+  44              		.loc 1 21 5 is_stmt 1 view .LVU6
+  45              	.LVL1:
+  22:componen/cdnet/parser/cdnet.c ****     if (pkt->src.addr[0] == 0xa0)
+  46              		.loc 1 22 5 view .LVU7
+  47              		.loc 1 22 8 is_stmt 0 view .LVU8
+  48 0008 A02B     		cmp	r3, #160
+  49 000a 0ED0     		beq	.L8
+  23:componen/cdnet/parser/cdnet.c ****         hdr_size += 4;
+  24:componen/cdnet/parser/cdnet.c ****     else if (pkt->dst.addr[0] == 0xf0)
+  50              		.loc 1 24 10 is_stmt 1 view .LVU9
+  51              		.loc 1 24 27 is_stmt 0 view .LVU10
+  52 000c 037C     		ldrb	r3, [r0, #16]	@ zero_extendqisi2
+  53              		.loc 1 24 13 view .LVU11
+  54 000e F02B     		cmp	r3, #240
+  55 0010 0DD0     		beq	.L9
+  21:componen/cdnet/parser/cdnet.c ****     if (pkt->src.addr[0] == 0xa0)
+  56              		.loc 1 21 9 view .LVU12
+  57 0012 0123     		movs	r3, #1
+  58              	.L3:
+  59              	.LVL2:
+  25:componen/cdnet/parser/cdnet.c ****         hdr_size += 2;
+  26:componen/cdnet/parser/cdnet.c **** 
+  27:componen/cdnet/parser/cdnet.c ****     hdr_size += pkt->src.port <= 0xff ? 1 : 2;
+  60              		.loc 1 27 5 is_stmt 1 view .LVU13
+  61              		.loc 1 27 25 is_stmt 0 view .LVU14
+  62 0014 C289     		ldrh	r2, [r0, #14]
+  63              		.loc 1 27 43 view .LVU15
+  64 0016 FF2A     		cmp	r2, #255
+  65 0018 0BD8     		bhi	.L10
+  66              		.loc 1 27 43 discriminator 1 view .LVU16
+  67 001a 0122     		movs	r2, #1
+  68              	.L4:
+  69              		.loc 1 27 14 discriminator 4 view .LVU17
+  70 001c 1344     		add	r3, r3, r2
+  71              	.LVL3:
+  28:componen/cdnet/parser/cdnet.c ****     hdr_size += pkt->dst.port <= 0xff ? 1 : 2;
+  72              		.loc 1 28 5 is_stmt 1 view .LVU18
+  73              		.loc 1 28 25 is_stmt 0 view .LVU19
+  74 001e 828A     		ldrh	r2, [r0, #20]
+  75              		.loc 1 28 43 view .LVU20
+  76 0020 FF2A     		cmp	r2, #255
+  77 0022 08D8     		bhi	.L11
+  78              		.loc 1 28 43 discriminator 1 view .LVU21
+  79 0024 0120     		movs	r0, #1
+  80              	.LVL4:
+  81              	.L5:
+  82              		.loc 1 28 14 discriminator 4 view .LVU22
+  83 0026 1844     		add	r0, r0, r3
+  84              	.LVL5:
+  29:componen/cdnet/parser/cdnet.c ****     return hdr_size;
+  85              		.loc 1 29 5 is_stmt 1 view .LVU23
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s 			page 3
+
+
+  86              		.loc 1 29 12 is_stmt 0 view .LVU24
+  87 0028 7047     		bx	lr
+  88              	.LVL6:
+  89              	.L8:
+  23:componen/cdnet/parser/cdnet.c ****     else if (pkt->dst.addr[0] == 0xf0)
+  90              		.loc 1 23 18 view .LVU25
+  91 002a 0523     		movs	r3, #5
+  92 002c F2E7     		b	.L3
+  93              	.L9:
+  25:componen/cdnet/parser/cdnet.c **** 
+  94              		.loc 1 25 18 view .LVU26
+  95 002e 0323     		movs	r3, #3
+  96 0030 F0E7     		b	.L3
+  97              	.LVL7:
+  98              	.L10:
+  27:componen/cdnet/parser/cdnet.c ****     hdr_size += pkt->dst.port <= 0xff ? 1 : 2;
+  99              		.loc 1 27 43 discriminator 2 view .LVU27
+ 100 0032 0222     		movs	r2, #2
+ 101 0034 F2E7     		b	.L4
+ 102              	.L11:
+  28:componen/cdnet/parser/cdnet.c ****     return hdr_size;
+ 103              		.loc 1 28 43 discriminator 2 view .LVU28
+ 104 0036 0220     		movs	r0, #2
+ 105              	.LVL8:
+  28:componen/cdnet/parser/cdnet.c ****     return hdr_size;
+ 106              		.loc 1 28 43 discriminator 2 view .LVU29
+ 107 0038 F5E7     		b	.L5
+ 108              	.LVL9:
+ 109              	.L6:
+  17:componen/cdnet/parser/cdnet.c ****     if (pkt->src.addr[0] == 0x00)   // level 0
+ 110              		.loc 1 17 16 view .LVU30
+ 111 003a 0020     		movs	r0, #0
+ 112              	.LVL10:
+  17:componen/cdnet/parser/cdnet.c ****     if (pkt->src.addr[0] == 0x00)   // level 0
+ 113              		.loc 1 17 16 view .LVU31
+ 114 003c 7047     		bx	lr
+ 115              	.LVL11:
+ 116              	.L7:
+  19:componen/cdnet/parser/cdnet.c **** 
+ 117              		.loc 1 19 16 view .LVU32
+ 118 003e 0220     		movs	r0, #2
+ 119              	.LVL12:
+  30:componen/cdnet/parser/cdnet.c **** }
+ 120              		.loc 1 30 1 view .LVU33
+ 121 0040 7047     		bx	lr
+ 122              		.cfi_endproc
+ 123              	.LFE361:
+ 125              		.section	.text.cdn_hdr_size_frm,"ax",%progbits
+ 126              		.align	1
+ 127              		.global	cdn_hdr_size_frm
+ 128              		.syntax unified
+ 129              		.thumb
+ 130              		.thumb_func
+ 132              	cdn_hdr_size_frm:
+ 133              	.LVL13:
+ 134              	.LFB362:
+  31:componen/cdnet/parser/cdnet.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s 			page 4
+
+
+  32:componen/cdnet/parser/cdnet.c **** int cdn_hdr_size_frm(const cd_frame_t *frm)
+  33:componen/cdnet/parser/cdnet.c **** {
+ 135              		.loc 1 33 1 is_stmt 1 view -0
+ 136              		.cfi_startproc
+ 137              		@ args = 0, pretend = 0, frame = 0
+ 138              		@ frame_needed = 0, uses_anonymous_args = 0
+ 139              		@ link register save eliminated.
+  34:componen/cdnet/parser/cdnet.c ****     uint8_t hdr = frm->dat[3];
+ 140              		.loc 1 34 5 view .LVU35
+ 141              		.loc 1 34 13 is_stmt 0 view .LVU36
+ 142 0000 C379     		ldrb	r3, [r0, #7]	@ zero_extendqisi2
+ 143              	.LVL14:
+  35:componen/cdnet/parser/cdnet.c **** 
+  36:componen/cdnet/parser/cdnet.c ****     if ((hdr & 0x80) == 0)          // level 0
+ 144              		.loc 1 36 5 is_stmt 1 view .LVU37
+ 145              		.loc 1 36 22 is_stmt 0 view .LVU38
+ 146 0002 90F90720 		ldrsb	r2, [r0, #7]
+ 147              		.loc 1 36 8 view .LVU39
+ 148 0006 002A     		cmp	r2, #0
+ 149 0008 13DA     		bge	.L16
+  37:componen/cdnet/parser/cdnet.c ****         return 2;
+  38:componen/cdnet/parser/cdnet.c **** 
+  39:componen/cdnet/parser/cdnet.c ****     int hdr_size = 3;
+ 150              		.loc 1 39 5 is_stmt 1 view .LVU40
+ 151              	.LVL15:
+  40:componen/cdnet/parser/cdnet.c ****     if (hdr & 0x20)
+ 152              		.loc 1 40 5 view .LVU41
+ 153              		.loc 1 40 8 is_stmt 0 view .LVU42
+ 154 000a 13F0200F 		tst	r3, #32
+ 155 000e 04D1     		bne	.L17
+  41:componen/cdnet/parser/cdnet.c ****         hdr_size += 4;
+  42:componen/cdnet/parser/cdnet.c ****     else if (hdr & 0x10)
+ 156              		.loc 1 42 10 is_stmt 1 view .LVU43
+ 157              		.loc 1 42 13 is_stmt 0 view .LVU44
+ 158 0010 13F0100F 		tst	r3, #16
+ 159 0014 0BD1     		bne	.L18
+  39:componen/cdnet/parser/cdnet.c ****     if (hdr & 0x20)
+ 160              		.loc 1 39 9 view .LVU45
+ 161 0016 0320     		movs	r0, #3
+ 162              	.LVL16:
+  39:componen/cdnet/parser/cdnet.c ****     if (hdr & 0x20)
+ 163              		.loc 1 39 9 view .LVU46
+ 164 0018 00E0     		b	.L14
+ 165              	.LVL17:
+ 166              	.L17:
+  41:componen/cdnet/parser/cdnet.c ****         hdr_size += 4;
+ 167              		.loc 1 41 18 view .LVU47
+ 168 001a 0720     		movs	r0, #7
+ 169              	.LVL18:
+ 170              	.L14:
+  43:componen/cdnet/parser/cdnet.c ****         hdr_size += 2;
+  44:componen/cdnet/parser/cdnet.c **** 
+  45:componen/cdnet/parser/cdnet.c ****     if (hdr & 2)
+ 171              		.loc 1 45 5 is_stmt 1 view .LVU48
+ 172              		.loc 1 45 8 is_stmt 0 view .LVU49
+ 173 001c 13F0020F 		tst	r3, #2
+ 174 0020 00D0     		beq	.L15
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s 			page 5
+
+
+  46:componen/cdnet/parser/cdnet.c ****         hdr_size ++;
+ 175              		.loc 1 46 9 is_stmt 1 view .LVU50
+ 176              		.loc 1 46 18 is_stmt 0 view .LVU51
+ 177 0022 0130     		adds	r0, r0, #1
+ 178              	.LVL19:
+ 179              	.L15:
+  47:componen/cdnet/parser/cdnet.c ****     if (hdr & 1)
+ 180              		.loc 1 47 5 is_stmt 1 view .LVU52
+ 181              		.loc 1 47 8 is_stmt 0 view .LVU53
+ 182 0024 13F0010F 		tst	r3, #1
+ 183 0028 04D0     		beq	.L12
+  48:componen/cdnet/parser/cdnet.c ****         hdr_size ++;
+ 184              		.loc 1 48 9 is_stmt 1 view .LVU54
+ 185              		.loc 1 48 18 is_stmt 0 view .LVU55
+ 186 002a 0130     		adds	r0, r0, #1
+ 187              	.LVL20:
+ 188              		.loc 1 48 18 view .LVU56
+ 189 002c 7047     		bx	lr
+ 190              	.LVL21:
+ 191              	.L18:
+  43:componen/cdnet/parser/cdnet.c **** 
+ 192              		.loc 1 43 18 view .LVU57
+ 193 002e 0520     		movs	r0, #5
+ 194              	.LVL22:
+  43:componen/cdnet/parser/cdnet.c **** 
+ 195              		.loc 1 43 18 view .LVU58
+ 196 0030 F4E7     		b	.L14
+ 197              	.LVL23:
+ 198              	.L16:
+  37:componen/cdnet/parser/cdnet.c **** 
+ 199              		.loc 1 37 16 view .LVU59
+ 200 0032 0220     		movs	r0, #2
+ 201              	.LVL24:
+ 202              	.L12:
+  49:componen/cdnet/parser/cdnet.c ****     return hdr_size;
+  50:componen/cdnet/parser/cdnet.c **** }
+ 203              		.loc 1 50 1 view .LVU60
+ 204 0034 7047     		bx	lr
+ 205              		.cfi_endproc
+ 206              	.LFE362:
+ 208              		.text
+ 209              	.Letext0:
+ 210              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 211              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 212              		.file 4 "componen/cdnet/utils/cd_list.h"
+ 213              		.file 5 "componen/cdnet/dev/cdbus.h"
+ 214              		.file 6 "componen/cdnet/parser/cdnet.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 cdnet.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s:21     .text.cdn_hdr_size_pkt:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s:27     .text.cdn_hdr_size_pkt:00000000 cdn_hdr_size_pkt
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s:126    .text.cdn_hdr_size_frm:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccOJ0h4p.s:132    .text.cdn_hdr_size_frm:00000000 cdn_hdr_size_frm
+
+NO UNDEFINED SYMBOLS

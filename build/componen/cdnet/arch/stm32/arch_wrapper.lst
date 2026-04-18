@@ -1,0 +1,703 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"arch_wrapper.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/arch/stm32/arch_wrapper.c"
+  20              		.section	.text.spi_wr,"ax",%progbits
+  21              		.align	1
+  22              		.global	spi_wr
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	spi_wr:
+  28              	.LVL0:
+  29              	.LFB355:
+   1:componen/cdnet/arch/stm32/arch_wrapper.c **** /*
+   2:componen/cdnet/arch/stm32/arch_wrapper.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/arch/stm32/arch_wrapper.c ****  *
+   4:componen/cdnet/arch/stm32/arch_wrapper.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/arch/stm32/arch_wrapper.c ****  * All rights reserved.
+   6:componen/cdnet/arch/stm32/arch_wrapper.c ****  *
+   7:componen/cdnet/arch/stm32/arch_wrapper.c ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/arch/stm32/arch_wrapper.c ****  */
+   9:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  10:componen/cdnet/arch/stm32/arch_wrapper.c **** #include "cd_utils.h"
+  11:componen/cdnet/arch/stm32/arch_wrapper.c **** #include "arch_wrapper.h"
+  12:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  13:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  14:componen/cdnet/arch/stm32/arch_wrapper.c **** #ifdef CD_ARCH_SPI_DMA
+  15:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  16:componen/cdnet/arch/stm32/arch_wrapper.c **** void spi_wr(spi_t *dev, const uint8_t *w_buf, uint8_t *r_buf, int len)
+  17:componen/cdnet/arch/stm32/arch_wrapper.c **** {
+  30              		.loc 1 17 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+  35              		.loc 1 17 1 is_stmt 0 view .LVU1
+  36 0000 F0B4     		push	{r4, r5, r6, r7}
+  37              	.LCFI0:
+  38              		.cfi_def_cfa_offset 16
+  39              		.cfi_offset 4, -16
+  40              		.cfi_offset 5, -12
+  41              		.cfi_offset 6, -8
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 2
+
+
+  42              		.cfi_offset 7, -4
+  18:componen/cdnet/arch/stm32/arch_wrapper.c ****     DMA_TypeDef *dma = dev->dma_rx;
+  43              		.loc 1 18 5 is_stmt 1 view .LVU2
+  44              		.loc 1 18 18 is_stmt 0 view .LVU3
+  45 0002 8468     		ldr	r4, [r0, #8]
+  46              	.LVL1:
+  19:componen/cdnet/arch/stm32/arch_wrapper.c ****     DMA_Channel_TypeDef *dma_r = dev->dma_ch_rx;
+  47              		.loc 1 19 5 is_stmt 1 view .LVU4
+  48              		.loc 1 19 26 is_stmt 0 view .LVU5
+  49 0004 C768     		ldr	r7, [r0, #12]
+  50              	.LVL2:
+  20:componen/cdnet/arch/stm32/arch_wrapper.c ****     DMA_Channel_TypeDef *dma_t = dev->dma_ch_tx;
+  51              		.loc 1 20 5 is_stmt 1 view .LVU6
+  52              		.loc 1 20 26 is_stmt 0 view .LVU7
+  53 0006 0669     		ldr	r6, [r0, #16]
+  54              	.LVL3:
+  21:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t mask = dev->dma_mask;
+  55              		.loc 1 21 5 is_stmt 1 view .LVU8
+  56              		.loc 1 21 14 is_stmt 0 view .LVU9
+  57 0008 4569     		ldr	r5, [r0, #20]
+  58              	.LVL4:
+  22:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  23:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR &= ~DMA_CCR_EN;
+  59              		.loc 1 23 5 is_stmt 1 view .LVU10
+  60              		.loc 1 23 10 is_stmt 0 view .LVU11
+  61 000a D7F800C0 		ldr	ip, [r7]
+  62              		.loc 1 23 16 view .LVU12
+  63 000e 2CF0010C 		bic	ip, ip, #1
+  64 0012 C7F800C0 		str	ip, [r7]
+  24:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR &= ~(DMA_CCR_MINC | DMA_CCR_TCIE);
+  65              		.loc 1 24 5 is_stmt 1 view .LVU13
+  66              		.loc 1 24 10 is_stmt 0 view .LVU14
+  67 0016 D7F800C0 		ldr	ip, [r7]
+  68              		.loc 1 24 16 view .LVU15
+  69 001a 2CF0820C 		bic	ip, ip, #130
+  70 001e C7F800C0 		str	ip, [r7]
+  25:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CNDTR = len;
+  71              		.loc 1 25 5 is_stmt 1 view .LVU16
+  72              		.loc 1 25 18 is_stmt 0 view .LVU17
+  73 0022 7B60     		str	r3, [r7, #4]
+  26:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CMAR = (uint32_t)(r_buf ? r_buf : &dev->dummy_rx);
+  74              		.loc 1 26 5 is_stmt 1 view .LVU18
+  75              		.loc 1 26 19 is_stmt 0 view .LVU19
+  76 0024 9446     		mov	ip, r2
+  77 0026 02B3     		cbz	r2, .L12
+  78              	.LVL5:
+  79              	.L2:
+  80              		.loc 1 26 17 discriminator 4 view .LVU20
+  81 0028 FA60     		str	r2, [r7, #12]
+  27:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR |= r_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+  82              		.loc 1 27 5 is_stmt 1 view .LVU21
+  83              		.loc 1 27 10 is_stmt 0 view .LVU22
+  84 002a 3A68     		ldr	r2, [r7]
+  85              		.loc 1 27 55 view .LVU23
+  86 002c BCF1000F 		cmp	ip, #0
+  87 0030 1ED0     		beq	.L9
+  88              		.loc 1 27 55 discriminator 1 view .LVU24
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 3
+
+
+  89 0032 4FF0810C 		mov	ip, #129
+  90              	.LVL6:
+  91              	.L3:
+  92              		.loc 1 27 16 discriminator 4 view .LVU25
+  93 0036 42EA0C02 		orr	r2, r2, ip
+  94 003a 3A60     		str	r2, [r7]
+  28:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  29:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR &= ~DMA_CCR_EN;
+  95              		.loc 1 29 5 is_stmt 1 view .LVU26
+  96              		.loc 1 29 10 is_stmt 0 view .LVU27
+  97 003c 3268     		ldr	r2, [r6]
+  98              		.loc 1 29 16 view .LVU28
+  99 003e 22F00102 		bic	r2, r2, #1
+ 100 0042 3260     		str	r2, [r6]
+  30:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR &= ~DMA_CCR_MINC;
+ 101              		.loc 1 30 5 is_stmt 1 view .LVU29
+ 102              		.loc 1 30 10 is_stmt 0 view .LVU30
+ 103 0044 3268     		ldr	r2, [r6]
+ 104              		.loc 1 30 16 view .LVU31
+ 105 0046 22F08002 		bic	r2, r2, #128
+ 106 004a 3260     		str	r2, [r6]
+  31:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CNDTR = len;
+ 107              		.loc 1 31 5 is_stmt 1 view .LVU32
+ 108              		.loc 1 31 18 is_stmt 0 view .LVU33
+ 109 004c 7360     		str	r3, [r6, #4]
+  32:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CMAR = (uint32_t)(w_buf ? w_buf : &dev->dummy_tx);
+ 110              		.loc 1 32 5 is_stmt 1 view .LVU34
+ 111              		.loc 1 32 19 is_stmt 0 view .LVU35
+ 112 004e 91B1     		cbz	r1, .L13
+ 113              		.loc 1 32 19 discriminator 2 view .LVU36
+ 114 0050 0846     		mov	r0, r1
+ 115              	.LVL7:
+ 116              	.L5:
+ 117              		.loc 1 32 17 discriminator 4 view .LVU37
+ 118 0052 F060     		str	r0, [r6, #12]
+  33:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR |= w_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 119              		.loc 1 33 5 is_stmt 1 view .LVU38
+ 120              		.loc 1 33 10 is_stmt 0 view .LVU39
+ 121 0054 3368     		ldr	r3, [r6]
+ 122              	.LVL8:
+ 123              		.loc 1 33 55 view .LVU40
+ 124 0056 81B1     		cbz	r1, .L10
+ 125              		.loc 1 33 55 discriminator 1 view .LVU41
+ 126 0058 8122     		movs	r2, #129
+ 127              	.L6:
+ 128              		.loc 1 33 16 discriminator 4 view .LVU42
+ 129 005a 1343     		orrs	r3, r3, r2
+ 130 005c 3360     		str	r3, [r6]
+  34:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  35:componen/cdnet/arch/stm32/arch_wrapper.c ****     while (!(dma->ISR & mask));
+ 131              		.loc 1 35 5 is_stmt 1 view .LVU43
+ 132              	.L7:
+ 133              		.loc 1 35 12 discriminator 1 view .LVU44
+ 134              		.loc 1 35 17 is_stmt 0 discriminator 1 view .LVU45
+ 135 005e 2368     		ldr	r3, [r4]
+ 136              		.loc 1 35 12 discriminator 1 view .LVU46
+ 137 0060 2B42     		tst	r3, r5
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 4
+
+
+ 138 0062 FCD0     		beq	.L7
+  36:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma->IFCR = mask;
+ 139              		.loc 1 36 5 is_stmt 1 view .LVU47
+ 140              		.loc 1 36 15 is_stmt 0 view .LVU48
+ 141 0064 6560     		str	r5, [r4, #4]
+  37:componen/cdnet/arch/stm32/arch_wrapper.c **** }
+ 142              		.loc 1 37 1 view .LVU49
+ 143 0066 F0BC     		pop	{r4, r5, r6, r7}
+ 144              	.LCFI1:
+ 145              		.cfi_remember_state
+ 146              		.cfi_restore 7
+ 147              		.cfi_restore 6
+ 148              		.cfi_restore 5
+ 149              		.cfi_restore 4
+ 150              		.cfi_def_cfa_offset 0
+ 151              	.LVL9:
+ 152              		.loc 1 37 1 view .LVU50
+ 153 0068 7047     		bx	lr
+ 154              	.LVL10:
+ 155              	.L12:
+ 156              	.LCFI2:
+ 157              		.cfi_restore_state
+  26:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR |= r_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 158              		.loc 1 26 19 discriminator 1 view .LVU51
+ 159 006a 00F11902 		add	r2, r0, #25
+ 160              	.LVL11:
+  26:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR |= r_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 161              		.loc 1 26 19 discriminator 1 view .LVU52
+ 162 006e DBE7     		b	.L2
+ 163              	.L9:
+  27:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 164              		.loc 1 27 55 discriminator 2 view .LVU53
+ 165 0070 4FF0010C 		mov	ip, #1
+ 166              	.LVL12:
+  27:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 167              		.loc 1 27 55 discriminator 2 view .LVU54
+ 168 0074 DFE7     		b	.L3
+ 169              	.L13:
+  32:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR |= w_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 170              		.loc 1 32 46 discriminator 1 view .LVU55
+ 171 0076 1830     		adds	r0, r0, #24
+ 172              	.LVL13:
+  32:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR |= w_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 173              		.loc 1 32 46 discriminator 1 view .LVU56
+ 174 0078 EBE7     		b	.L5
+ 175              	.LVL14:
+ 176              	.L10:
+  33:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 177              		.loc 1 33 55 discriminator 2 view .LVU57
+ 178 007a 0122     		movs	r2, #1
+ 179 007c EDE7     		b	.L6
+ 180              		.cfi_endproc
+ 181              	.LFE355:
+ 183              		.section	.text.spi_wr_it,"ax",%progbits
+ 184              		.align	1
+ 185              		.global	spi_wr_it
+ 186              		.syntax unified
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 5
+
+
+ 187              		.thumb
+ 188              		.thumb_func
+ 190              	spi_wr_it:
+ 191              	.LVL15:
+ 192              	.LFB356:
+  38:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  39:componen/cdnet/arch/stm32/arch_wrapper.c **** void spi_wr_it(spi_t *dev, const uint8_t *w_buf, uint8_t *r_buf, int len)
+  40:componen/cdnet/arch/stm32/arch_wrapper.c **** {
+ 193              		.loc 1 40 1 is_stmt 1 view -0
+ 194              		.cfi_startproc
+ 195              		@ args = 0, pretend = 0, frame = 0
+ 196              		@ frame_needed = 0, uses_anonymous_args = 0
+ 197              		@ link register save eliminated.
+ 198              		.loc 1 40 1 is_stmt 0 view .LVU59
+ 199 0000 70B4     		push	{r4, r5, r6}
+ 200              	.LCFI3:
+ 201              		.cfi_def_cfa_offset 12
+ 202              		.cfi_offset 4, -12
+ 203              		.cfi_offset 5, -8
+ 204              		.cfi_offset 6, -4
+  41:componen/cdnet/arch/stm32/arch_wrapper.c ****     DMA_Channel_TypeDef *dma_r = dev->dma_ch_rx;
+ 205              		.loc 1 41 5 is_stmt 1 view .LVU60
+ 206              		.loc 1 41 26 is_stmt 0 view .LVU61
+ 207 0002 C568     		ldr	r5, [r0, #12]
+ 208              	.LVL16:
+  42:componen/cdnet/arch/stm32/arch_wrapper.c ****     DMA_Channel_TypeDef *dma_t = dev->dma_ch_tx;
+ 209              		.loc 1 42 5 is_stmt 1 view .LVU62
+ 210              		.loc 1 42 26 is_stmt 0 view .LVU63
+ 211 0004 0469     		ldr	r4, [r0, #16]
+ 212              	.LVL17:
+  43:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  44:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR &= ~DMA_CCR_EN;
+ 213              		.loc 1 44 5 is_stmt 1 view .LVU64
+ 214              		.loc 1 44 10 is_stmt 0 view .LVU65
+ 215 0006 2E68     		ldr	r6, [r5]
+ 216              		.loc 1 44 16 view .LVU66
+ 217 0008 26F00106 		bic	r6, r6, #1
+ 218 000c 2E60     		str	r6, [r5]
+  45:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR &= ~DMA_CCR_MINC;
+ 219              		.loc 1 45 5 is_stmt 1 view .LVU67
+ 220              		.loc 1 45 10 is_stmt 0 view .LVU68
+ 221 000e 2E68     		ldr	r6, [r5]
+ 222              		.loc 1 45 16 view .LVU69
+ 223 0010 26F08006 		bic	r6, r6, #128
+ 224 0014 2E60     		str	r6, [r5]
+  46:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CNDTR = len;
+ 225              		.loc 1 46 5 is_stmt 1 view .LVU70
+ 226              		.loc 1 46 18 is_stmt 0 view .LVU71
+ 227 0016 6B60     		str	r3, [r5, #4]
+  47:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CMAR = (uint32_t)(r_buf ? r_buf : &dev->dummy_rx);
+ 228              		.loc 1 47 5 is_stmt 1 view .LVU72
+ 229              		.loc 1 47 19 is_stmt 0 view .LVU73
+ 230 0018 1646     		mov	r6, r2
+ 231 001a C2B1     		cbz	r2, .L24
+ 232              	.LVL18:
+ 233              	.L15:
+ 234              		.loc 1 47 17 discriminator 4 view .LVU74
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 6
+
+
+ 235 001c EA60     		str	r2, [r5, #12]
+  48:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR |= r_buf ? (DMA_CCR_EN | DMA_CCR_MINC | DMA_CCR_TCIE) : (DMA_CCR_EN | DMA_CCR_TCIE);
+ 236              		.loc 1 48 5 is_stmt 1 view .LVU75
+ 237              		.loc 1 48 10 is_stmt 0 view .LVU76
+ 238 001e 2A68     		ldr	r2, [r5]
+ 239              		.loc 1 48 70 view .LVU77
+ 240 0020 C6B1     		cbz	r6, .L21
+ 241              		.loc 1 48 70 discriminator 1 view .LVU78
+ 242 0022 8326     		movs	r6, #131
+ 243              	.LVL19:
+ 244              	.L16:
+ 245              		.loc 1 48 16 discriminator 4 view .LVU79
+ 246 0024 3243     		orrs	r2, r2, r6
+ 247 0026 2A60     		str	r2, [r5]
+  49:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  50:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR &= ~DMA_CCR_EN;
+ 248              		.loc 1 50 5 is_stmt 1 view .LVU80
+ 249              		.loc 1 50 10 is_stmt 0 view .LVU81
+ 250 0028 2268     		ldr	r2, [r4]
+ 251              		.loc 1 50 16 view .LVU82
+ 252 002a 22F00102 		bic	r2, r2, #1
+ 253 002e 2260     		str	r2, [r4]
+  51:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR &= ~DMA_CCR_MINC;
+ 254              		.loc 1 51 5 is_stmt 1 view .LVU83
+ 255              		.loc 1 51 10 is_stmt 0 view .LVU84
+ 256 0030 2268     		ldr	r2, [r4]
+ 257              		.loc 1 51 16 view .LVU85
+ 258 0032 22F08002 		bic	r2, r2, #128
+ 259 0036 2260     		str	r2, [r4]
+  52:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CNDTR = len;
+ 260              		.loc 1 52 5 is_stmt 1 view .LVU86
+ 261              		.loc 1 52 18 is_stmt 0 view .LVU87
+ 262 0038 6360     		str	r3, [r4, #4]
+  53:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CMAR = (uint32_t)(w_buf ? w_buf : &dev->dummy_tx);
+ 263              		.loc 1 53 5 is_stmt 1 view .LVU88
+ 264              		.loc 1 53 19 is_stmt 0 view .LVU89
+ 265 003a 69B1     		cbz	r1, .L25
+ 266              		.loc 1 53 19 discriminator 2 view .LVU90
+ 267 003c 0846     		mov	r0, r1
+ 268              	.LVL20:
+ 269              	.L18:
+ 270              		.loc 1 53 17 discriminator 4 view .LVU91
+ 271 003e E060     		str	r0, [r4, #12]
+  54:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR |= w_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 272              		.loc 1 54 5 is_stmt 1 view .LVU92
+ 273              		.loc 1 54 10 is_stmt 0 view .LVU93
+ 274 0040 2368     		ldr	r3, [r4]
+ 275              	.LVL21:
+ 276              		.loc 1 54 55 view .LVU94
+ 277 0042 59B1     		cbz	r1, .L22
+ 278              		.loc 1 54 55 discriminator 1 view .LVU95
+ 279 0044 8122     		movs	r2, #129
+ 280              	.L19:
+ 281              		.loc 1 54 16 discriminator 4 view .LVU96
+ 282 0046 1343     		orrs	r3, r3, r2
+ 283 0048 2360     		str	r3, [r4]
+  55:componen/cdnet/arch/stm32/arch_wrapper.c **** }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 7
+
+
+ 284              		.loc 1 55 1 view .LVU97
+ 285 004a 70BC     		pop	{r4, r5, r6}
+ 286              	.LCFI4:
+ 287              		.cfi_remember_state
+ 288              		.cfi_restore 6
+ 289              		.cfi_restore 5
+ 290              		.cfi_restore 4
+ 291              		.cfi_def_cfa_offset 0
+ 292              	.LVL22:
+ 293              		.loc 1 55 1 view .LVU98
+ 294 004c 7047     		bx	lr
+ 295              	.LVL23:
+ 296              	.L24:
+ 297              	.LCFI5:
+ 298              		.cfi_restore_state
+  47:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR |= r_buf ? (DMA_CCR_EN | DMA_CCR_MINC | DMA_CCR_TCIE) : (DMA_CCR_EN | DMA_CCR_TCIE);
+ 299              		.loc 1 47 19 discriminator 1 view .LVU99
+ 300 004e 00F11902 		add	r2, r0, #25
+ 301              	.LVL24:
+  47:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_r->CCR |= r_buf ? (DMA_CCR_EN | DMA_CCR_MINC | DMA_CCR_TCIE) : (DMA_CCR_EN | DMA_CCR_TCIE);
+ 302              		.loc 1 47 19 discriminator 1 view .LVU100
+ 303 0052 E3E7     		b	.L15
+ 304              	.L21:
+  48:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 305              		.loc 1 48 70 discriminator 2 view .LVU101
+ 306 0054 0326     		movs	r6, #3
+ 307              	.LVL25:
+  48:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 308              		.loc 1 48 70 discriminator 2 view .LVU102
+ 309 0056 E5E7     		b	.L16
+ 310              	.L25:
+  53:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR |= w_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 311              		.loc 1 53 46 discriminator 1 view .LVU103
+ 312 0058 1830     		adds	r0, r0, #24
+ 313              	.LVL26:
+  53:componen/cdnet/arch/stm32/arch_wrapper.c ****     dma_t->CCR |= w_buf ? (DMA_CCR_EN | DMA_CCR_MINC) : DMA_CCR_EN;
+ 314              		.loc 1 53 46 discriminator 1 view .LVU104
+ 315 005a F0E7     		b	.L18
+ 316              	.LVL27:
+ 317              	.L22:
+  54:componen/cdnet/arch/stm32/arch_wrapper.c **** }
+ 318              		.loc 1 54 55 discriminator 2 view .LVU105
+ 319 005c 0122     		movs	r2, #1
+ 320 005e F2E7     		b	.L19
+ 321              		.cfi_endproc
+ 322              	.LFE356:
+ 324              		.section	.text.spi_wr_init,"ax",%progbits
+ 325              		.align	1
+ 326              		.global	spi_wr_init
+ 327              		.syntax unified
+ 328              		.thumb
+ 329              		.thumb_func
+ 331              	spi_wr_init:
+ 332              	.LVL28:
+ 333              	.LFB357:
+  56:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  57:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 8
+
+
+  58:componen/cdnet/arch/stm32/arch_wrapper.c **** /* isr template:
+  59:componen/cdnet/arch/stm32/arch_wrapper.c **** void spi_wr_isr(void)
+  60:componen/cdnet/arch/stm32/arch_wrapper.c **** {
+  61:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t flag_it = spi_dev.dma_rx->ISR;
+  62:componen/cdnet/arch/stm32/arch_wrapper.c ****     if (flag_it & spi_dev.dma_mask) {
+  63:componen/cdnet/arch/stm32/arch_wrapper.c ****         spi_dev.dma_rx->IFCR = spi_dev.dma_mask;
+  64:componen/cdnet/arch/stm32/arch_wrapper.c ****         user_callback();
+  65:componen/cdnet/arch/stm32/arch_wrapper.c ****     }
+  66:componen/cdnet/arch/stm32/arch_wrapper.c **** }
+  67:componen/cdnet/arch/stm32/arch_wrapper.c **** */
+  68:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  69:componen/cdnet/arch/stm32/arch_wrapper.c **** void spi_wr_init(spi_t *dev)
+  70:componen/cdnet/arch/stm32/arch_wrapper.c **** {
+ 334              		.loc 1 70 1 is_stmt 1 view -0
+ 335              		.cfi_startproc
+ 336              		@ args = 0, pretend = 0, frame = 0
+ 337              		@ frame_needed = 0, uses_anonymous_args = 0
+ 338              		@ link register save eliminated.
+  71:componen/cdnet/arch/stm32/arch_wrapper.c ****     SET_BIT(dev->spi->CR1, SPI_CR1_SPE); // enable spi
+ 339              		.loc 1 71 5 view .LVU107
+ 340 0000 0268     		ldr	r2, [r0]
+ 341 0002 1368     		ldr	r3, [r2]
+ 342 0004 43F04003 		orr	r3, r3, #64
+ 343 0008 1360     		str	r3, [r2]
+  72:componen/cdnet/arch/stm32/arch_wrapper.c ****     SET_BIT(dev->spi->CR2, SPI_CR2_RXDMAEN);
+ 344              		.loc 1 72 5 view .LVU108
+ 345 000a 0268     		ldr	r2, [r0]
+ 346 000c 5368     		ldr	r3, [r2, #4]
+ 347 000e 43F00103 		orr	r3, r3, #1
+ 348 0012 5360     		str	r3, [r2, #4]
+  73:componen/cdnet/arch/stm32/arch_wrapper.c ****     SET_BIT(dev->spi->CR2, SPI_CR2_TXDMAEN);
+ 349              		.loc 1 73 5 view .LVU109
+ 350 0014 0268     		ldr	r2, [r0]
+ 351 0016 5368     		ldr	r3, [r2, #4]
+ 352 0018 43F00203 		orr	r3, r3, #2
+ 353 001c 5360     		str	r3, [r2, #4]
+  74:componen/cdnet/arch/stm32/arch_wrapper.c ****     dev->dma_ch_rx->CCR &= ~DMA_CCR_EN;
+ 354              		.loc 1 74 5 view .LVU110
+ 355              		.loc 1 74 8 is_stmt 0 view .LVU111
+ 356 001e C268     		ldr	r2, [r0, #12]
+ 357              		.loc 1 74 19 view .LVU112
+ 358 0020 1368     		ldr	r3, [r2]
+ 359              		.loc 1 74 25 view .LVU113
+ 360 0022 23F00103 		bic	r3, r3, #1
+ 361 0026 1360     		str	r3, [r2]
+  75:componen/cdnet/arch/stm32/arch_wrapper.c ****     dev->dma_ch_tx->CCR &= ~DMA_CCR_EN;
+ 362              		.loc 1 75 5 is_stmt 1 view .LVU114
+ 363              		.loc 1 75 8 is_stmt 0 view .LVU115
+ 364 0028 0269     		ldr	r2, [r0, #16]
+ 365              		.loc 1 75 19 view .LVU116
+ 366 002a 1368     		ldr	r3, [r2]
+ 367              		.loc 1 75 25 view .LVU117
+ 368 002c 23F00103 		bic	r3, r3, #1
+ 369 0030 1360     		str	r3, [r2]
+  76:componen/cdnet/arch/stm32/arch_wrapper.c ****     dev->dma_ch_rx->CPAR = (uint32_t)&dev->spi->DR;
+ 370              		.loc 1 76 5 is_stmt 1 view .LVU118
+ 371              		.loc 1 76 42 is_stmt 0 view .LVU119
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 9
+
+
+ 372 0032 0368     		ldr	r3, [r0]
+ 373              		.loc 1 76 38 view .LVU120
+ 374 0034 0C33     		adds	r3, r3, #12
+ 375              		.loc 1 76 8 view .LVU121
+ 376 0036 C268     		ldr	r2, [r0, #12]
+ 377              		.loc 1 76 26 view .LVU122
+ 378 0038 9360     		str	r3, [r2, #8]
+  77:componen/cdnet/arch/stm32/arch_wrapper.c ****     dev->dma_ch_tx->CPAR = (uint32_t)&dev->spi->DR;
+ 379              		.loc 1 77 5 is_stmt 1 view .LVU123
+ 380              		.loc 1 77 42 is_stmt 0 view .LVU124
+ 381 003a 0368     		ldr	r3, [r0]
+ 382              		.loc 1 77 38 view .LVU125
+ 383 003c 0C33     		adds	r3, r3, #12
+ 384              		.loc 1 77 8 view .LVU126
+ 385 003e 0269     		ldr	r2, [r0, #16]
+ 386              		.loc 1 77 26 view .LVU127
+ 387 0040 9360     		str	r3, [r2, #8]
+  78:componen/cdnet/arch/stm32/arch_wrapper.c **** }
+ 388              		.loc 1 78 1 view .LVU128
+ 389 0042 7047     		bx	lr
+ 390              		.cfi_endproc
+ 391              	.LFE357:
+ 393              		.section	.text.delay_us,"ax",%progbits
+ 394              		.align	1
+ 395              		.global	delay_us
+ 396              		.syntax unified
+ 397              		.thumb
+ 398              		.thumb_func
+ 400              	delay_us:
+ 401              	.LVL29:
+ 402              	.LFB358:
+  79:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  80:componen/cdnet/arch/stm32/arch_wrapper.c **** #endif
+  81:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  82:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  83:componen/cdnet/arch/stm32/arch_wrapper.c **** #ifdef CD_ARCH_CRC_HW
+  84:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  85:componen/cdnet/arch/stm32/arch_wrapper.c **** uint16_t crc16_hw_sub(const uint8_t *data, uint32_t length, uint16_t crc_val)
+  86:componen/cdnet/arch/stm32/arch_wrapper.c **** {
+  87:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint16_t ret_val;
+  88:componen/cdnet/arch/stm32/arch_wrapper.c **** #ifdef CD_CRC_HW_IRQ_SAFE // not recommended, avoid large critical sections
+  89:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t flags;
+  90:componen/cdnet/arch/stm32/arch_wrapper.c ****     local_irq_save(flags);
+  91:componen/cdnet/arch/stm32/arch_wrapper.c **** #endif
+  92:componen/cdnet/arch/stm32/arch_wrapper.c ****     CRC->INIT = crc_val;
+  93:componen/cdnet/arch/stm32/arch_wrapper.c ****     CRC->CR = 0xe9;
+  94:componen/cdnet/arch/stm32/arch_wrapper.c ****     CRC->INIT = CRC->DR; // bit-reverse crc_val
+  95:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+  96:componen/cdnet/arch/stm32/arch_wrapper.c ****     while (((unsigned)data & 3) && length) {
+  97:componen/cdnet/arch/stm32/arch_wrapper.c ****         *(volatile uint8_t *)&CRC->DR = *data++;
+  98:componen/cdnet/arch/stm32/arch_wrapper.c ****         length--;
+  99:componen/cdnet/arch/stm32/arch_wrapper.c ****     }
+ 100:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 101:componen/cdnet/arch/stm32/arch_wrapper.c ****     unsigned cnt = length >> 2;
+ 102:componen/cdnet/arch/stm32/arch_wrapper.c ****     while (cnt--) {
+ 103:componen/cdnet/arch/stm32/arch_wrapper.c ****         CRC->DR = *(uint32_t *)data;
+ 104:componen/cdnet/arch/stm32/arch_wrapper.c ****         data += 4;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 10
+
+
+ 105:componen/cdnet/arch/stm32/arch_wrapper.c ****     }
+ 106:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 107:componen/cdnet/arch/stm32/arch_wrapper.c ****     length &= 3;
+ 108:componen/cdnet/arch/stm32/arch_wrapper.c ****     while (length--)
+ 109:componen/cdnet/arch/stm32/arch_wrapper.c ****         *(volatile uint8_t *)&CRC->DR = *data++;
+ 110:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 111:componen/cdnet/arch/stm32/arch_wrapper.c ****     ret_val = CRC->DR;
+ 112:componen/cdnet/arch/stm32/arch_wrapper.c **** #ifdef CD_CRC_HW_IRQ_SAFE
+ 113:componen/cdnet/arch/stm32/arch_wrapper.c ****     local_irq_restore(flags);
+ 114:componen/cdnet/arch/stm32/arch_wrapper.c **** #endif
+ 115:componen/cdnet/arch/stm32/arch_wrapper.c ****     return ret_val;
+ 116:componen/cdnet/arch/stm32/arch_wrapper.c **** }
+ 117:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 118:componen/cdnet/arch/stm32/arch_wrapper.c **** #endif
+ 119:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 120:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 121:componen/cdnet/arch/stm32/arch_wrapper.c **** void delay_us(uint32_t us)
+ 122:componen/cdnet/arch/stm32/arch_wrapper.c **** {
+ 403              		.loc 1 122 1 is_stmt 1 view -0
+ 404              		.cfi_startproc
+ 405              		@ args = 0, pretend = 0, frame = 0
+ 406              		@ frame_needed = 0, uses_anonymous_args = 0
+ 407              		.loc 1 122 1 is_stmt 0 view .LVU130
+ 408 0000 00B5     		push	{lr}
+ 409              	.LCFI6:
+ 410              		.cfi_def_cfa_offset 4
+ 411              		.cfi_offset 14, -4
+ 123:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t cnt_1ms = SysTick->LOAD + 1;
+ 412              		.loc 1 123 5 is_stmt 1 view .LVU131
+ 413              		.loc 1 123 31 is_stmt 0 view .LVU132
+ 414 0002 4FF0E022 		mov	r2, #-536813568
+ 415 0006 5369     		ldr	r3, [r2, #20]
+ 416              		.loc 1 123 14 view .LVU133
+ 417 0008 03F1010E 		add	lr, r3, #1
+ 418              	.LVL30:
+ 124:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t last = SysTick->VAL;
+ 419              		.loc 1 124 5 is_stmt 1 view .LVU134
+ 420              		.loc 1 124 14 is_stmt 0 view .LVU135
+ 421 000c 9369     		ldr	r3, [r2, #24]
+ 422              	.LVL31:
+ 125:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t total = 0;
+ 423              		.loc 1 125 5 is_stmt 1 view .LVU136
+ 126:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t target = cnt_1ms / 1000 * us;
+ 424              		.loc 1 126 5 view .LVU137
+ 425              		.loc 1 126 31 is_stmt 0 view .LVU138
+ 426 000e 0C4A     		ldr	r2, .L33
+ 427 0010 A2FB0E12 		umull	r1, r2, r2, lr
+ 428 0014 9209     		lsrs	r2, r2, #6
+ 429              		.loc 1 126 14 view .LVU139
+ 430 0016 02FB00F0 		mul	r0, r2, r0
+ 431              	.LVL32:
+ 127:componen/cdnet/arch/stm32/arch_wrapper.c **** 
+ 128:componen/cdnet/arch/stm32/arch_wrapper.c ****     while (total < target) {
+ 432              		.loc 1 128 5 is_stmt 1 view .LVU140
+ 125:componen/cdnet/arch/stm32/arch_wrapper.c ****     uint32_t target = cnt_1ms / 1000 * us;
+ 433              		.loc 1 125 14 is_stmt 0 view .LVU141
+ 434 001a 0022     		movs	r2, #0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 11
+
+
+ 435              		.loc 1 128 11 view .LVU142
+ 436 001c 01E0     		b	.L28
+ 437              	.LVL33:
+ 438              	.L29:
+ 439              	.LBB2:
+ 129:componen/cdnet/arch/stm32/arch_wrapper.c ****         uint32_t cur = SysTick->VAL;
+ 130:componen/cdnet/arch/stm32/arch_wrapper.c ****         int32_t diff = last - cur;
+ 131:componen/cdnet/arch/stm32/arch_wrapper.c ****         if (diff < 0)
+ 132:componen/cdnet/arch/stm32/arch_wrapper.c ****             diff += cnt_1ms;
+ 133:componen/cdnet/arch/stm32/arch_wrapper.c ****         total += diff;
+ 440              		.loc 1 133 9 is_stmt 1 view .LVU143
+ 441              		.loc 1 133 15 is_stmt 0 view .LVU144
+ 442 001e 6244     		add	r2, r2, ip
+ 443              	.LVL34:
+ 134:componen/cdnet/arch/stm32/arch_wrapper.c ****         last = cur;
+ 444              		.loc 1 134 9 is_stmt 1 view .LVU145
+ 445              		.loc 1 134 14 is_stmt 0 view .LVU146
+ 446 0020 0B46     		mov	r3, r1
+ 447              	.LVL35:
+ 448              	.L28:
+ 449              		.loc 1 134 14 view .LVU147
+ 450              	.LBE2:
+ 128:componen/cdnet/arch/stm32/arch_wrapper.c ****         uint32_t cur = SysTick->VAL;
+ 451              		.loc 1 128 18 is_stmt 1 view .LVU148
+ 452 0022 8242     		cmp	r2, r0
+ 453 0024 09D2     		bcs	.L32
+ 454              	.LBB3:
+ 129:componen/cdnet/arch/stm32/arch_wrapper.c ****         uint32_t cur = SysTick->VAL;
+ 455              		.loc 1 129 9 view .LVU149
+ 129:componen/cdnet/arch/stm32/arch_wrapper.c ****         uint32_t cur = SysTick->VAL;
+ 456              		.loc 1 129 18 is_stmt 0 view .LVU150
+ 457 0026 4FF0E021 		mov	r1, #-536813568
+ 458 002a 8969     		ldr	r1, [r1, #24]
+ 459              	.LVL36:
+ 130:componen/cdnet/arch/stm32/arch_wrapper.c ****         if (diff < 0)
+ 460              		.loc 1 130 9 is_stmt 1 view .LVU151
+ 130:componen/cdnet/arch/stm32/arch_wrapper.c ****         if (diff < 0)
+ 461              		.loc 1 130 29 is_stmt 0 view .LVU152
+ 462 002c 5B1A     		subs	r3, r3, r1
+ 463              	.LVL37:
+ 130:componen/cdnet/arch/stm32/arch_wrapper.c ****         if (diff < 0)
+ 464              		.loc 1 130 17 view .LVU153
+ 465 002e 9C46     		mov	ip, r3
+ 466              	.LVL38:
+ 131:componen/cdnet/arch/stm32/arch_wrapper.c ****             diff += cnt_1ms;
+ 467              		.loc 1 131 9 is_stmt 1 view .LVU154
+ 131:componen/cdnet/arch/stm32/arch_wrapper.c ****             diff += cnt_1ms;
+ 468              		.loc 1 131 12 is_stmt 0 view .LVU155
+ 469 0030 002B     		cmp	r3, #0
+ 470 0032 F4DA     		bge	.L29
+ 132:componen/cdnet/arch/stm32/arch_wrapper.c ****         total += diff;
+ 471              		.loc 1 132 13 is_stmt 1 view .LVU156
+ 132:componen/cdnet/arch/stm32/arch_wrapper.c ****         total += diff;
+ 472              		.loc 1 132 18 is_stmt 0 view .LVU157
+ 473 0034 03EB0E0C 		add	ip, r3, lr
+ 474              	.LVL39:
+ 132:componen/cdnet/arch/stm32/arch_wrapper.c ****         total += diff;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 12
+
+
+ 475              		.loc 1 132 18 view .LVU158
+ 476 0038 F1E7     		b	.L29
+ 477              	.LVL40:
+ 478              	.L32:
+ 132:componen/cdnet/arch/stm32/arch_wrapper.c ****         total += diff;
+ 479              		.loc 1 132 18 view .LVU159
+ 480              	.LBE3:
+ 135:componen/cdnet/arch/stm32/arch_wrapper.c ****     }
+ 136:componen/cdnet/arch/stm32/arch_wrapper.c **** }
+ 481              		.loc 1 136 1 view .LVU160
+ 482 003a 5DF804FB 		ldr	pc, [sp], #4
+ 483              	.L34:
+ 484 003e 00BF     		.align	2
+ 485              	.L33:
+ 486 0040 D34D6210 		.word	274877907
+ 487              		.cfi_endproc
+ 488              	.LFE358:
+ 490              		.text
+ 491              	.Letext0:
+ 492              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 493              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 494              		.file 4 "Drivers/CMSIS/Include/core_cm4.h"
+ 495              		.file 5 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 496              		.file 6 "componen/cdnet/arch/stm32/arch_wrapper.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 arch_wrapper.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:21     .text.spi_wr:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:27     .text.spi_wr:00000000 spi_wr
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:184    .text.spi_wr_it:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:190    .text.spi_wr_it:00000000 spi_wr_it
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:325    .text.spi_wr_init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:331    .text.spi_wr_init:00000000 spi_wr_init
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:394    .text.delay_us:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:400    .text.delay_us:00000000 delay_us
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVUpo8C.s:486    .text.delay_us:00000040 $d
+
+NO UNDEFINED SYMBOLS

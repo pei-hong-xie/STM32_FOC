@@ -1,0 +1,718 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"cdnet_l1.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/parser/cdnet_l1.c"
+  20              		.section	.text.cdn1_hdr_w,"ax",%progbits
+  21              		.align	1
+  22              		.global	cdn1_hdr_w
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	cdn1_hdr_w:
+  28              	.LVL0:
+  29              	.LFB361:
+   1:componen/cdnet/parser/cdnet_l1.c **** /*
+   2:componen/cdnet/parser/cdnet_l1.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/parser/cdnet_l1.c ****  *
+   4:componen/cdnet/parser/cdnet_l1.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/parser/cdnet_l1.c ****  * All rights reserved.
+   6:componen/cdnet/parser/cdnet_l1.c ****  *
+   7:componen/cdnet/parser/cdnet_l1.c ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/parser/cdnet_l1.c ****  */
+   9:componen/cdnet/parser/cdnet_l1.c **** 
+  10:componen/cdnet/parser/cdnet_l1.c **** #include "cdbus.h"
+  11:componen/cdnet/parser/cdnet_l1.c **** #include "cdnet.h"
+  12:componen/cdnet/parser/cdnet_l1.c **** 
+  13:componen/cdnet/parser/cdnet_l1.c **** 
+  14:componen/cdnet/parser/cdnet_l1.c **** int cdn1_hdr_w(const cdn_pkt_t *pkt, uint8_t *hdr)
+  15:componen/cdnet/parser/cdnet_l1.c **** {
+  30              		.loc 1 15 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+  35              		.loc 1 15 1 is_stmt 0 view .LVU1
+  36 0000 0346     		mov	r3, r0
+  16:componen/cdnet/parser/cdnet_l1.c ****     const cdn_sockaddr_t *src = &pkt->src;
+  37              		.loc 1 16 5 is_stmt 1 view .LVU2
+  38              	.LVL1:
+  17:componen/cdnet/parser/cdnet_l1.c ****     const cdn_sockaddr_t *dst = &pkt->dst;
+  39              		.loc 1 17 5 view .LVU3
+  18:componen/cdnet/parser/cdnet_l1.c ****     uint8_t *buf = hdr + 1;
+  40              		.loc 1 18 5 view .LVU4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 2
+
+
+  41              		.loc 1 18 14 is_stmt 0 view .LVU5
+  42 0002 481C     		adds	r0, r1, #1
+  43              	.LVL2:
+  19:componen/cdnet/parser/cdnet_l1.c ****     cdn_multi_t multi = CDN_MULTI_NONE;
+  44              		.loc 1 19 5 is_stmt 1 view .LVU6
+  20:componen/cdnet/parser/cdnet_l1.c **** 
+  21:componen/cdnet/parser/cdnet_l1.c ****     if (src->addr[0] == 0xa0)
+  45              		.loc 1 21 5 view .LVU7
+  46              		.loc 1 21 18 is_stmt 0 view .LVU8
+  47 0004 9A7A     		ldrb	r2, [r3, #10]	@ zero_extendqisi2
+  48              		.loc 1 21 8 view .LVU9
+  49 0006 A02A     		cmp	r2, #160
+  50 0008 44D0     		beq	.L8
+  19:componen/cdnet/parser/cdnet_l1.c ****     cdn_multi_t multi = CDN_MULTI_NONE;
+  51              		.loc 1 19 17 view .LVU10
+  52 000a 0022     		movs	r2, #0
+  53              	.L2:
+  54              	.LVL3:
+  22:componen/cdnet/parser/cdnet_l1.c ****         multi |= CDN_MULTI_NET;
+  23:componen/cdnet/parser/cdnet_l1.c ****     if (dst->addr[0] == 0xf0)
+  55              		.loc 1 23 5 is_stmt 1 view .LVU11
+  56              		.loc 1 23 18 is_stmt 0 view .LVU12
+  57 000c 93F810C0 		ldrb	ip, [r3, #16]	@ zero_extendqisi2
+  58              		.loc 1 23 8 view .LVU13
+  59 0010 BCF1F00F 		cmp	ip, #240
+  60 0014 40D0     		beq	.L9
+  61              	.L3:
+  24:componen/cdnet/parser/cdnet_l1.c ****         multi |= CDN_MULTI_CAST;
+  25:componen/cdnet/parser/cdnet_l1.c **** 
+  26:componen/cdnet/parser/cdnet_l1.c ****     *hdr = 0x80 | (multi << 4); // hdr
+  62              		.loc 1 26 5 is_stmt 1 view .LVU14
+  63              		.loc 1 26 17 is_stmt 0 view .LVU15
+  64 0016 4FEA021C 		lsl	ip, r2, #4
+  65 001a 6CF07F0C 		orn	ip, ip, #127
+  66              		.loc 1 26 10 view .LVU16
+  67 001e 81F800C0 		strb	ip, [r1]
+  27:componen/cdnet/parser/cdnet_l1.c **** 
+  28:componen/cdnet/parser/cdnet_l1.c ****     if (multi & CDN_MULTI_NET) {
+  68              		.loc 1 28 5 is_stmt 1 view .LVU17
+  69              		.loc 1 28 8 is_stmt 0 view .LVU18
+  70 0022 12F0020F 		tst	r2, #2
+  71 0026 06D0     		beq	.L4
+  29:componen/cdnet/parser/cdnet_l1.c ****         *buf++ = src->addr[1];
+  72              		.loc 1 29 9 is_stmt 1 view .LVU19
+  73              	.LVL4:
+  74              		.loc 1 29 27 is_stmt 0 view .LVU20
+  75 0028 D87A     		ldrb	r0, [r3, #11]	@ zero_extendqisi2
+  76              		.loc 1 29 16 view .LVU21
+  77 002a 4870     		strb	r0, [r1, #1]
+  30:componen/cdnet/parser/cdnet_l1.c ****         *buf++ = src->addr[2];
+  78              		.loc 1 30 9 is_stmt 1 view .LVU22
+  79              		.loc 1 30 13 is_stmt 0 view .LVU23
+  80 002c C81C     		adds	r0, r1, #3
+  81              	.LVL5:
+  82              		.loc 1 30 27 view .LVU24
+  83 002e 93F80CC0 		ldrb	ip, [r3, #12]	@ zero_extendqisi2
+  84              		.loc 1 30 16 view .LVU25
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 3
+
+
+  85 0032 81F802C0 		strb	ip, [r1, #2]
+  86              	.L4:
+  31:componen/cdnet/parser/cdnet_l1.c ****     }
+  32:componen/cdnet/parser/cdnet_l1.c ****     if (multi != CDN_MULTI_NONE) {
+  87              		.loc 1 32 5 is_stmt 1 view .LVU26
+  88              		.loc 1 32 8 is_stmt 0 view .LVU27
+  89 0036 4AB1     		cbz	r2, .L5
+  33:componen/cdnet/parser/cdnet_l1.c ****         *buf++ = dst->addr[1];
+  90              		.loc 1 33 9 is_stmt 1 view .LVU28
+  91              	.LVL6:
+  92              		.loc 1 33 27 is_stmt 0 view .LVU29
+  93 0038 93F811C0 		ldrb	ip, [r3, #17]	@ zero_extendqisi2
+  94              		.loc 1 33 16 view .LVU30
+  95 003c 0246     		mov	r2, r0
+  96              	.LVL7:
+  97              		.loc 1 33 16 view .LVU31
+  98 003e 02F802CB 		strb	ip, [r2], #2
+  34:componen/cdnet/parser/cdnet_l1.c ****         *buf++ = dst->addr[2];
+  99              		.loc 1 34 9 is_stmt 1 view .LVU32
+ 100              	.LVL8:
+ 101              		.loc 1 34 27 is_stmt 0 view .LVU33
+ 102 0042 93F812C0 		ldrb	ip, [r3, #18]	@ zero_extendqisi2
+ 103              		.loc 1 34 16 view .LVU34
+ 104 0046 80F801C0 		strb	ip, [r0, #1]
+ 105              		.loc 1 34 13 view .LVU35
+ 106 004a 1046     		mov	r0, r2
+ 107              	.LVL9:
+ 108              	.L5:
+  35:componen/cdnet/parser/cdnet_l1.c ****     }
+  36:componen/cdnet/parser/cdnet_l1.c **** 
+  37:componen/cdnet/parser/cdnet_l1.c ****     *buf++ = src->port & 0xff;
+ 109              		.loc 1 37 5 is_stmt 1 view .LVU36
+ 110              		.loc 1 37 17 is_stmt 0 view .LVU37
+ 111 004c B3F80EC0 		ldrh	ip, [r3, #14]
+ 112              		.loc 1 37 9 view .LVU38
+ 113 0050 0246     		mov	r2, r0
+ 114              	.LVL10:
+ 115              		.loc 1 37 12 view .LVU39
+ 116 0052 02F801CB 		strb	ip, [r2], #1
+ 117              	.LVL11:
+  38:componen/cdnet/parser/cdnet_l1.c ****     if (src->port & 0xff00) {
+ 118              		.loc 1 38 5 is_stmt 1 view .LVU40
+ 119              		.loc 1 38 12 is_stmt 0 view .LVU41
+ 120 0056 B3F80EC0 		ldrh	ip, [r3, #14]
+ 121              		.loc 1 38 8 view .LVU42
+ 122 005a BCF1FF0F 		cmp	ip, #255
+ 123 005e 08D9     		bls	.L6
+  39:componen/cdnet/parser/cdnet_l1.c ****         *buf++ = src->port >> 8;
+ 124              		.loc 1 39 9 is_stmt 1 view .LVU43
+ 125              		.loc 1 39 13 is_stmt 0 view .LVU44
+ 126 0060 821C     		adds	r2, r0, #2
+ 127              	.LVL12:
+ 128              		.loc 1 39 16 view .LVU45
+ 129 0062 4FEA1C2C 		lsr	ip, ip, #8
+ 130 0066 80F801C0 		strb	ip, [r0, #1]
+  40:componen/cdnet/parser/cdnet_l1.c ****         *hdr |= 2;
+ 131              		.loc 1 40 9 is_stmt 1 view .LVU46
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 4
+
+
+ 132 006a 0878     		ldrb	r0, [r1]	@ zero_extendqisi2
+ 133              		.loc 1 40 14 is_stmt 0 view .LVU47
+ 134 006c 40F00200 		orr	r0, r0, #2
+ 135 0070 0870     		strb	r0, [r1]
+ 136              	.L6:
+  41:componen/cdnet/parser/cdnet_l1.c ****     }
+  42:componen/cdnet/parser/cdnet_l1.c **** 
+  43:componen/cdnet/parser/cdnet_l1.c ****     *buf++ = dst->port & 0xff;
+ 137              		.loc 1 43 5 is_stmt 1 view .LVU48
+ 138              		.loc 1 43 17 is_stmt 0 view .LVU49
+ 139 0072 B3F814C0 		ldrh	ip, [r3, #20]
+ 140              		.loc 1 43 9 view .LVU50
+ 141 0076 1046     		mov	r0, r2
+ 142              	.LVL13:
+ 143              		.loc 1 43 12 view .LVU51
+ 144 0078 00F801CB 		strb	ip, [r0], #1
+ 145              	.LVL14:
+  44:componen/cdnet/parser/cdnet_l1.c ****     if (dst->port & 0xff00) {
+ 146              		.loc 1 44 5 is_stmt 1 view .LVU52
+ 147              		.loc 1 44 12 is_stmt 0 view .LVU53
+ 148 007c 9B8A     		ldrh	r3, [r3, #20]
+ 149              	.LVL15:
+ 150              		.loc 1 44 8 view .LVU54
+ 151 007e FF2B     		cmp	r3, #255
+ 152 0080 06D9     		bls	.L7
+  45:componen/cdnet/parser/cdnet_l1.c ****         *buf++ = dst->port >> 8;
+ 153              		.loc 1 45 9 is_stmt 1 view .LVU55
+ 154              		.loc 1 45 13 is_stmt 0 view .LVU56
+ 155 0082 901C     		adds	r0, r2, #2
+ 156              	.LVL16:
+ 157              		.loc 1 45 16 view .LVU57
+ 158 0084 1B0A     		lsrs	r3, r3, #8
+ 159 0086 5370     		strb	r3, [r2, #1]
+  46:componen/cdnet/parser/cdnet_l1.c ****         *hdr |= 1;
+ 160              		.loc 1 46 9 is_stmt 1 view .LVU58
+ 161 0088 0B78     		ldrb	r3, [r1]	@ zero_extendqisi2
+ 162              		.loc 1 46 14 is_stmt 0 view .LVU59
+ 163 008a 43F00103 		orr	r3, r3, #1
+ 164 008e 0B70     		strb	r3, [r1]
+ 165              	.L7:
+  47:componen/cdnet/parser/cdnet_l1.c ****     }
+  48:componen/cdnet/parser/cdnet_l1.c **** 
+  49:componen/cdnet/parser/cdnet_l1.c ****     return buf - hdr;
+ 166              		.loc 1 49 5 is_stmt 1 view .LVU60
+  50:componen/cdnet/parser/cdnet_l1.c **** }
+ 167              		.loc 1 50 1 is_stmt 0 view .LVU61
+ 168 0090 401A     		subs	r0, r0, r1
+ 169              	.LVL17:
+ 170              		.loc 1 50 1 view .LVU62
+ 171 0092 7047     		bx	lr
+ 172              	.LVL18:
+ 173              	.L8:
+  22:componen/cdnet/parser/cdnet_l1.c ****     if (dst->addr[0] == 0xf0)
+ 174              		.loc 1 22 15 view .LVU63
+ 175 0094 0222     		movs	r2, #2
+ 176 0096 B9E7     		b	.L2
+ 177              	.LVL19:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 5
+
+
+ 178              	.L9:
+  24:componen/cdnet/parser/cdnet_l1.c **** 
+ 179              		.loc 1 24 9 is_stmt 1 view .LVU64
+  24:componen/cdnet/parser/cdnet_l1.c **** 
+ 180              		.loc 1 24 15 is_stmt 0 view .LVU65
+ 181 0098 42F00102 		orr	r2, r2, #1
+ 182              	.LVL20:
+  24:componen/cdnet/parser/cdnet_l1.c **** 
+ 183              		.loc 1 24 15 view .LVU66
+ 184 009c BBE7     		b	.L3
+ 185              		.cfi_endproc
+ 186              	.LFE361:
+ 188              		.section	.text.cdn1_frame_w,"ax",%progbits
+ 189              		.align	1
+ 190              		.global	cdn1_frame_w
+ 191              		.syntax unified
+ 192              		.thumb
+ 193              		.thumb_func
+ 195              	cdn1_frame_w:
+ 196              	.LVL21:
+ 197              	.LFB362:
+  51:componen/cdnet/parser/cdnet_l1.c **** 
+  52:componen/cdnet/parser/cdnet_l1.c **** // addition in: _s_mac, _d_mac
+  53:componen/cdnet/parser/cdnet_l1.c **** int cdn1_frame_w(cdn_pkt_t *pkt)
+  54:componen/cdnet/parser/cdnet_l1.c **** {
+ 198              		.loc 1 54 1 is_stmt 1 view -0
+ 199              		.cfi_startproc
+ 200              		@ args = 0, pretend = 0, frame = 0
+ 201              		@ frame_needed = 0, uses_anonymous_args = 0
+ 202              		.loc 1 54 1 is_stmt 0 view .LVU68
+ 203 0000 38B5     		push	{r3, r4, r5, lr}
+ 204              	.LCFI0:
+ 205              		.cfi_def_cfa_offset 16
+ 206              		.cfi_offset 3, -16
+ 207              		.cfi_offset 4, -12
+ 208              		.cfi_offset 5, -8
+ 209              		.cfi_offset 14, -4
+ 210 0002 0446     		mov	r4, r0
+  55:componen/cdnet/parser/cdnet_l1.c ****     uint8_t *frame = pkt->frm->dat;
+ 211              		.loc 1 55 5 is_stmt 1 view .LVU69
+ 212              		.loc 1 55 25 is_stmt 0 view .LVU70
+ 213 0004 8569     		ldr	r5, [r0, #24]
+ 214              	.LVL22:
+  56:componen/cdnet/parser/cdnet_l1.c ****     frame[0] = pkt->_s_mac;
+ 215              		.loc 1 56 5 is_stmt 1 view .LVU71
+ 216              		.loc 1 56 19 is_stmt 0 view .LVU72
+ 217 0006 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 218              		.loc 1 56 14 view .LVU73
+ 219 0008 2B71     		strb	r3, [r5, #4]
+  57:componen/cdnet/parser/cdnet_l1.c ****     frame[1] = pkt->_d_mac;
+ 220              		.loc 1 57 5 is_stmt 1 view .LVU74
+ 221              		.loc 1 57 19 is_stmt 0 view .LVU75
+ 222 000a 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 223              		.loc 1 57 14 view .LVU76
+ 224 000c 6B71     		strb	r3, [r5, #5]
+  58:componen/cdnet/parser/cdnet_l1.c ****     int len = cdn1_hdr_w(pkt, frame + 3);
+ 225              		.loc 1 58 5 is_stmt 1 view .LVU77
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 6
+
+
+ 226              		.loc 1 58 15 is_stmt 0 view .LVU78
+ 227 000e E91D     		adds	r1, r5, #7
+ 228 0010 FFF7FEFF 		bl	cdn1_hdr_w
+ 229              	.LVL23:
+  59:componen/cdnet/parser/cdnet_l1.c ****     if (len < 0)
+ 230              		.loc 1 59 5 is_stmt 1 view .LVU79
+ 231              		.loc 1 59 8 is_stmt 0 view .LVU80
+ 232 0014 0028     		cmp	r0, #0
+ 233              		.loc 1 59 8 view .LVU81
+ 234 0016 04DB     		blt	.L10
+  60:componen/cdnet/parser/cdnet_l1.c ****         return len;
+  61:componen/cdnet/parser/cdnet_l1.c ****     frame[2] = pkt->len + len;
+ 235              		.loc 1 61 5 is_stmt 1 view .LVU82
+ 236              		.loc 1 61 19 is_stmt 0 view .LVU83
+ 237 0018 94F82030 		ldrb	r3, [r4, #32]	@ zero_extendqisi2
+ 238              		.loc 1 61 25 view .LVU84
+ 239 001c 0344     		add	r3, r3, r0
+ 240              		.loc 1 61 14 view .LVU85
+ 241 001e AB71     		strb	r3, [r5, #6]
+  62:componen/cdnet/parser/cdnet_l1.c ****     return 0;
+ 242              		.loc 1 62 5 is_stmt 1 view .LVU86
+ 243              		.loc 1 62 12 is_stmt 0 view .LVU87
+ 244 0020 0020     		movs	r0, #0
+ 245              	.LVL24:
+ 246              	.L10:
+  63:componen/cdnet/parser/cdnet_l1.c **** }
+ 247              		.loc 1 63 1 view .LVU88
+ 248 0022 38BD     		pop	{r3, r4, r5, pc}
+ 249              		.loc 1 63 1 view .LVU89
+ 250              		.cfi_endproc
+ 251              	.LFE362:
+ 253              		.section	.text.cdn1_hdr_r,"ax",%progbits
+ 254              		.align	1
+ 255              		.global	cdn1_hdr_r
+ 256              		.syntax unified
+ 257              		.thumb
+ 258              		.thumb_func
+ 260              	cdn1_hdr_r:
+ 261              	.LVL25:
+ 262              	.LFB363:
+  64:componen/cdnet/parser/cdnet_l1.c **** 
+  65:componen/cdnet/parser/cdnet_l1.c **** 
+  66:componen/cdnet/parser/cdnet_l1.c **** int cdn1_hdr_r(cdn_pkt_t *pkt, const uint8_t *hdr)
+  67:componen/cdnet/parser/cdnet_l1.c **** {
+ 263              		.loc 1 67 1 is_stmt 1 view -0
+ 264              		.cfi_startproc
+ 265              		@ args = 0, pretend = 0, frame = 0
+ 266              		@ frame_needed = 0, uses_anonymous_args = 0
+  68:componen/cdnet/parser/cdnet_l1.c ****     cdn_sockaddr_t *src = &pkt->src;
+ 267              		.loc 1 68 5 view .LVU91
+  69:componen/cdnet/parser/cdnet_l1.c ****     cdn_sockaddr_t *dst = &pkt->dst;
+ 268              		.loc 1 69 5 view .LVU92
+  70:componen/cdnet/parser/cdnet_l1.c **** 
+  71:componen/cdnet/parser/cdnet_l1.c ****     const uint8_t *buf = hdr + 1;
+ 269              		.loc 1 71 5 view .LVU93
+ 270              		.loc 1 71 20 is_stmt 0 view .LVU94
+ 271 0000 0B46     		mov	r3, r1
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 7
+
+
+ 272              	.LVL26:
+  72:componen/cdnet/parser/cdnet_l1.c ****     cdn_assert((*hdr & 0xc8) == 0x80);
+ 273              		.loc 1 72 5 is_stmt 1 view .LVU95
+ 274 0002 13F8012B 		ldrb	r2, [r3], #1	@ zero_extendqisi2
+ 275              	.LVL27:
+ 276              		.loc 1 72 5 is_stmt 0 view .LVU96
+ 277 0006 02F0C80C 		and	ip, r2, #200
+ 278 000a BCF1800F 		cmp	ip, #128
+ 279 000e 4DD1     		bne	.L22
+  67:componen/cdnet/parser/cdnet_l1.c ****     cdn_sockaddr_t *src = &pkt->src;
+ 280              		.loc 1 67 1 view .LVU97
+ 281 0010 10B5     		push	{r4, lr}
+ 282              	.LCFI1:
+ 283              		.cfi_def_cfa_offset 8
+ 284              		.cfi_offset 4, -8
+ 285              		.cfi_offset 14, -4
+ 286              		.loc 1 72 38 is_stmt 1 discriminator 2 view .LVU98
+  73:componen/cdnet/parser/cdnet_l1.c ****     cdn_multi_t multi = (*hdr >> 4) & 3;
+ 287              		.loc 1 73 5 view .LVU99
+ 288              		.loc 1 73 37 is_stmt 0 view .LVU100
+ 289 0012 4FEA121C 		lsr	ip, r2, #4
+ 290              		.loc 1 73 17 view .LVU101
+ 291 0016 C2F30114 		ubfx	r4, r2, #4, #2
+ 292              	.LVL28:
+  74:componen/cdnet/parser/cdnet_l1.c **** 
+  75:componen/cdnet/parser/cdnet_l1.c ****     if (multi & CDN_MULTI_NET) {
+ 293              		.loc 1 75 5 is_stmt 1 view .LVU102
+ 294              		.loc 1 75 8 is_stmt 0 view .LVU103
+ 295 001a 12F0200F 		tst	r2, #32
+ 296 001e 34D0     		beq	.L15
+  76:componen/cdnet/parser/cdnet_l1.c ****         src->addr[0] = 0xa0;
+ 297              		.loc 1 76 9 is_stmt 1 view .LVU104
+ 298              		.loc 1 76 22 is_stmt 0 view .LVU105
+ 299 0020 A023     		movs	r3, #160
+ 300              	.LVL29:
+ 301              		.loc 1 76 22 view .LVU106
+ 302 0022 8372     		strb	r3, [r0, #10]
+  77:componen/cdnet/parser/cdnet_l1.c ****         src->addr[1] = *buf++;
+ 303              		.loc 1 77 9 is_stmt 1 view .LVU107
+ 304              	.LVL30:
+ 305              		.loc 1 77 24 is_stmt 0 view .LVU108
+ 306 0024 4B78     		ldrb	r3, [r1, #1]	@ zero_extendqisi2
+ 307              		.loc 1 77 22 view .LVU109
+ 308 0026 C372     		strb	r3, [r0, #11]
+  78:componen/cdnet/parser/cdnet_l1.c ****         src->addr[2] = *buf++;
+ 309              		.loc 1 78 9 is_stmt 1 view .LVU110
+ 310              	.LVL31:
+ 311              		.loc 1 78 28 is_stmt 0 view .LVU111
+ 312 0028 CB1C     		adds	r3, r1, #3
+ 313              	.LVL32:
+ 314              		.loc 1 78 24 view .LVU112
+ 315 002a 8A78     		ldrb	r2, [r1, #2]	@ zero_extendqisi2
+ 316              		.loc 1 78 22 view .LVU113
+ 317 002c 0273     		strb	r2, [r0, #12]
+ 318              	.L16:
+  79:componen/cdnet/parser/cdnet_l1.c ****     } else {
+  80:componen/cdnet/parser/cdnet_l1.c ****         src->addr[0] = 0x80;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 8
+
+
+  81:componen/cdnet/parser/cdnet_l1.c ****         src->addr[1] = pkt->_l_net;
+  82:componen/cdnet/parser/cdnet_l1.c ****         src->addr[2] = pkt->_s_mac;
+  83:componen/cdnet/parser/cdnet_l1.c ****     }
+  84:componen/cdnet/parser/cdnet_l1.c ****     if (multi != CDN_MULTI_NONE) {
+ 319              		.loc 1 84 5 is_stmt 1 view .LVU114
+ 320              		.loc 1 84 8 is_stmt 0 view .LVU115
+ 321 002e ACB3     		cbz	r4, .L17
+  85:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[0] = (multi & CDN_MULTI_CAST) ? 0xf0 : 0xa0;
+ 322              		.loc 1 85 9 is_stmt 1 view .LVU116
+ 323              		.loc 1 85 22 is_stmt 0 view .LVU117
+ 324 0030 1CF0010F 		tst	ip, #1
+ 325 0034 30D0     		beq	.L23
+ 326              		.loc 1 85 22 discriminator 1 view .LVU118
+ 327 0036 F022     		movs	r2, #240
+ 328              	.L18:
+ 329              		.loc 1 85 22 discriminator 4 view .LVU119
+ 330 0038 0274     		strb	r2, [r0, #16]
+  86:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[1] = *buf++;
+ 331              		.loc 1 86 9 is_stmt 1 view .LVU120
+ 332              	.LVL33:
+ 333              		.loc 1 86 24 is_stmt 0 view .LVU121
+ 334 003a 9C46     		mov	ip, r3
+ 335 003c 1CF8022B 		ldrb	r2, [ip], #2	@ zero_extendqisi2
+ 336              		.loc 1 86 22 view .LVU122
+ 337 0040 4274     		strb	r2, [r0, #17]
+  87:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[2] = *buf++;
+ 338              		.loc 1 87 9 is_stmt 1 view .LVU123
+ 339              	.LVL34:
+ 340              		.loc 1 87 24 is_stmt 0 view .LVU124
+ 341 0042 5B78     		ldrb	r3, [r3, #1]	@ zero_extendqisi2
+ 342              		.loc 1 87 22 view .LVU125
+ 343 0044 8374     		strb	r3, [r0, #18]
+ 344              	.LVL35:
+ 345              	.L19:
+  88:componen/cdnet/parser/cdnet_l1.c ****     } else {
+  89:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[0] = 0x80;
+  90:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[1] = pkt->_l_net;
+  91:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[2] = pkt->_d_mac;
+  92:componen/cdnet/parser/cdnet_l1.c ****     }
+  93:componen/cdnet/parser/cdnet_l1.c **** 
+  94:componen/cdnet/parser/cdnet_l1.c ****     src->port = *buf++;
+ 346              		.loc 1 94 5 is_stmt 1 view .LVU126
+ 347              		.loc 1 94 21 is_stmt 0 view .LVU127
+ 348 0046 6246     		mov	r2, ip
+ 349              	.LVL36:
+ 350              		.loc 1 94 17 view .LVU128
+ 351 0048 12F8013B 		ldrb	r3, [r2], #1	@ zero_extendqisi2
+ 352              	.LVL37:
+ 353              		.loc 1 94 15 view .LVU129
+ 354 004c C381     		strh	r3, [r0, #14]	@ movhi
+  95:componen/cdnet/parser/cdnet_l1.c ****     if (*hdr & 2)
+ 355              		.loc 1 95 5 is_stmt 1 view .LVU130
+ 356              		.loc 1 95 9 is_stmt 0 view .LVU131
+ 357 004e 91F800E0 		ldrb	lr, [r1]	@ zero_extendqisi2
+ 358              		.loc 1 95 8 view .LVU132
+ 359 0052 1EF0020F 		tst	lr, #2
+ 360 0056 06D0     		beq	.L20
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 9
+
+
+  96:componen/cdnet/parser/cdnet_l1.c ****         src->port |= *buf++ << 8;
+ 361              		.loc 1 96 9 is_stmt 1 view .LVU133
+ 362              		.loc 1 96 26 is_stmt 0 view .LVU134
+ 363 0058 0CF10202 		add	r2, ip, #2
+ 364              	.LVL38:
+ 365              		.loc 1 96 22 view .LVU135
+ 366 005c 9CF80140 		ldrb	r4, [ip, #1]	@ zero_extendqisi2
+ 367              	.LVL39:
+ 368              		.loc 1 96 19 view .LVU136
+ 369 0060 43EA0423 		orr	r3, r3, r4, lsl #8
+ 370 0064 C381     		strh	r3, [r0, #14]	@ movhi
+ 371              	.L20:
+  97:componen/cdnet/parser/cdnet_l1.c **** 
+  98:componen/cdnet/parser/cdnet_l1.c ****     dst->port = *buf++;
+ 372              		.loc 1 98 5 is_stmt 1 view .LVU137
+ 373              		.loc 1 98 21 is_stmt 0 view .LVU138
+ 374 0066 1346     		mov	r3, r2
+ 375              	.LVL40:
+ 376              		.loc 1 98 17 view .LVU139
+ 377 0068 13F801CB 		ldrb	ip, [r3], #1	@ zero_extendqisi2
+ 378              	.LVL41:
+ 379              		.loc 1 98 15 view .LVU140
+ 380 006c A0F814C0 		strh	ip, [r0, #20]	@ movhi
+  99:componen/cdnet/parser/cdnet_l1.c ****     if (*hdr & 1)
+ 381              		.loc 1 99 5 is_stmt 1 view .LVU141
+ 382              		.loc 1 99 9 is_stmt 0 view .LVU142
+ 383 0070 91F800E0 		ldrb	lr, [r1]	@ zero_extendqisi2
+ 384              		.loc 1 99 8 view .LVU143
+ 385 0074 1EF0010F 		tst	lr, #1
+ 386 0078 05D0     		beq	.L21
+ 100:componen/cdnet/parser/cdnet_l1.c ****         dst->port |= *buf++ << 8;
+ 387              		.loc 1 100 9 is_stmt 1 view .LVU144
+ 388              		.loc 1 100 26 is_stmt 0 view .LVU145
+ 389 007a 931C     		adds	r3, r2, #2
+ 390              	.LVL42:
+ 391              		.loc 1 100 22 view .LVU146
+ 392 007c 5278     		ldrb	r2, [r2, #1]	@ zero_extendqisi2
+ 393              		.loc 1 100 19 view .LVU147
+ 394 007e 4CEA022C 		orr	ip, ip, r2, lsl #8
+ 395 0082 A0F814C0 		strh	ip, [r0, #20]	@ movhi
+ 396              	.L21:
+ 101:componen/cdnet/parser/cdnet_l1.c **** 
+ 102:componen/cdnet/parser/cdnet_l1.c ****     return buf - hdr;
+ 397              		.loc 1 102 5 is_stmt 1 view .LVU148
+ 398              		.loc 1 102 16 is_stmt 0 view .LVU149
+ 399 0086 581A     		subs	r0, r3, r1
+ 400              	.LVL43:
+ 103:componen/cdnet/parser/cdnet_l1.c **** }
+ 401              		.loc 1 103 1 view .LVU150
+ 402 0088 10BD     		pop	{r4, pc}
+ 403              	.LVL44:
+ 404              	.L15:
+  80:componen/cdnet/parser/cdnet_l1.c ****         src->addr[1] = pkt->_l_net;
+ 405              		.loc 1 80 9 is_stmt 1 view .LVU151
+  80:componen/cdnet/parser/cdnet_l1.c ****         src->addr[1] = pkt->_l_net;
+ 406              		.loc 1 80 22 is_stmt 0 view .LVU152
+ 407 008a 8022     		movs	r2, #128
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 10
+
+
+ 408 008c 8272     		strb	r2, [r0, #10]
+  81:componen/cdnet/parser/cdnet_l1.c ****         src->addr[2] = pkt->_s_mac;
+ 409              		.loc 1 81 9 is_stmt 1 view .LVU153
+  81:componen/cdnet/parser/cdnet_l1.c ****         src->addr[2] = pkt->_s_mac;
+ 410              		.loc 1 81 27 is_stmt 0 view .LVU154
+ 411 008e 8279     		ldrb	r2, [r0, #6]	@ zero_extendqisi2
+  81:componen/cdnet/parser/cdnet_l1.c ****         src->addr[2] = pkt->_s_mac;
+ 412              		.loc 1 81 22 view .LVU155
+ 413 0090 C272     		strb	r2, [r0, #11]
+  82:componen/cdnet/parser/cdnet_l1.c ****     }
+ 414              		.loc 1 82 9 is_stmt 1 view .LVU156
+  82:componen/cdnet/parser/cdnet_l1.c ****     }
+ 415              		.loc 1 82 27 is_stmt 0 view .LVU157
+ 416 0092 0279     		ldrb	r2, [r0, #4]	@ zero_extendqisi2
+  82:componen/cdnet/parser/cdnet_l1.c ****     }
+ 417              		.loc 1 82 22 view .LVU158
+ 418 0094 0273     		strb	r2, [r0, #12]
+ 419 0096 CAE7     		b	.L16
+ 420              	.L23:
+  85:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[1] = *buf++;
+ 421              		.loc 1 85 22 discriminator 2 view .LVU159
+ 422 0098 A022     		movs	r2, #160
+ 423 009a CDE7     		b	.L18
+ 424              	.L17:
+  89:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[1] = pkt->_l_net;
+ 425              		.loc 1 89 9 is_stmt 1 view .LVU160
+  89:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[1] = pkt->_l_net;
+ 426              		.loc 1 89 22 is_stmt 0 view .LVU161
+ 427 009c 8022     		movs	r2, #128
+ 428 009e 0274     		strb	r2, [r0, #16]
+  90:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[2] = pkt->_d_mac;
+ 429              		.loc 1 90 9 is_stmt 1 view .LVU162
+  90:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[2] = pkt->_d_mac;
+ 430              		.loc 1 90 27 is_stmt 0 view .LVU163
+ 431 00a0 8279     		ldrb	r2, [r0, #6]	@ zero_extendqisi2
+  90:componen/cdnet/parser/cdnet_l1.c ****         dst->addr[2] = pkt->_d_mac;
+ 432              		.loc 1 90 22 view .LVU164
+ 433 00a2 4274     		strb	r2, [r0, #17]
+  91:componen/cdnet/parser/cdnet_l1.c ****     }
+ 434              		.loc 1 91 9 is_stmt 1 view .LVU165
+  91:componen/cdnet/parser/cdnet_l1.c ****     }
+ 435              		.loc 1 91 27 is_stmt 0 view .LVU166
+ 436 00a4 4279     		ldrb	r2, [r0, #5]	@ zero_extendqisi2
+  91:componen/cdnet/parser/cdnet_l1.c ****     }
+ 437              		.loc 1 91 22 view .LVU167
+ 438 00a6 8274     		strb	r2, [r0, #18]
+ 439 00a8 9C46     		mov	ip, r3
+ 440 00aa CCE7     		b	.L19
+ 441              	.LVL45:
+ 442              	.L22:
+ 443              	.LCFI2:
+ 444              		.cfi_def_cfa_offset 0
+ 445              		.cfi_restore 4
+ 446              		.cfi_restore 14
+  72:componen/cdnet/parser/cdnet_l1.c ****     cdn_multi_t multi = (*hdr >> 4) & 3;
+ 447              		.loc 1 72 5 discriminator 1 view .LVU168
+ 448 00ac 4FF0FF30 		mov	r0, #-1
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 11
+
+
+ 449              	.LVL46:
+ 450              		.loc 1 103 1 view .LVU169
+ 451 00b0 7047     		bx	lr
+ 452              		.cfi_endproc
+ 453              	.LFE363:
+ 455              		.section	.text.cdn1_frame_r,"ax",%progbits
+ 456              		.align	1
+ 457              		.global	cdn1_frame_r
+ 458              		.syntax unified
+ 459              		.thumb
+ 460              		.thumb_func
+ 462              	cdn1_frame_r:
+ 463              	.LVL47:
+ 464              	.LFB364:
+ 104:componen/cdnet/parser/cdnet_l1.c **** 
+ 105:componen/cdnet/parser/cdnet_l1.c **** // addition in: _l_net
+ 106:componen/cdnet/parser/cdnet_l1.c **** int cdn1_frame_r(cdn_pkt_t *pkt)
+ 107:componen/cdnet/parser/cdnet_l1.c **** {
+ 465              		.loc 1 107 1 is_stmt 1 view -0
+ 466              		.cfi_startproc
+ 467              		@ args = 0, pretend = 0, frame = 0
+ 468              		@ frame_needed = 0, uses_anonymous_args = 0
+ 469              		.loc 1 107 1 is_stmt 0 view .LVU171
+ 470 0000 70B5     		push	{r4, r5, r6, lr}
+ 471              	.LCFI3:
+ 472              		.cfi_def_cfa_offset 16
+ 473              		.cfi_offset 4, -16
+ 474              		.cfi_offset 5, -12
+ 475              		.cfi_offset 6, -8
+ 476              		.cfi_offset 14, -4
+ 477 0002 0446     		mov	r4, r0
+ 108:componen/cdnet/parser/cdnet_l1.c ****     uint8_t *frame = pkt->frm->dat;
+ 478              		.loc 1 108 5 is_stmt 1 view .LVU172
+ 479              		.loc 1 108 25 is_stmt 0 view .LVU173
+ 480 0004 8569     		ldr	r5, [r0, #24]
+ 481              	.LVL48:
+ 109:componen/cdnet/parser/cdnet_l1.c ****     pkt->_s_mac = frame[0];
+ 482              		.loc 1 109 5 is_stmt 1 view .LVU174
+ 483              		.loc 1 109 24 is_stmt 0 view .LVU175
+ 484 0006 2B79     		ldrb	r3, [r5, #4]	@ zero_extendqisi2
+ 485              		.loc 1 109 17 view .LVU176
+ 486 0008 0371     		strb	r3, [r0, #4]
+ 110:componen/cdnet/parser/cdnet_l1.c ****     pkt->_d_mac = frame[1];
+ 487              		.loc 1 110 5 is_stmt 1 view .LVU177
+ 488              		.loc 1 110 17 is_stmt 0 view .LVU178
+ 489 000a 6B79     		ldrb	r3, [r5, #5]	@ zero_extendqisi2
+ 490 000c 4371     		strb	r3, [r0, #5]
+ 111:componen/cdnet/parser/cdnet_l1.c ****     int len = cdn1_hdr_r(pkt, frame + 3);
+ 491              		.loc 1 111 5 is_stmt 1 view .LVU179
+ 492              		.loc 1 111 15 is_stmt 0 view .LVU180
+ 493 000e E91D     		adds	r1, r5, #7
+ 494 0010 FFF7FEFF 		bl	cdn1_hdr_r
+ 495              	.LVL49:
+ 112:componen/cdnet/parser/cdnet_l1.c ****     if (len < 0)
+ 496              		.loc 1 112 5 is_stmt 1 view .LVU181
+ 497              		.loc 1 112 8 is_stmt 0 view .LVU182
+ 498 0014 0028     		cmp	r0, #0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 12
+
+
+ 499              		.loc 1 112 8 view .LVU183
+ 500 0016 08DB     		blt	.L28
+ 501 0018 2E1D     		adds	r6, r5, #4
+ 502              	.LVL50:
+ 113:componen/cdnet/parser/cdnet_l1.c ****         return len;
+ 114:componen/cdnet/parser/cdnet_l1.c ****     pkt->dat = frame + 3 + len;
+ 503              		.loc 1 114 5 is_stmt 1 view .LVU184
+ 504              		.loc 1 114 26 is_stmt 0 view .LVU185
+ 505 001a C31C     		adds	r3, r0, #3
+ 506 001c 1E44     		add	r6, r6, r3
+ 507              	.LVL51:
+ 508              		.loc 1 114 14 view .LVU186
+ 509 001e E661     		str	r6, [r4, #28]
+ 115:componen/cdnet/parser/cdnet_l1.c ****     pkt->len = frame[2] - len;
+ 510              		.loc 1 115 5 is_stmt 1 view .LVU187
+ 511              		.loc 1 115 21 is_stmt 0 view .LVU188
+ 512 0020 AB79     		ldrb	r3, [r5, #6]	@ zero_extendqisi2
+ 513              		.loc 1 115 25 view .LVU189
+ 514 0022 1B1A     		subs	r3, r3, r0
+ 515              		.loc 1 115 14 view .LVU190
+ 516 0024 84F82030 		strb	r3, [r4, #32]
+ 116:componen/cdnet/parser/cdnet_l1.c ****     return 0;
+ 517              		.loc 1 116 5 is_stmt 1 view .LVU191
+ 518              		.loc 1 116 12 is_stmt 0 view .LVU192
+ 519 0028 0020     		movs	r0, #0
+ 520              	.LVL52:
+ 521              	.L28:
+ 117:componen/cdnet/parser/cdnet_l1.c **** }
+ 522              		.loc 1 117 1 view .LVU193
+ 523 002a 70BD     		pop	{r4, r5, r6, pc}
+ 524              		.loc 1 117 1 view .LVU194
+ 525              		.cfi_endproc
+ 526              	.LFE364:
+ 528              		.text
+ 529              	.Letext0:
+ 530              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 531              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 532              		.file 4 "componen/cdnet/utils/cd_list.h"
+ 533              		.file 5 "componen/cdnet/dev/cdbus.h"
+ 534              		.file 6 "componen/cdnet/parser/cdnet.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 cdnet_l1.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:21     .text.cdn1_hdr_w:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:27     .text.cdn1_hdr_w:00000000 cdn1_hdr_w
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:189    .text.cdn1_frame_w:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:195    .text.cdn1_frame_w:00000000 cdn1_frame_w
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:254    .text.cdn1_hdr_r:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:260    .text.cdn1_hdr_r:00000000 cdn1_hdr_r
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:456    .text.cdn1_frame_r:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccrylBV3.s:462    .text.cdn1_frame_r:00000000 cdn1_frame_r
+
+NO UNDEFINED SYMBOLS

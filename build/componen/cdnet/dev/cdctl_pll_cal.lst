@@ -1,0 +1,703 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"cdctl_pll_cal.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/dev/cdctl_pll_cal.c"
+  20              		.section	.text.cdctl_pll_cal,"ax",%progbits
+  21              		.align	1
+  22              		.global	cdctl_pll_cal
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	cdctl_pll_cal:
+  28              	.LVL0:
+  29              	.LFB355:
+   1:componen/cdnet/dev/cdctl_pll_cal.c **** /*
+   2:componen/cdnet/dev/cdctl_pll_cal.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/dev/cdctl_pll_cal.c ****  *
+   4:componen/cdnet/dev/cdctl_pll_cal.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/dev/cdctl_pll_cal.c ****  * All rights reserved.
+   6:componen/cdnet/dev/cdctl_pll_cal.c ****  *
+   7:componen/cdnet/dev/cdctl_pll_cal.c ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/dev/cdctl_pll_cal.c ****  */
+   9:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  10:componen/cdnet/dev/cdctl_pll_cal.c **** #include "cd_utils.h"
+  11:componen/cdnet/dev/cdctl_pll_cal.c **** #include "cdctl_pll_cal.h"
+  12:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  13:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  14:componen/cdnet/dev/cdctl_pll_cal.c **** pllcfg_t cdctl_pll_cal(uint32_t input, uint32_t output)
+  15:componen/cdnet/dev/cdctl_pll_cal.c **** {
+  30              		.loc 1 15 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 15 1 is_stmt 0 view .LVU1
+  35 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 28
+  38              		.cfi_offset 4, -28
+  39              		.cfi_offset 5, -24
+  40              		.cfi_offset 6, -20
+  41              		.cfi_offset 7, -16
+  42              		.cfi_offset 8, -12
+  43              		.cfi_offset 9, -8
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 2
+
+
+  44              		.cfi_offset 14, -4
+  45 0004 0446     		mov	r4, r0
+  46 0006 0E46     		mov	r6, r1
+  47 0008 1546     		mov	r5, r2
+  16:componen/cdnet/dev/cdctl_pll_cal.c ****     pllcfg_t best = {0, 0, 0, 0xffffffff, 0xffffffff};
+  48              		.loc 1 16 5 is_stmt 1 view .LVU2
+  49              		.loc 1 16 14 is_stmt 0 view .LVU3
+  50 000a 324B     		ldr	r3, .L16
+  51 000c 0FCB     		ldm	r3, {r0, r1, r2, r3}
+  52              	.LVL1:
+  53              		.loc 1 16 14 view .LVU4
+  54 000e 84E80F00 		stm	r4, {r0, r1, r2, r3}
+  17:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t min_vco = 100e6L, max_vco = 500e6L, target_vco = 300e6L;
+  55              		.loc 1 17 5 is_stmt 1 view .LVU5
+  56              	.LVL2:
+  18:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t min_div_freq = 1e6L, max_div_freq = 15e6L, target_div_freq = 8e6L;
+  57              		.loc 1 18 5 view .LVU6
+  19:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  20:componen/cdnet/dev/cdctl_pll_cal.c ****     for (int d = 0; d <= 2; d++) {
+  58              		.loc 1 20 5 view .LVU7
+  59              	.LBB2:
+  60              		.loc 1 20 10 view .LVU8
+  61              		.loc 1 20 14 is_stmt 0 view .LVU9
+  62 0012 0021     		movs	r1, #0
+  63              		.loc 1 20 5 view .LVU10
+  64 0014 4DE0     		b	.L2
+  65              	.LVL3:
+  66              	.L8:
+  67              	.LBB3:
+  68              	.LBB4:
+  69              	.LBB5:
+  70              	.LBB6:
+  71              	.LBB7:
+  21:componen/cdnet/dev/cdctl_pll_cal.c ****         uint32_t factor_d = 1 << d; // pow(2, d)
+  22:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****         for (int n = 31; n >= 0; n--) {
+  24:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+  25:componen/cdnet/dev/cdctl_pll_cal.c ****             if (div_freq < min_div_freq)
+  26:componen/cdnet/dev/cdctl_pll_cal.c ****                 continue;
+  27:componen/cdnet/dev/cdctl_pll_cal.c ****             if (div_freq > max_div_freq)
+  28:componen/cdnet/dev/cdctl_pll_cal.c ****                 break;
+  29:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  30:componen/cdnet/dev/cdctl_pll_cal.c ****             for (int m = 0; m < 512; m++) {
+  31:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq = div_freq * (m + 2);
+  32:componen/cdnet/dev/cdctl_pll_cal.c ****                 if (vco_freq < min_vco)
+  33:componen/cdnet/dev/cdctl_pll_cal.c ****                     continue;
+  34:componen/cdnet/dev/cdctl_pll_cal.c ****                 if (vco_freq > max_vco)
+  35:componen/cdnet/dev/cdctl_pll_cal.c ****                     break;
+  36:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  37:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t computed_output = DIV_ROUND_CLOSEST(vco_freq, factor_d);
+  38:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t error = abs((int32_t)(computed_output - output));
+  39:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  40:componen/cdnet/dev/cdctl_pll_cal.c ****                 // optimize div_freq and vco_freq
+  41:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t div_freq_deviation = abs((int32_t)(div_freq - target_div_freq));
+  42:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq_deviation = abs((int32_t)(vco_freq - target_vco));
+  43:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t total_deviation = div_freq_deviation * 10 + vco_freq_deviation;
+  44:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 3
+
+
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                 if (error < best.error || (error == best.error && total_deviation < best.deviation)
+  46:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+  72              		.loc 1 46 21 is_stmt 1 view .LVU11
+  73              		.loc 1 46 28 is_stmt 0 view .LVU12
+  74 0016 2770     		strb	r7, [r4]
+  47:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.m = m;
+  75              		.loc 1 47 21 is_stmt 1 view .LVU13
+  76              		.loc 1 47 28 is_stmt 0 view .LVU14
+  77 0018 A4F802E0 		strh	lr, [r4, #2]	@ movhi
+  48:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.d = d;
+  78              		.loc 1 48 21 is_stmt 1 view .LVU15
+  79              		.loc 1 48 28 is_stmt 0 view .LVU16
+  80 001c 2171     		strb	r1, [r4, #4]
+  49:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.error = error;
+  81              		.loc 1 49 21 is_stmt 1 view .LVU17
+  82              		.loc 1 49 32 is_stmt 0 view .LVU18
+  83 001e A260     		str	r2, [r4, #8]
+  50:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.deviation = total_deviation;
+  84              		.loc 1 50 21 is_stmt 1 view .LVU19
+  85              		.loc 1 50 36 is_stmt 0 view .LVU20
+  86 0020 C4F80C90 		str	r9, [r4, #12]
+  87              	.LVL4:
+  88              	.L7:
+  89              		.loc 1 50 36 view .LVU21
+  90              	.LBE7:
+  30:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq = div_freq * (m + 2);
+  91              		.loc 1 30 39 is_stmt 1 discriminator 2 view .LVU22
+  92 0024 0EF1010E 		add	lr, lr, #1
+  93              	.LVL5:
+  94              	.L6:
+  30:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq = div_freq * (m + 2);
+  95              		.loc 1 30 31 discriminator 1 view .LVU23
+  96 0028 BEF5007F 		cmp	lr, #512
+  97 002c 2DDA     		bge	.L4
+  98              	.LBB9:
+  31:componen/cdnet/dev/cdctl_pll_cal.c ****                 if (vco_freq < min_vco)
+  99              		.loc 1 31 17 view .LVU24
+  31:componen/cdnet/dev/cdctl_pll_cal.c ****                 if (vco_freq < min_vco)
+ 100              		.loc 1 31 51 is_stmt 0 view .LVU25
+ 101 002e 0EF10203 		add	r3, lr, #2
+  31:componen/cdnet/dev/cdctl_pll_cal.c ****                 if (vco_freq < min_vco)
+ 102              		.loc 1 31 26 view .LVU26
+ 103 0032 00FB03F3 		mul	r3, r0, r3
+ 104              	.LVL6:
+  32:componen/cdnet/dev/cdctl_pll_cal.c ****                     continue;
+ 105              		.loc 1 32 17 is_stmt 1 view .LVU27
+  32:componen/cdnet/dev/cdctl_pll_cal.c ****                     continue;
+ 106              		.loc 1 32 20 is_stmt 0 view .LVU28
+ 107 0036 284A     		ldr	r2, .L16+4
+ 108 0038 9342     		cmp	r3, r2
+ 109 003a F3D9     		bls	.L7
+  34:componen/cdnet/dev/cdctl_pll_cal.c ****                     break;
+ 110              		.loc 1 34 17 is_stmt 1 view .LVU29
+  34:componen/cdnet/dev/cdctl_pll_cal.c ****                     break;
+ 111              		.loc 1 34 20 is_stmt 0 view .LVU30
+ 112 003c 274A     		ldr	r2, .L16+8
+ 113 003e 9342     		cmp	r3, r2
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 4
+
+
+ 114 0040 23D8     		bhi	.L4
+  37:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t error = abs((int32_t)(computed_output - output));
+ 115              		.loc 1 37 17 is_stmt 1 view .LVU31
+ 116              	.LBB8:
+  37:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t error = abs((int32_t)(computed_output - output));
+ 117              		.loc 1 37 44 view .LVU32
+ 118              	.LVL7:
+  37:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t error = abs((int32_t)(computed_output - output));
+ 119              		.loc 1 37 44 view .LVU33
+  37:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t error = abs((int32_t)(computed_output - output));
+ 120              		.loc 1 37 44 view .LVU34
+ 121 0042 03EB5802 		add	r2, r3, r8, lsr #1
+ 122 0046 CA40     		lsrs	r2, r2, r1
+ 123              	.LVL8:
+  37:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t error = abs((int32_t)(computed_output - output));
+ 124              		.loc 1 37 44 is_stmt 0 view .LVU35
+ 125              	.LBE8:
+  38:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 126              		.loc 1 38 17 is_stmt 1 view .LVU36
+  38:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 127              		.loc 1 38 64 is_stmt 0 view .LVU37
+ 128 0048 521B     		subs	r2, r2, r5
+ 129              	.LVL9:
+  38:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 130              		.loc 1 38 34 view .LVU38
+ 131 004a 002A     		cmp	r2, #0
+ 132 004c B8BF     		it	lt
+ 133 004e 5242     		rsblt	r2, r2, #0
+ 134              	.LVL10:
+  41:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq_deviation = abs((int32_t)(vco_freq - target_vco));
+ 135              		.loc 1 41 17 is_stmt 1 view .LVU39
+  41:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq_deviation = abs((int32_t)(vco_freq - target_vco));
+ 136              		.loc 1 41 70 is_stmt 0 view .LVU40
+ 137 0050 A0F5F40C 		sub	ip, r0, #7995392
+ 138 0054 ACF5905C 		sub	ip, ip, #4608
+  41:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq_deviation = abs((int32_t)(vco_freq - target_vco));
+ 139              		.loc 1 41 47 view .LVU41
+ 140 0058 BCF1000F 		cmp	ip, #0
+ 141 005c B8BF     		it	lt
+ 142 005e CCF1000C 		rsblt	ip, ip, #0
+ 143              	.LVL11:
+  42:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t total_deviation = div_freq_deviation * 10 + vco_freq_deviation;
+ 144              		.loc 1 42 17 is_stmt 1 view .LVU42
+  42:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t total_deviation = div_freq_deviation * 10 + vco_freq_deviation;
+ 145              		.loc 1 42 70 is_stmt 0 view .LVU43
+ 146 0062 DFF88490 		ldr	r9, .L16+20
+ 147 0066 9944     		add	r9, r9, r3
+  42:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t total_deviation = div_freq_deviation * 10 + vco_freq_deviation;
+ 148              		.loc 1 42 47 view .LVU44
+ 149 0068 B9F1000F 		cmp	r9, #0
+ 150 006c B8BF     		it	lt
+ 151 006e C9F10009 		rsblt	r9, r9, #0
+ 152              	.LVL12:
+  43:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 153              		.loc 1 43 17 is_stmt 1 view .LVU45
+  43:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 154              		.loc 1 43 63 is_stmt 0 view .LVU46
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 5
+
+
+ 155 0072 0CEB8C0C 		add	ip, ip, ip, lsl #2
+ 156              	.LVL13:
+  43:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 157              		.loc 1 43 26 view .LVU47
+ 158 0076 09EB4C09 		add	r9, r9, ip, lsl #1
+ 159              	.LVL14:
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 160              		.loc 1 45 17 is_stmt 1 view .LVU48
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 161              		.loc 1 45 33 is_stmt 0 view .LVU49
+ 162 007a A368     		ldr	r3, [r4, #8]
+ 163              	.LVL15:
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 164              		.loc 1 45 20 view .LVU50
+ 165 007c 9342     		cmp	r3, r2
+ 166              	.LVL16:
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 167              		.loc 1 45 20 view .LVU51
+ 168 007e CAD8     		bhi	.L8
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 169              		.loc 1 45 40 discriminator 1 view .LVU52
+ 170 0080 D0D1     		bne	.L7
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 171              		.loc 1 45 89 discriminator 2 view .LVU53
+ 172 0082 E368     		ldr	r3, [r4, #12]
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 173              		.loc 1 45 64 discriminator 2 view .LVU54
+ 174 0084 4B45     		cmp	r3, r9
+ 175 0086 CDD9     		bls	.L7
+ 176 0088 C5E7     		b	.L8
+ 177              	.LVL17:
+ 178              	.L4:
+  45:componen/cdnet/dev/cdctl_pll_cal.c ****                     best.n = n;
+ 179              		.loc 1 45 64 discriminator 2 view .LVU55
+ 180              	.LBE9:
+ 181              	.LBE6:
+ 182              	.LBE5:
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+ 183              		.loc 1 23 35 is_stmt 1 discriminator 2 view .LVU56
+ 184 008a 013F     		subs	r7, r7, #1
+ 185              	.LVL18:
+ 186              	.L3:
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+ 187              		.loc 1 23 28 discriminator 1 view .LVU57
+ 188 008c 002F     		cmp	r7, #0
+ 189 008e 0FDB     		blt	.L5
+ 190              	.LBB12:
+  24:componen/cdnet/dev/cdctl_pll_cal.c ****             if (div_freq < min_div_freq)
+ 191              		.loc 1 24 13 view .LVU58
+ 192              	.LBB10:
+  24:componen/cdnet/dev/cdctl_pll_cal.c ****             if (div_freq < min_div_freq)
+ 193              		.loc 1 24 33 view .LVU59
+ 194              	.LVL19:
+  24:componen/cdnet/dev/cdctl_pll_cal.c ****             if (div_freq < min_div_freq)
+ 195              		.loc 1 24 33 view .LVU60
+ 196 0090 BB1C     		adds	r3, r7, #2
+ 197              	.LVL20:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 6
+
+
+  24:componen/cdnet/dev/cdctl_pll_cal.c ****             if (div_freq < min_div_freq)
+ 198              		.loc 1 24 33 view .LVU61
+ 199 0092 03EBD370 		add	r0, r3, r3, lsr #31
+ 200 0096 06EB6000 		add	r0, r6, r0, asr #1
+ 201 009a B0FBF3F0 		udiv	r0, r0, r3
+ 202              	.LVL21:
+  24:componen/cdnet/dev/cdctl_pll_cal.c ****             if (div_freq < min_div_freq)
+ 203              		.loc 1 24 33 is_stmt 0 view .LVU62
+ 204              	.LBE10:
+  25:componen/cdnet/dev/cdctl_pll_cal.c ****                 continue;
+ 205              		.loc 1 25 13 is_stmt 1 view .LVU63
+  25:componen/cdnet/dev/cdctl_pll_cal.c ****                 continue;
+ 206              		.loc 1 25 16 is_stmt 0 view .LVU64
+ 207 009e 104B     		ldr	r3, .L16+12
+ 208              	.LVL22:
+  25:componen/cdnet/dev/cdctl_pll_cal.c ****                 continue;
+ 209              		.loc 1 25 16 view .LVU65
+ 210 00a0 9842     		cmp	r0, r3
+ 211 00a2 F2D9     		bls	.L4
+  27:componen/cdnet/dev/cdctl_pll_cal.c ****                 break;
+ 212              		.loc 1 27 13 is_stmt 1 view .LVU66
+  27:componen/cdnet/dev/cdctl_pll_cal.c ****                 break;
+ 213              		.loc 1 27 16 is_stmt 0 view .LVU67
+ 214 00a4 0F4B     		ldr	r3, .L16+16
+ 215 00a6 9842     		cmp	r0, r3
+ 216 00a8 02D8     		bhi	.L5
+ 217              	.LBB11:
+  30:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq = div_freq * (m + 2);
+ 218              		.loc 1 30 22 view .LVU68
+ 219 00aa 4FF0000E 		mov	lr, #0
+ 220 00ae BBE7     		b	.L6
+ 221              	.LVL23:
+ 222              	.L5:
+  30:componen/cdnet/dev/cdctl_pll_cal.c ****                 uint32_t vco_freq = div_freq * (m + 2);
+ 223              		.loc 1 30 22 view .LVU69
+ 224              	.LBE11:
+ 225              	.LBE12:
+ 226              	.LBE4:
+ 227              	.LBE3:
+  20:componen/cdnet/dev/cdctl_pll_cal.c ****         uint32_t factor_d = 1 << d; // pow(2, d)
+ 228              		.loc 1 20 30 is_stmt 1 discriminator 2 view .LVU70
+ 229 00b0 0131     		adds	r1, r1, #1
+ 230              	.LVL24:
+ 231              	.L2:
+  20:componen/cdnet/dev/cdctl_pll_cal.c ****         uint32_t factor_d = 1 << d; // pow(2, d)
+ 232              		.loc 1 20 23 discriminator 1 view .LVU71
+ 233 00b2 0229     		cmp	r1, #2
+ 234 00b4 05DC     		bgt	.L14
+ 235              	.LBB14:
+  21:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 236              		.loc 1 21 9 view .LVU72
+  21:componen/cdnet/dev/cdctl_pll_cal.c **** 
+ 237              		.loc 1 21 31 is_stmt 0 view .LVU73
+ 238 00b6 4FF00108 		mov	r8, #1
+ 239 00ba 08FA01F8 		lsl	r8, r8, r1
+ 240              	.LVL25:
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 7
+
+
+ 241              		.loc 1 23 9 is_stmt 1 view .LVU74
+ 242              	.LBB13:
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+ 243              		.loc 1 23 14 view .LVU75
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+ 244              		.loc 1 23 18 is_stmt 0 view .LVU76
+ 245 00be 1F27     		movs	r7, #31
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+ 246              		.loc 1 23 9 view .LVU77
+ 247 00c0 E4E7     		b	.L3
+ 248              	.LVL26:
+ 249              	.L14:
+  23:componen/cdnet/dev/cdctl_pll_cal.c ****             uint32_t div_freq = DIV_ROUND_CLOSEST(input, n + 2);
+ 250              		.loc 1 23 9 view .LVU78
+ 251              	.LBE13:
+ 252              	.LBE14:
+ 253              	.LBE2:
+  51:componen/cdnet/dev/cdctl_pll_cal.c ****                 }
+  52:componen/cdnet/dev/cdctl_pll_cal.c ****             }
+  53:componen/cdnet/dev/cdctl_pll_cal.c ****         }
+  54:componen/cdnet/dev/cdctl_pll_cal.c ****     }
+  55:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  56:componen/cdnet/dev/cdctl_pll_cal.c ****     if (best.d == 2)
+ 254              		.loc 1 56 5 is_stmt 1 view .LVU79
+ 255              		.loc 1 56 13 is_stmt 0 view .LVU80
+ 256 00c2 2379     		ldrb	r3, [r4, #4]	@ zero_extendqisi2
+ 257              		.loc 1 56 8 view .LVU81
+ 258 00c4 022B     		cmp	r3, #2
+ 259 00c6 02D0     		beq	.L15
+ 260              	.L1:
+  57:componen/cdnet/dev/cdctl_pll_cal.c ****         best.d = 3;
+  58:componen/cdnet/dev/cdctl_pll_cal.c ****     return best;
+  59:componen/cdnet/dev/cdctl_pll_cal.c **** }
+ 261              		.loc 1 59 1 view .LVU82
+ 262 00c8 2046     		mov	r0, r4
+ 263 00ca BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 264              	.LVL27:
+ 265              	.L15:
+  57:componen/cdnet/dev/cdctl_pll_cal.c ****         best.d = 3;
+ 266              		.loc 1 57 9 is_stmt 1 view .LVU83
+  57:componen/cdnet/dev/cdctl_pll_cal.c ****         best.d = 3;
+ 267              		.loc 1 57 16 is_stmt 0 view .LVU84
+ 268 00ce 0323     		movs	r3, #3
+ 269 00d0 2371     		strb	r3, [r4, #4]
+  58:componen/cdnet/dev/cdctl_pll_cal.c **** }
+ 270              		.loc 1 58 5 is_stmt 1 view .LVU85
+  58:componen/cdnet/dev/cdctl_pll_cal.c **** }
+ 271              		.loc 1 58 12 is_stmt 0 view .LVU86
+ 272 00d2 F9E7     		b	.L1
+ 273              	.L17:
+ 274              		.align	2
+ 275              	.L16:
+ 276 00d4 00000000 		.word	.LANCHOR0
+ 277 00d8 FFE0F505 		.word	99999999
+ 278 00dc 0065CD1D 		.word	500000000
+ 279 00e0 3F420F00 		.word	999999
+ 280 00e4 C0E1E400 		.word	15000000
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 8
+
+
+ 281 00e8 005D1EEE 		.word	-300000000
+ 282              		.cfi_endproc
+ 283              	.LFE355:
+ 285              		.section	.text.cdctl_pll_get,"ax",%progbits
+ 286              		.align	1
+ 287              		.global	cdctl_pll_get
+ 288              		.syntax unified
+ 289              		.thumb
+ 290              		.thumb_func
+ 292              	cdctl_pll_get:
+ 293              	.LVL28:
+ 294              	.LFB356:
+  60:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  61:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  62:componen/cdnet/dev/cdctl_pll_cal.c **** uint32_t cdctl_pll_get(uint32_t input, pllcfg_t cfg)
+  63:componen/cdnet/dev/cdctl_pll_cal.c **** {
+ 295              		.loc 1 63 1 is_stmt 1 view -0
+ 296              		.cfi_startproc
+ 297              		@ args = 20, pretend = 16, frame = 0
+ 298              		@ frame_needed = 0, uses_anonymous_args = 0
+ 299              		@ link register save eliminated.
+ 300              		.loc 1 63 1 is_stmt 0 view .LVU88
+ 301 0000 84B0     		sub	sp, sp, #16
+ 302              	.LCFI1:
+ 303              		.cfi_def_cfa_offset 16
+ 304 0002 0DF1040C 		add	ip, sp, #4
+ 305 0006 8CE80E00 		stm	ip, {r1, r2, r3}
+  64:componen/cdnet/dev/cdctl_pll_cal.c ****     if (cfg.d == 3)
+ 306              		.loc 1 64 5 is_stmt 1 view .LVU89
+ 307              		.loc 1 64 12 is_stmt 0 view .LVU90
+ 308 000a 9DF80830 		ldrb	r3, [sp, #8]	@ zero_extendqisi2
+ 309              		.loc 1 64 8 view .LVU91
+ 310 000e 032B     		cmp	r3, #3
+ 311 0010 11D0     		beq	.L21
+ 312              	.L19:
+  65:componen/cdnet/dev/cdctl_pll_cal.c ****         cfg.d = 2;
+  66:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t div_freq = DIV_ROUND_CLOSEST(input, cfg.n + 2);
+ 313              		.loc 1 66 5 is_stmt 1 view .LVU92
+ 314              	.LBB15:
+ 315              		.loc 1 66 25 view .LVU93
+ 316              	.LVL29:
+ 317              		.loc 1 66 25 view .LVU94
+ 318 0012 9DF80430 		ldrb	r3, [sp, #4]	@ zero_extendqisi2
+ 319 0016 9A1C     		adds	r2, r3, #2
+ 320              	.LVL30:
+ 321              		.loc 1 66 25 view .LVU95
+ 322 0018 00EB6200 		add	r0, r0, r2, asr #1
+ 323              	.LVL31:
+ 324              		.loc 1 66 25 is_stmt 0 view .LVU96
+ 325 001c B0FBF2F0 		udiv	r0, r0, r2
+ 326              	.LVL32:
+ 327              		.loc 1 66 25 view .LVU97
+ 328              	.LBE15:
+  67:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t vco_freq = div_freq * (cfg.m + 2);
+ 329              		.loc 1 67 5 is_stmt 1 view .LVU98
+ 330              		.loc 1 67 40 is_stmt 0 view .LVU99
+ 331 0020 BDF80630 		ldrh	r3, [sp, #6]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 9
+
+
+ 332              		.loc 1 67 43 view .LVU100
+ 333 0024 0233     		adds	r3, r3, #2
+ 334              		.loc 1 67 14 view .LVU101
+ 335 0026 00FB03F3 		mul	r3, r0, r3
+ 336              	.LVL33:
+  68:componen/cdnet/dev/cdctl_pll_cal.c ****     return vco_freq / (1 << cfg.d);
+ 337              		.loc 1 68 5 is_stmt 1 view .LVU102
+ 338              		.loc 1 68 32 is_stmt 0 view .LVU103
+ 339 002a 9DF80800 		ldrb	r0, [sp, #8]	@ zero_extendqisi2
+ 340              	.LVL34:
+  69:componen/cdnet/dev/cdctl_pll_cal.c **** }
+ 341              		.loc 1 69 1 view .LVU104
+ 342 002e 23FA00F0 		lsr	r0, r3, r0
+ 343 0032 04B0     		add	sp, sp, #16
+ 344              	.LCFI2:
+ 345              		.cfi_remember_state
+ 346              		.cfi_def_cfa_offset 0
+ 347 0034 7047     		bx	lr
+ 348              	.LVL35:
+ 349              	.L21:
+ 350              	.LCFI3:
+ 351              		.cfi_restore_state
+  65:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t div_freq = DIV_ROUND_CLOSEST(input, cfg.n + 2);
+ 352              		.loc 1 65 9 is_stmt 1 view .LVU105
+  65:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t div_freq = DIV_ROUND_CLOSEST(input, cfg.n + 2);
+ 353              		.loc 1 65 15 is_stmt 0 view .LVU106
+ 354 0036 0223     		movs	r3, #2
+ 355 0038 8DF80830 		strb	r3, [sp, #8]
+ 356 003c E9E7     		b	.L19
+ 357              		.cfi_endproc
+ 358              	.LFE356:
+ 360              		.section	.text.cdctl_sys_cal,"ax",%progbits
+ 361              		.align	1
+ 362              		.global	cdctl_sys_cal
+ 363              		.syntax unified
+ 364              		.thumb
+ 365              		.thumb_func
+ 367              	cdctl_sys_cal:
+ 368              	.LVL36:
+ 369              	.LFB357:
+  70:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  71:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  72:componen/cdnet/dev/cdctl_pll_cal.c **** uint32_t cdctl_sys_cal(uint32_t baud)
+  73:componen/cdnet/dev/cdctl_pll_cal.c **** {
+ 370              		.loc 1 73 1 is_stmt 1 view -0
+ 371              		.cfi_startproc
+ 372              		@ args = 0, pretend = 0, frame = 8
+ 373              		@ frame_needed = 0, uses_anonymous_args = 0
+ 374              		@ link register save eliminated.
+ 375              		.loc 1 73 1 is_stmt 0 view .LVU108
+ 376 0000 82B0     		sub	sp, sp, #8
+ 377              	.LCFI4:
+ 378              		.cfi_def_cfa_offset 8
+  74:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t best[2] = {0, 0xffffffff};
+ 379              		.loc 1 74 5 is_stmt 1 view .LVU109
+ 380              		.loc 1 74 14 is_stmt 0 view .LVU110
+ 381 0002 0023     		movs	r3, #0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 10
+
+
+ 382 0004 0093     		str	r3, [sp]
+ 383 0006 4FF0FF33 		mov	r3, #-1
+ 384 000a 0193     		str	r3, [sp, #4]
+  75:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t clk_max = 150e6L;
+ 385              		.loc 1 75 5 is_stmt 1 view .LVU111
+ 386              	.LVL37:
+  76:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t clk_min = 100e6L; // higher sysclk for higher spi clk
+ 387              		.loc 1 76 5 view .LVU112
+  77:componen/cdnet/dev/cdctl_pll_cal.c ****     uint32_t clk_step = 2e5L;
+ 388              		.loc 1 77 5 view .LVU113
+  78:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  79:componen/cdnet/dev/cdctl_pll_cal.c ****     for (uint32_t c = clk_max; c >= clk_min; c -= clk_step) {
+ 389              		.loc 1 79 5 view .LVU114
+ 390              	.LBB16:
+ 391              		.loc 1 79 10 view .LVU115
+ 392              		.loc 1 79 19 is_stmt 0 view .LVU116
+ 393 000c 114A     		ldr	r2, .L28
+ 394              		.loc 1 79 5 view .LVU117
+ 395 000e 03E0     		b	.L23
+ 396              	.LVL38:
+ 397              	.L24:
+ 398              		.loc 1 79 48 is_stmt 1 discriminator 2 view .LVU118
+ 399 0010 A2F54332 		sub	r2, r2, #199680
+ 400              	.LVL39:
+ 401              		.loc 1 79 48 is_stmt 0 discriminator 2 view .LVU119
+ 402 0014 A2F5A072 		sub	r2, r2, #320
+ 403              	.LVL40:
+ 404              	.L23:
+ 405              		.loc 1 79 34 is_stmt 1 discriminator 1 view .LVU120
+ 406 0018 0F4B     		ldr	r3, .L28+4
+ 407 001a 9A42     		cmp	r2, r3
+ 408 001c 17D9     		bls	.L25
+ 409              	.LBB17:
+  80:componen/cdnet/dev/cdctl_pll_cal.c ****         uint32_t div = min(65535, DIV_ROUND_CLOSEST(c, baud));
+ 410              		.loc 1 80 9 view .LVU121
+ 411              	.LBB18:
+ 412              		.loc 1 80 24 view .LVU122
+ 413              	.LVL41:
+ 414              		.loc 1 80 24 view .LVU123
+ 415              	.LBB19:
+ 416              		.loc 1 80 24 view .LVU124
+ 417              		.loc 1 80 24 view .LVU125
+ 418              		.loc 1 80 24 view .LVU126
+ 419 001e 02EB5001 		add	r1, r2, r0, lsr #1
+ 420 0022 B1FBF0F1 		udiv	r1, r1, r0
+ 421              	.LVL42:
+ 422              		.loc 1 80 24 is_stmt 0 view .LVU127
+ 423              	.LBE19:
+ 424              		.loc 1 80 24 is_stmt 1 view .LVU128
+ 425 0026 4FF6FF73 		movw	r3, #65535
+ 426 002a 9942     		cmp	r1, r3
+ 427 002c 28BF     		it	cs
+ 428 002e 1946     		movcs	r1, r3
+ 429              	.LVL43:
+ 430              		.loc 1 80 24 is_stmt 0 view .LVU129
+ 431              	.LBE18:
+  81:componen/cdnet/dev/cdctl_pll_cal.c ****         uint32_t error = abs((int32_t)(DIV_ROUND_CLOSEST(c, div) - baud));
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 11
+
+
+ 432              		.loc 1 81 9 is_stmt 1 view .LVU130
+ 433              	.LBB20:
+ 434              		.loc 1 81 40 view .LVU131
+ 435              		.loc 1 81 40 view .LVU132
+ 436              		.loc 1 81 40 view .LVU133
+ 437 0030 02EB5103 		add	r3, r2, r1, lsr #1
+ 438 0034 B3FBF1F3 		udiv	r3, r3, r1
+ 439              	.LBE20:
+ 440              		.loc 1 81 66 is_stmt 0 view .LVU134
+ 441 0038 1B1A     		subs	r3, r3, r0
+ 442              		.loc 1 81 26 view .LVU135
+ 443 003a 002B     		cmp	r3, #0
+ 444 003c B8BF     		it	lt
+ 445 003e 5B42     		rsblt	r3, r3, #0
+ 446              	.LVL44:
+  82:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  83:componen/cdnet/dev/cdctl_pll_cal.c ****         if (error < best[1]) {
+ 447              		.loc 1 83 9 is_stmt 1 view .LVU136
+ 448              		.loc 1 83 25 is_stmt 0 view .LVU137
+ 449 0040 0199     		ldr	r1, [sp, #4]
+ 450              	.LVL45:
+ 451              		.loc 1 83 12 view .LVU138
+ 452 0042 9942     		cmp	r1, r3
+ 453 0044 E4D9     		bls	.L24
+  84:componen/cdnet/dev/cdctl_pll_cal.c ****             best[0] = c;
+ 454              		.loc 1 84 13 is_stmt 1 view .LVU139
+ 455              		.loc 1 84 21 is_stmt 0 view .LVU140
+ 456 0046 0092     		str	r2, [sp]
+  85:componen/cdnet/dev/cdctl_pll_cal.c ****             best[1] = error;
+ 457              		.loc 1 85 13 is_stmt 1 view .LVU141
+ 458              		.loc 1 85 21 is_stmt 0 view .LVU142
+ 459 0048 0193     		str	r3, [sp, #4]
+  86:componen/cdnet/dev/cdctl_pll_cal.c ****             if (error == 0)
+ 460              		.loc 1 86 13 is_stmt 1 view .LVU143
+ 461              		.loc 1 86 16 is_stmt 0 view .LVU144
+ 462 004a 002B     		cmp	r3, #0
+ 463 004c E0D1     		bne	.L24
+ 464              	.LVL46:
+ 465              	.L25:
+ 466              		.loc 1 86 16 view .LVU145
+ 467              	.LBE17:
+ 468              	.LBE16:
+  87:componen/cdnet/dev/cdctl_pll_cal.c ****                 break;
+  88:componen/cdnet/dev/cdctl_pll_cal.c ****         }
+  89:componen/cdnet/dev/cdctl_pll_cal.c ****     }
+  90:componen/cdnet/dev/cdctl_pll_cal.c **** 
+  91:componen/cdnet/dev/cdctl_pll_cal.c ****     return best[0];
+ 469              		.loc 1 91 5 is_stmt 1 view .LVU146
+  92:componen/cdnet/dev/cdctl_pll_cal.c **** }
+ 470              		.loc 1 92 1 is_stmt 0 view .LVU147
+ 471 004e 0098     		ldr	r0, [sp]
+ 472              	.LVL47:
+ 473              		.loc 1 92 1 view .LVU148
+ 474 0050 02B0     		add	sp, sp, #8
+ 475              	.LCFI5:
+ 476              		.cfi_def_cfa_offset 0
+ 477              		@ sp needed
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 12
+
+
+ 478 0052 7047     		bx	lr
+ 479              	.L29:
+ 480              		.align	2
+ 481              	.L28:
+ 482 0054 80D1F008 		.word	150000000
+ 483 0058 FFE0F505 		.word	99999999
+ 484              		.cfi_endproc
+ 485              	.LFE357:
+ 487              		.section	.rodata
+ 488              		.align	2
+ 489              		.set	.LANCHOR0,. + 0
+ 490              	.LC0:
+ 491 0000 00       		.byte	0
+ 492 0001 00       		.space	1
+ 493 0002 0000     		.short	0
+ 494 0004 00       		.byte	0
+ 495 0005 000000   		.space	3
+ 496 0008 FFFFFFFF 		.word	-1
+ 497 000c FFFFFFFF 		.word	-1
+ 498              		.text
+ 499              	.Letext0:
+ 500              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 501              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 502              		.file 4 "componen/cdnet/dev/cdctl_pll_cal.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s 			page 13
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 cdctl_pll_cal.c
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:21     .text.cdctl_pll_cal:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:27     .text.cdctl_pll_cal:00000000 cdctl_pll_cal
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:276    .text.cdctl_pll_cal:000000d4 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:286    .text.cdctl_pll_get:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:292    .text.cdctl_pll_get:00000000 cdctl_pll_get
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:361    .text.cdctl_sys_cal:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:367    .text.cdctl_sys_cal:00000000 cdctl_sys_cal
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:482    .text.cdctl_sys_cal:00000054 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc0N0XkC.s:488    .rodata:00000000 $d
+
+NO UNDEFINED SYMBOLS

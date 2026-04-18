@@ -1,0 +1,997 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"Speed_Loop.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/FOC/Speed_Loop.c"
+  20              		.section	.text.SpeedLoop_Clamp,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	SpeedLoop_Clamp:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:componen/FOC/Speed_Loop.c **** #include "Speed_Loop.h"
+   2:componen/FOC/Speed_Loop.c **** 
+   3:componen/FOC/Speed_Loop.c **** #include <math.h>
+   4:componen/FOC/Speed_Loop.c **** #include <string.h>
+   5:componen/FOC/Speed_Loop.c **** 
+   6:componen/FOC/Speed_Loop.c **** #include "../PID/PID.h"
+   7:componen/FOC/Speed_Loop.c **** #include "../TLE5012B/TLE5012B.h"
+   8:componen/FOC/Speed_Loop.c **** 
+   9:componen/FOC/Speed_Loop.c **** static PID_Handle g_pid_speed;
+  10:componen/FOC/Speed_Loop.c **** static SpeedLoop_State g_speed_loop;
+  11:componen/FOC/Speed_Loop.c **** 
+  12:componen/FOC/Speed_Loop.c **** static float SpeedLoop_Clamp(float value, float limit_abs)
+  13:componen/FOC/Speed_Loop.c **** {
+  29              		.loc 1 13 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34              		.loc 1 13 1 is_stmt 0 view .LVU1
+  35 0000 F0EE407A 		vmov.f32	s15, s0
+  14:componen/FOC/Speed_Loop.c ****     if (value > limit_abs)
+  36              		.loc 1 14 5 is_stmt 1 view .LVU2
+  37              		.loc 1 14 8 is_stmt 0 view .LVU3
+  38 0004 B4EEE00A 		vcmpe.f32	s0, s1
+  39 0008 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  40 000c 09DC     		bgt	.L3
+  15:componen/FOC/Speed_Loop.c ****     {
+  16:componen/FOC/Speed_Loop.c ****         return limit_abs;
+  17:componen/FOC/Speed_Loop.c ****     }
+  18:componen/FOC/Speed_Loop.c ****     if (value < -limit_abs)
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 2
+
+
+  41              		.loc 1 18 5 is_stmt 1 view .LVU4
+  42              		.loc 1 18 17 is_stmt 0 view .LVU5
+  43 000e B1EE600A 		vneg.f32	s0, s1
+  44              	.LVL1:
+  45              		.loc 1 18 8 view .LVU6
+  46 0012 B4EEE70A 		vcmpe.f32	s0, s15
+  47 0016 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  48 001a 04DC     		bgt	.L1
+  19:componen/FOC/Speed_Loop.c ****     {
+  20:componen/FOC/Speed_Loop.c ****         return -limit_abs;
+  21:componen/FOC/Speed_Loop.c ****     }
+  22:componen/FOC/Speed_Loop.c ****     return value;
+  49              		.loc 1 22 12 view .LVU7
+  50 001c B0EE670A 		vmov.f32	s0, s15
+  51 0020 7047     		bx	lr
+  52              	.L3:
+  16:componen/FOC/Speed_Loop.c ****     }
+  53              		.loc 1 16 16 view .LVU8
+  54 0022 B0EE600A 		vmov.f32	s0, s1
+  55              	.L1:
+  23:componen/FOC/Speed_Loop.c **** }
+  56              		.loc 1 23 1 view .LVU9
+  57 0026 7047     		bx	lr
+  58              		.cfi_endproc
+  59              	.LFE0:
+  61              		.section	.text.SpeedLoop_ResetPid,"ax",%progbits
+  62              		.align	1
+  63              		.syntax unified
+  64              		.thumb
+  65              		.thumb_func
+  67              	SpeedLoop_ResetPid:
+  68              	.LVL2:
+  69              	.LFB1:
+  24:componen/FOC/Speed_Loop.c **** 
+  25:componen/FOC/Speed_Loop.c **** static void SpeedLoop_ResetPid(float iq_seed)
+  26:componen/FOC/Speed_Loop.c **** {
+  70              		.loc 1 26 1 is_stmt 1 view -0
+  71              		.cfi_startproc
+  72              		@ args = 0, pretend = 0, frame = 0
+  73              		@ frame_needed = 0, uses_anonymous_args = 0
+  74              		.loc 1 26 1 is_stmt 0 view .LVU11
+  75 0000 38B5     		push	{r3, r4, r5, lr}
+  76              	.LCFI0:
+  77              		.cfi_def_cfa_offset 16
+  78              		.cfi_offset 3, -16
+  79              		.cfi_offset 4, -12
+  80              		.cfi_offset 5, -8
+  81              		.cfi_offset 14, -4
+  82 0002 2DED028B 		vpush.64	{d8}
+  83              	.LCFI1:
+  84              		.cfi_def_cfa_offset 24
+  85              		.cfi_offset 80, -24
+  86              		.cfi_offset 81, -20
+  87 0006 B0EE408A 		vmov.f32	s16, s0
+  27:componen/FOC/Speed_Loop.c ****     PID_Init(&g_pid_speed,
+  88              		.loc 1 27 5 is_stmt 1 view .LVU12
+  28:componen/FOC/Speed_Loop.c ****              g_speed_loop.kp,
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 3
+
+
+  29:componen/FOC/Speed_Loop.c ****              g_speed_loop.ki,
+  30:componen/FOC/Speed_Loop.c ****              g_speed_loop.kd,
+  31:componen/FOC/Speed_Loop.c ****              -g_speed_loop.iq_limit,
+  89              		.loc 1 31 27 is_stmt 0 view .LVU13
+  90 000a 0E4C     		ldr	r4, .L6
+  91 000c 94ED052A 		vldr.32	s4, [r4, #20]
+  27:componen/FOC/Speed_Loop.c ****     PID_Init(&g_pid_speed,
+  92              		.loc 1 27 5 view .LVU14
+  93 0010 0D4D     		ldr	r5, .L6+4
+  94 0012 F1EE421A 		vneg.f32	s3, s4
+  95 0016 94ED081A 		vldr.32	s2, [r4, #32]
+  96 001a D4ED070A 		vldr.32	s1, [r4, #28]
+  97 001e 94ED060A 		vldr.32	s0, [r4, #24]
+  98              	.LVL3:
+  27:componen/FOC/Speed_Loop.c ****     PID_Init(&g_pid_speed,
+  99              		.loc 1 27 5 view .LVU15
+ 100 0022 2846     		mov	r0, r5
+ 101 0024 FFF7FEFF 		bl	PID_Init
+ 102              	.LVL4:
+  32:componen/FOC/Speed_Loop.c ****              g_speed_loop.iq_limit);
+  33:componen/FOC/Speed_Loop.c ****     g_pid_speed.integral = SpeedLoop_Clamp(iq_seed, g_speed_loop.iq_limit);
+ 103              		.loc 1 33 5 is_stmt 1 view .LVU16
+ 104              		.loc 1 33 28 is_stmt 0 view .LVU17
+ 105 0028 D4ED050A 		vldr.32	s1, [r4, #20]
+ 106 002c B0EE480A 		vmov.f32	s0, s16
+ 107 0030 FFF7FEFF 		bl	SpeedLoop_Clamp
+ 108              	.LVL5:
+ 109              		.loc 1 33 26 discriminator 1 view .LVU18
+ 110 0034 85ED030A 		vstr.32	s0, [r5, #12]
+  34:componen/FOC/Speed_Loop.c ****     g_speed_loop.iq_target = g_pid_speed.integral;
+ 111              		.loc 1 34 5 is_stmt 1 view .LVU19
+ 112              		.loc 1 34 28 is_stmt 0 view .LVU20
+ 113 0038 84ED030A 		vstr.32	s0, [r4, #12]
+  35:componen/FOC/Speed_Loop.c **** }
+ 114              		.loc 1 35 1 view .LVU21
+ 115 003c BDEC028B 		vldm	sp!, {d8}
+ 116              	.LCFI2:
+ 117              		.cfi_restore 80
+ 118              		.cfi_restore 81
+ 119              		.cfi_def_cfa_offset 16
+ 120              	.LVL6:
+ 121              		.loc 1 35 1 view .LVU22
+ 122 0040 38BD     		pop	{r3, r4, r5, pc}
+ 123              	.L7:
+ 124 0042 00BF     		.align	2
+ 125              	.L6:
+ 126 0044 00000000 		.word	g_speed_loop
+ 127 0048 00000000 		.word	g_pid_speed
+ 128              		.cfi_endproc
+ 129              	.LFE1:
+ 131              		.section	.text.SpeedLoop_Init,"ax",%progbits
+ 132              		.align	1
+ 133              		.global	SpeedLoop_Init
+ 134              		.syntax unified
+ 135              		.thumb
+ 136              		.thumb_func
+ 138              	SpeedLoop_Init:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 4
+
+
+ 139              	.LFB2:
+  36:componen/FOC/Speed_Loop.c **** 
+  37:componen/FOC/Speed_Loop.c **** void SpeedLoop_Init(void)
+  38:componen/FOC/Speed_Loop.c **** {
+ 140              		.loc 1 38 1 is_stmt 1 view -0
+ 141              		.cfi_startproc
+ 142              		@ args = 0, pretend = 0, frame = 0
+ 143              		@ frame_needed = 0, uses_anonymous_args = 0
+ 144 0000 10B5     		push	{r4, lr}
+ 145              	.LCFI3:
+ 146              		.cfi_def_cfa_offset 8
+ 147              		.cfi_offset 4, -8
+ 148              		.cfi_offset 14, -4
+  39:componen/FOC/Speed_Loop.c ****     memset(&g_speed_loop, 0, sizeof(g_speed_loop));
+ 149              		.loc 1 39 5 view .LVU24
+ 150 0002 0B4C     		ldr	r4, .L10
+ 151 0004 2822     		movs	r2, #40
+ 152 0006 0021     		movs	r1, #0
+ 153 0008 2046     		mov	r0, r4
+ 154 000a FFF7FEFF 		bl	memset
+ 155              	.LVL7:
+  40:componen/FOC/Speed_Loop.c ****     g_speed_loop.accel_rpm_s = SPEED_LOOP_DEFAULT_ACCEL_RPM_S;
+ 156              		.loc 1 40 5 view .LVU25
+ 157              		.loc 1 40 30 is_stmt 0 view .LVU26
+ 158 000e 094B     		ldr	r3, .L10+4
+ 159 0010 2361     		str	r3, [r4, #16]	@ float
+  41:componen/FOC/Speed_Loop.c ****     g_speed_loop.iq_limit = SPEED_LOOP_DEFAULT_IQ_LIMIT;
+ 160              		.loc 1 41 5 is_stmt 1 view .LVU27
+ 161              		.loc 1 41 27 is_stmt 0 view .LVU28
+ 162 0012 094B     		ldr	r3, .L10+8
+ 163 0014 6361     		str	r3, [r4, #20]	@ float
+  42:componen/FOC/Speed_Loop.c ****     g_speed_loop.kp = SPEED_LOOP_DEFAULT_KP;
+ 164              		.loc 1 42 5 is_stmt 1 view .LVU29
+ 165              		.loc 1 42 21 is_stmt 0 view .LVU30
+ 166 0016 094B     		ldr	r3, .L10+12
+ 167 0018 A361     		str	r3, [r4, #24]	@ float
+  43:componen/FOC/Speed_Loop.c ****     g_speed_loop.ki = SPEED_LOOP_DEFAULT_KI;
+ 168              		.loc 1 43 5 is_stmt 1 view .LVU31
+ 169              		.loc 1 43 21 is_stmt 0 view .LVU32
+ 170 001a 4FF08043 		mov	r3, #1073741824
+ 171 001e E361     		str	r3, [r4, #28]	@ float
+  44:componen/FOC/Speed_Loop.c ****     g_speed_loop.kd = SPEED_LOOP_DEFAULT_KD;
+ 172              		.loc 1 44 5 is_stmt 1 view .LVU33
+  45:componen/FOC/Speed_Loop.c ****     g_speed_loop.update_divider = SPEED_LOOP_DEFAULT_UPDATE_DIVIDER;
+ 173              		.loc 1 45 5 view .LVU34
+ 174              		.loc 1 45 33 is_stmt 0 view .LVU35
+ 175 0020 0523     		movs	r3, #5
+ 176 0022 84F82530 		strb	r3, [r4, #37]
+  46:componen/FOC/Speed_Loop.c ****     SpeedLoop_ResetPid(0.0f);
+ 177              		.loc 1 46 5 is_stmt 1 view .LVU36
+ 178 0026 9FED060A 		vldr.32	s0, .L10+16
+ 179 002a FFF7FEFF 		bl	SpeedLoop_ResetPid
+ 180              	.LVL8:
+  47:componen/FOC/Speed_Loop.c **** }
+ 181              		.loc 1 47 1 is_stmt 0 view .LVU37
+ 182 002e 10BD     		pop	{r4, pc}
+ 183              	.L11:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 5
+
+
+ 184              		.align	2
+ 185              	.L10:
+ 186 0030 00000000 		.word	g_speed_loop
+ 187 0034 00009644 		.word	1150681088
+ 188 0038 00803B45 		.word	1161527296
+ 189 003c 8FC2F53D 		.word	1039516303
+ 190 0040 00000000 		.word	0
+ 191              		.cfi_endproc
+ 192              	.LFE2:
+ 194              		.section	.text.SpeedLoop_Reset,"ax",%progbits
+ 195              		.align	1
+ 196              		.global	SpeedLoop_Reset
+ 197              		.syntax unified
+ 198              		.thumb
+ 199              		.thumb_func
+ 201              	SpeedLoop_Reset:
+ 202              	.LVL9:
+ 203              	.LFB3:
+  48:componen/FOC/Speed_Loop.c **** 
+  49:componen/FOC/Speed_Loop.c **** void SpeedLoop_Reset(float measured_rpm, float iq_seed)
+  50:componen/FOC/Speed_Loop.c **** {
+ 204              		.loc 1 50 1 is_stmt 1 view -0
+ 205              		.cfi_startproc
+ 206              		@ args = 0, pretend = 0, frame = 0
+ 207              		@ frame_needed = 0, uses_anonymous_args = 0
+ 208              		.loc 1 50 1 is_stmt 0 view .LVU39
+ 209 0000 08B5     		push	{r3, lr}
+ 210              	.LCFI4:
+ 211              		.cfi_def_cfa_offset 8
+ 212              		.cfi_offset 3, -8
+ 213              		.cfi_offset 14, -4
+  51:componen/FOC/Speed_Loop.c ****     g_speed_loop.target_rpm_cmd = measured_rpm;
+ 214              		.loc 1 51 5 is_stmt 1 view .LVU40
+ 215              		.loc 1 51 33 is_stmt 0 view .LVU41
+ 216 0002 074B     		ldr	r3, .L14
+ 217 0004 83ED000A 		vstr.32	s0, [r3]
+  52:componen/FOC/Speed_Loop.c ****     g_speed_loop.target_rpm = measured_rpm;
+ 218              		.loc 1 52 5 is_stmt 1 view .LVU42
+ 219              		.loc 1 52 29 is_stmt 0 view .LVU43
+ 220 0008 83ED010A 		vstr.32	s0, [r3, #4]
+  53:componen/FOC/Speed_Loop.c ****     g_speed_loop.measured_rpm = measured_rpm;
+ 221              		.loc 1 53 5 is_stmt 1 view .LVU44
+ 222              		.loc 1 53 31 is_stmt 0 view .LVU45
+ 223 000c 83ED020A 		vstr.32	s0, [r3, #8]
+  54:componen/FOC/Speed_Loop.c ****     g_speed_loop.update_counter = 0U;
+ 224              		.loc 1 54 5 is_stmt 1 view .LVU46
+ 225              		.loc 1 54 33 is_stmt 0 view .LVU47
+ 226 0010 0022     		movs	r2, #0
+ 227 0012 83F82620 		strb	r2, [r3, #38]
+  55:componen/FOC/Speed_Loop.c ****     SpeedLoop_ResetPid(iq_seed);
+ 228              		.loc 1 55 5 is_stmt 1 view .LVU48
+ 229 0016 B0EE600A 		vmov.f32	s0, s1
+ 230              	.LVL10:
+ 231              		.loc 1 55 5 is_stmt 0 view .LVU49
+ 232 001a FFF7FEFF 		bl	SpeedLoop_ResetPid
+ 233              	.LVL11:
+  56:componen/FOC/Speed_Loop.c **** }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 6
+
+
+ 234              		.loc 1 56 1 view .LVU50
+ 235 001e 08BD     		pop	{r3, pc}
+ 236              	.L15:
+ 237              		.align	2
+ 238              	.L14:
+ 239 0020 00000000 		.word	g_speed_loop
+ 240              		.cfi_endproc
+ 241              	.LFE3:
+ 243              		.section	.text.SpeedLoop_Enable,"ax",%progbits
+ 244              		.align	1
+ 245              		.global	SpeedLoop_Enable
+ 246              		.syntax unified
+ 247              		.thumb
+ 248              		.thumb_func
+ 250              	SpeedLoop_Enable:
+ 251              	.LVL12:
+ 252              	.LFB4:
+  57:componen/FOC/Speed_Loop.c **** 
+  58:componen/FOC/Speed_Loop.c **** void SpeedLoop_Enable(uint8_t enable)
+  59:componen/FOC/Speed_Loop.c **** {
+ 253              		.loc 1 59 1 is_stmt 1 view -0
+ 254              		.cfi_startproc
+ 255              		@ args = 0, pretend = 0, frame = 0
+ 256              		@ frame_needed = 0, uses_anonymous_args = 0
+ 257              		@ link register save eliminated.
+  60:componen/FOC/Speed_Loop.c ****     g_speed_loop.enabled = (enable != 0U) ? 1U : 0U;
+ 258              		.loc 1 60 5 view .LVU52
+ 259              		.loc 1 60 26 is_stmt 0 view .LVU53
+ 260 0000 0246     		mov	r2, r0
+ 261 0002 00B1     		cbz	r0, .L17
+ 262              		.loc 1 60 26 discriminator 1 view .LVU54
+ 263 0004 0122     		movs	r2, #1
+ 264              	.L17:
+ 265              		.loc 1 60 26 discriminator 4 view .LVU55
+ 266 0006 034B     		ldr	r3, .L18
+ 267 0008 83F82420 		strb	r2, [r3, #36]
+  61:componen/FOC/Speed_Loop.c ****     g_speed_loop.update_counter = 0U;
+ 268              		.loc 1 61 5 is_stmt 1 view .LVU56
+ 269              		.loc 1 61 33 is_stmt 0 view .LVU57
+ 270 000c 0022     		movs	r2, #0
+ 271 000e 83F82620 		strb	r2, [r3, #38]
+  62:componen/FOC/Speed_Loop.c **** }
+ 272              		.loc 1 62 1 view .LVU58
+ 273 0012 7047     		bx	lr
+ 274              	.L19:
+ 275              		.align	2
+ 276              	.L18:
+ 277 0014 00000000 		.word	g_speed_loop
+ 278              		.cfi_endproc
+ 279              	.LFE4:
+ 281              		.section	.text.SpeedLoop_IsEnabled,"ax",%progbits
+ 282              		.align	1
+ 283              		.global	SpeedLoop_IsEnabled
+ 284              		.syntax unified
+ 285              		.thumb
+ 286              		.thumb_func
+ 288              	SpeedLoop_IsEnabled:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 7
+
+
+ 289              	.LFB5:
+  63:componen/FOC/Speed_Loop.c **** 
+  64:componen/FOC/Speed_Loop.c **** uint8_t SpeedLoop_IsEnabled(void)
+  65:componen/FOC/Speed_Loop.c **** {
+ 290              		.loc 1 65 1 is_stmt 1 view -0
+ 291              		.cfi_startproc
+ 292              		@ args = 0, pretend = 0, frame = 0
+ 293              		@ frame_needed = 0, uses_anonymous_args = 0
+ 294              		@ link register save eliminated.
+  66:componen/FOC/Speed_Loop.c ****     return g_speed_loop.enabled;
+ 295              		.loc 1 66 5 view .LVU60
+  67:componen/FOC/Speed_Loop.c **** }
+ 296              		.loc 1 67 1 is_stmt 0 view .LVU61
+ 297 0000 014B     		ldr	r3, .L21
+ 298 0002 93F82400 		ldrb	r0, [r3, #36]	@ zero_extendqisi2
+ 299 0006 7047     		bx	lr
+ 300              	.L22:
+ 301              		.align	2
+ 302              	.L21:
+ 303 0008 00000000 		.word	g_speed_loop
+ 304              		.cfi_endproc
+ 305              	.LFE5:
+ 307              		.section	.text.SpeedLoop_SetTargetRpm,"ax",%progbits
+ 308              		.align	1
+ 309              		.global	SpeedLoop_SetTargetRpm
+ 310              		.syntax unified
+ 311              		.thumb
+ 312              		.thumb_func
+ 314              	SpeedLoop_SetTargetRpm:
+ 315              	.LVL13:
+ 316              	.LFB6:
+  68:componen/FOC/Speed_Loop.c **** 
+  69:componen/FOC/Speed_Loop.c **** void SpeedLoop_SetTargetRpm(float target_rpm)
+  70:componen/FOC/Speed_Loop.c **** {
+ 317              		.loc 1 70 1 is_stmt 1 view -0
+ 318              		.cfi_startproc
+ 319              		@ args = 0, pretend = 0, frame = 0
+ 320              		@ frame_needed = 0, uses_anonymous_args = 0
+ 321              		@ link register save eliminated.
+  71:componen/FOC/Speed_Loop.c ****     g_speed_loop.target_rpm_cmd = target_rpm;
+ 322              		.loc 1 71 5 view .LVU63
+ 323              		.loc 1 71 33 is_stmt 0 view .LVU64
+ 324 0000 014B     		ldr	r3, .L24
+ 325 0002 83ED000A 		vstr.32	s0, [r3]
+  72:componen/FOC/Speed_Loop.c **** }
+ 326              		.loc 1 72 1 view .LVU65
+ 327 0006 7047     		bx	lr
+ 328              	.L25:
+ 329              		.align	2
+ 330              	.L24:
+ 331 0008 00000000 		.word	g_speed_loop
+ 332              		.cfi_endproc
+ 333              	.LFE6:
+ 335              		.section	.text.SpeedLoop_SetAccelRpmS,"ax",%progbits
+ 336              		.align	1
+ 337              		.global	SpeedLoop_SetAccelRpmS
+ 338              		.syntax unified
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 8
+
+
+ 339              		.thumb
+ 340              		.thumb_func
+ 342              	SpeedLoop_SetAccelRpmS:
+ 343              	.LVL14:
+ 344              	.LFB7:
+  73:componen/FOC/Speed_Loop.c **** 
+  74:componen/FOC/Speed_Loop.c **** void SpeedLoop_SetAccelRpmS(float accel_rpm_s)
+  75:componen/FOC/Speed_Loop.c **** {
+ 345              		.loc 1 75 1 is_stmt 1 view -0
+ 346              		.cfi_startproc
+ 347              		@ args = 0, pretend = 0, frame = 0
+ 348              		@ frame_needed = 0, uses_anonymous_args = 0
+ 349              		@ link register save eliminated.
+  76:componen/FOC/Speed_Loop.c ****     if (accel_rpm_s < 0.0f)
+ 350              		.loc 1 76 5 view .LVU67
+ 351              		.loc 1 76 8 is_stmt 0 view .LVU68
+ 352 0000 B5EEC00A 		vcmpe.f32	s0, #0
+ 353 0004 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 354 0008 03D4     		bmi	.L30
+ 355              	.L27:
+  77:componen/FOC/Speed_Loop.c ****     {
+  78:componen/FOC/Speed_Loop.c ****         accel_rpm_s = -accel_rpm_s;
+  79:componen/FOC/Speed_Loop.c ****     }
+  80:componen/FOC/Speed_Loop.c ****     g_speed_loop.accel_rpm_s = accel_rpm_s;
+ 356              		.loc 1 80 5 is_stmt 1 view .LVU69
+ 357              		.loc 1 80 30 is_stmt 0 view .LVU70
+ 358 000a 034B     		ldr	r3, .L31
+ 359 000c 83ED040A 		vstr.32	s0, [r3, #16]
+  81:componen/FOC/Speed_Loop.c **** }
+ 360              		.loc 1 81 1 view .LVU71
+ 361 0010 7047     		bx	lr
+ 362              	.L30:
+  78:componen/FOC/Speed_Loop.c ****     }
+ 363              		.loc 1 78 9 is_stmt 1 view .LVU72
+  78:componen/FOC/Speed_Loop.c ****     }
+ 364              		.loc 1 78 21 is_stmt 0 view .LVU73
+ 365 0012 B1EE400A 		vneg.f32	s0, s0
+ 366              	.LVL15:
+  78:componen/FOC/Speed_Loop.c ****     }
+ 367              		.loc 1 78 21 view .LVU74
+ 368 0016 F8E7     		b	.L27
+ 369              	.L32:
+ 370              		.align	2
+ 371              	.L31:
+ 372 0018 00000000 		.word	g_speed_loop
+ 373              		.cfi_endproc
+ 374              	.LFE7:
+ 376              		.section	.text.SpeedLoop_SetIqLimit,"ax",%progbits
+ 377              		.align	1
+ 378              		.global	SpeedLoop_SetIqLimit
+ 379              		.syntax unified
+ 380              		.thumb
+ 381              		.thumb_func
+ 383              	SpeedLoop_SetIqLimit:
+ 384              	.LVL16:
+ 385              	.LFB8:
+  82:componen/FOC/Speed_Loop.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 9
+
+
+  83:componen/FOC/Speed_Loop.c **** void SpeedLoop_SetIqLimit(float iq_limit)
+  84:componen/FOC/Speed_Loop.c **** {
+ 386              		.loc 1 84 1 is_stmt 1 view -0
+ 387              		.cfi_startproc
+ 388              		@ args = 0, pretend = 0, frame = 0
+ 389              		@ frame_needed = 0, uses_anonymous_args = 0
+ 390              		.loc 1 84 1 is_stmt 0 view .LVU76
+ 391 0000 08B5     		push	{r3, lr}
+ 392              	.LCFI5:
+ 393              		.cfi_def_cfa_offset 8
+ 394              		.cfi_offset 3, -8
+ 395              		.cfi_offset 14, -4
+  85:componen/FOC/Speed_Loop.c ****     if (iq_limit < 1.0f)
+ 396              		.loc 1 85 5 is_stmt 1 view .LVU77
+ 397              		.loc 1 85 8 is_stmt 0 view .LVU78
+ 398 0002 F7EE007A 		vmov.f32	s15, #1.0e+0
+ 399 0006 B4EEE70A 		vcmpe.f32	s0, s15
+ 400 000a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 401 000e 07D4     		bmi	.L37
+ 402              	.LVL17:
+ 403              	.L34:
+  86:componen/FOC/Speed_Loop.c ****     {
+  87:componen/FOC/Speed_Loop.c ****         iq_limit = 1.0f;
+  88:componen/FOC/Speed_Loop.c ****     }
+  89:componen/FOC/Speed_Loop.c ****     if (iq_limit < 0.0f)
+  90:componen/FOC/Speed_Loop.c ****     {
+  91:componen/FOC/Speed_Loop.c ****         iq_limit = -iq_limit;
+  92:componen/FOC/Speed_Loop.c ****     }
+  93:componen/FOC/Speed_Loop.c ****     g_speed_loop.iq_limit = iq_limit;
+ 404              		.loc 1 93 5 is_stmt 1 view .LVU79
+ 405              		.loc 1 93 27 is_stmt 0 view .LVU80
+ 406 0010 054B     		ldr	r3, .L38
+ 407 0012 83ED050A 		vstr.32	s0, [r3, #20]
+  94:componen/FOC/Speed_Loop.c ****     SpeedLoop_ResetPid(g_speed_loop.iq_target);
+ 408              		.loc 1 94 5 is_stmt 1 view .LVU81
+ 409 0016 93ED030A 		vldr.32	s0, [r3, #12]
+ 410              	.LVL18:
+ 411              		.loc 1 94 5 is_stmt 0 view .LVU82
+ 412 001a FFF7FEFF 		bl	SpeedLoop_ResetPid
+ 413              	.LVL19:
+  95:componen/FOC/Speed_Loop.c **** }
+ 414              		.loc 1 95 1 view .LVU83
+ 415 001e 08BD     		pop	{r3, pc}
+ 416              	.LVL20:
+ 417              	.L37:
+  87:componen/FOC/Speed_Loop.c ****     }
+ 418              		.loc 1 87 18 view .LVU84
+ 419 0020 B0EE670A 		vmov.f32	s0, s15
+ 420              	.LVL21:
+  87:componen/FOC/Speed_Loop.c ****     }
+ 421              		.loc 1 87 18 view .LVU85
+ 422 0024 F4E7     		b	.L34
+ 423              	.L39:
+ 424 0026 00BF     		.align	2
+ 425              	.L38:
+ 426 0028 00000000 		.word	g_speed_loop
+ 427              		.cfi_endproc
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 10
+
+
+ 428              	.LFE8:
+ 430              		.section	.text.SpeedLoop_SetUpdateDivider,"ax",%progbits
+ 431              		.align	1
+ 432              		.global	SpeedLoop_SetUpdateDivider
+ 433              		.syntax unified
+ 434              		.thumb
+ 435              		.thumb_func
+ 437              	SpeedLoop_SetUpdateDivider:
+ 438              	.LVL22:
+ 439              	.LFB9:
+  96:componen/FOC/Speed_Loop.c **** 
+  97:componen/FOC/Speed_Loop.c **** void SpeedLoop_SetUpdateDivider(uint8_t divider)
+  98:componen/FOC/Speed_Loop.c **** {
+ 440              		.loc 1 98 1 is_stmt 1 view -0
+ 441              		.cfi_startproc
+ 442              		@ args = 0, pretend = 0, frame = 0
+ 443              		@ frame_needed = 0, uses_anonymous_args = 0
+ 444              		@ link register save eliminated.
+  99:componen/FOC/Speed_Loop.c ****     g_speed_loop.update_divider = (divider == 0U) ? 1U : divider;
+ 445              		.loc 1 99 5 view .LVU87
+ 446              		.loc 1 99 33 is_stmt 0 view .LVU88
+ 447 0000 0346     		mov	r3, r0
+ 448 0002 00B9     		cbnz	r0, .L41
+ 449              		.loc 1 99 33 discriminator 2 view .LVU89
+ 450 0004 0123     		movs	r3, #1
+ 451              	.L41:
+ 452              		.loc 1 99 33 discriminator 4 view .LVU90
+ 453 0006 024A     		ldr	r2, .L43
+ 454 0008 82F82530 		strb	r3, [r2, #37]
+ 100:componen/FOC/Speed_Loop.c **** }
+ 455              		.loc 1 100 1 view .LVU91
+ 456 000c 7047     		bx	lr
+ 457              	.L44:
+ 458 000e 00BF     		.align	2
+ 459              	.L43:
+ 460 0010 00000000 		.word	g_speed_loop
+ 461              		.cfi_endproc
+ 462              	.LFE9:
+ 464              		.section	.text.SpeedLoop_SetPid,"ax",%progbits
+ 465              		.align	1
+ 466              		.global	SpeedLoop_SetPid
+ 467              		.syntax unified
+ 468              		.thumb
+ 469              		.thumb_func
+ 471              	SpeedLoop_SetPid:
+ 472              	.LVL23:
+ 473              	.LFB10:
+ 101:componen/FOC/Speed_Loop.c **** 
+ 102:componen/FOC/Speed_Loop.c **** void SpeedLoop_SetPid(float kp, float ki, float kd)
+ 103:componen/FOC/Speed_Loop.c **** {
+ 474              		.loc 1 103 1 is_stmt 1 view -0
+ 475              		.cfi_startproc
+ 476              		@ args = 0, pretend = 0, frame = 0
+ 477              		@ frame_needed = 0, uses_anonymous_args = 0
+ 478              		.loc 1 103 1 is_stmt 0 view .LVU93
+ 479 0000 08B5     		push	{r3, lr}
+ 480              	.LCFI6:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 11
+
+
+ 481              		.cfi_def_cfa_offset 8
+ 482              		.cfi_offset 3, -8
+ 483              		.cfi_offset 14, -4
+ 104:componen/FOC/Speed_Loop.c ****     g_speed_loop.kp = kp;
+ 484              		.loc 1 104 5 is_stmt 1 view .LVU94
+ 485              		.loc 1 104 21 is_stmt 0 view .LVU95
+ 486 0002 064B     		ldr	r3, .L47
+ 487 0004 83ED060A 		vstr.32	s0, [r3, #24]
+ 105:componen/FOC/Speed_Loop.c ****     g_speed_loop.ki = ki;
+ 488              		.loc 1 105 5 is_stmt 1 view .LVU96
+ 489              		.loc 1 105 21 is_stmt 0 view .LVU97
+ 490 0008 C3ED070A 		vstr.32	s1, [r3, #28]
+ 106:componen/FOC/Speed_Loop.c ****     g_speed_loop.kd = kd;
+ 491              		.loc 1 106 5 is_stmt 1 view .LVU98
+ 492              		.loc 1 106 21 is_stmt 0 view .LVU99
+ 493 000c 83ED081A 		vstr.32	s2, [r3, #32]
+ 107:componen/FOC/Speed_Loop.c ****     SpeedLoop_ResetPid(g_speed_loop.iq_target);
+ 494              		.loc 1 107 5 is_stmt 1 view .LVU100
+ 495 0010 93ED030A 		vldr.32	s0, [r3, #12]
+ 496              	.LVL24:
+ 497              		.loc 1 107 5 is_stmt 0 view .LVU101
+ 498 0014 FFF7FEFF 		bl	SpeedLoop_ResetPid
+ 499              	.LVL25:
+ 108:componen/FOC/Speed_Loop.c **** }
+ 500              		.loc 1 108 1 view .LVU102
+ 501 0018 08BD     		pop	{r3, pc}
+ 502              	.L48:
+ 503 001a 00BF     		.align	2
+ 504              	.L47:
+ 505 001c 00000000 		.word	g_speed_loop
+ 506              		.cfi_endproc
+ 507              	.LFE10:
+ 509              		.section	.text.SpeedLoop_Step,"ax",%progbits
+ 510              		.align	1
+ 511              		.global	SpeedLoop_Step
+ 512              		.syntax unified
+ 513              		.thumb
+ 514              		.thumb_func
+ 516              	SpeedLoop_Step:
+ 517              	.LVL26:
+ 518              	.LFB11:
+ 109:componen/FOC/Speed_Loop.c **** 
+ 110:componen/FOC/Speed_Loop.c **** void SpeedLoop_Step(float current_loop_dt_s)
+ 111:componen/FOC/Speed_Loop.c **** {
+ 519              		.loc 1 111 1 is_stmt 1 view -0
+ 520              		.cfi_startproc
+ 521              		@ args = 0, pretend = 0, frame = 0
+ 522              		@ frame_needed = 0, uses_anonymous_args = 0
+ 523              		.loc 1 111 1 is_stmt 0 view .LVU104
+ 524 0000 10B5     		push	{r4, lr}
+ 525              	.LCFI7:
+ 526              		.cfi_def_cfa_offset 8
+ 527              		.cfi_offset 4, -8
+ 528              		.cfi_offset 14, -4
+ 529 0002 2DED028B 		vpush.64	{d8}
+ 530              	.LCFI8:
+ 531              		.cfi_def_cfa_offset 16
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 12
+
+
+ 532              		.cfi_offset 80, -16
+ 533              		.cfi_offset 81, -12
+ 534 0006 B0EE408A 		vmov.f32	s16, s0
+ 112:componen/FOC/Speed_Loop.c ****     g_speed_loop.measured_rpm = TLE5012B_GetSpeedRpm();
+ 535              		.loc 1 112 5 is_stmt 1 view .LVU105
+ 536              		.loc 1 112 33 is_stmt 0 view .LVU106
+ 537 000a FFF7FEFF 		bl	TLE5012B_GetSpeedRpm
+ 538              	.LVL27:
+ 539              		.loc 1 112 31 discriminator 1 view .LVU107
+ 540 000e 244B     		ldr	r3, .L53
+ 541 0010 83ED020A 		vstr.32	s0, [r3, #8]
+ 113:componen/FOC/Speed_Loop.c **** 
+ 114:componen/FOC/Speed_Loop.c ****     if (g_speed_loop.enabled == 0U)
+ 542              		.loc 1 114 5 is_stmt 1 view .LVU108
+ 543              		.loc 1 114 21 is_stmt 0 view .LVU109
+ 544 0014 93F82430 		ldrb	r3, [r3, #36]	@ zero_extendqisi2
+ 545              		.loc 1 114 8 view .LVU110
+ 546 0018 002B     		cmp	r3, #0
+ 547 001a 3DD0     		beq	.L49
+ 548 001c F0EE400A 		vmov.f32	s1, s0
+ 115:componen/FOC/Speed_Loop.c ****     {
+ 116:componen/FOC/Speed_Loop.c ****         return;
+ 117:componen/FOC/Speed_Loop.c ****     }
+ 118:componen/FOC/Speed_Loop.c **** 
+ 119:componen/FOC/Speed_Loop.c ****     g_speed_loop.update_counter++;
+ 549              		.loc 1 119 5 is_stmt 1 view .LVU111
+ 550              		.loc 1 119 17 is_stmt 0 view .LVU112
+ 551 0020 1F4A     		ldr	r2, .L53
+ 552 0022 92F82630 		ldrb	r3, [r2, #38]	@ zero_extendqisi2
+ 553              		.loc 1 119 32 view .LVU113
+ 554 0026 0133     		adds	r3, r3, #1
+ 555 0028 DBB2     		uxtb	r3, r3
+ 556 002a 82F82630 		strb	r3, [r2, #38]
+ 120:componen/FOC/Speed_Loop.c ****     if (g_speed_loop.update_counter < g_speed_loop.update_divider)
+ 557              		.loc 1 120 5 is_stmt 1 view .LVU114
+ 558              		.loc 1 120 51 is_stmt 0 view .LVU115
+ 559 002e 92F82520 		ldrb	r2, [r2, #37]	@ zero_extendqisi2
+ 560              		.loc 1 120 8 view .LVU116
+ 561 0032 9342     		cmp	r3, r2
+ 562 0034 30D3     		bcc	.L49
+ 121:componen/FOC/Speed_Loop.c ****     {
+ 122:componen/FOC/Speed_Loop.c ****         return;
+ 123:componen/FOC/Speed_Loop.c ****     }
+ 124:componen/FOC/Speed_Loop.c ****     g_speed_loop.update_counter = 0U;
+ 563              		.loc 1 124 5 is_stmt 1 view .LVU117
+ 564              		.loc 1 124 33 is_stmt 0 view .LVU118
+ 565 0036 1A4B     		ldr	r3, .L53
+ 566 0038 0021     		movs	r1, #0
+ 567 003a 83F82610 		strb	r1, [r3, #38]
+ 125:componen/FOC/Speed_Loop.c **** 
+ 126:componen/FOC/Speed_Loop.c ****     float dt = current_loop_dt_s * (float)g_speed_loop.update_divider;
+ 568              		.loc 1 126 5 is_stmt 1 view .LVU119
+ 569              		.loc 1 126 36 is_stmt 0 view .LVU120
+ 570 003e 07EE902A 		vmov	s15, r2	@ int
+ 571 0042 B8EE671A 		vcvt.f32.u32	s2, s15
+ 572              		.loc 1 126 11 view .LVU121
+ 573 0046 21EE081A 		vmul.f32	s2, s2, s16
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 13
+
+
+ 574              	.LVL28:
+ 127:componen/FOC/Speed_Loop.c ****     if (dt <= 0.0f)
+ 575              		.loc 1 127 5 is_stmt 1 view .LVU122
+ 576              		.loc 1 127 8 is_stmt 0 view .LVU123
+ 577 004a B5EEC01A 		vcmpe.f32	s2, #0
+ 578 004e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 579 0052 21D9     		bls	.L49
+ 128:componen/FOC/Speed_Loop.c ****     {
+ 129:componen/FOC/Speed_Loop.c ****         return;
+ 130:componen/FOC/Speed_Loop.c ****     }
+ 131:componen/FOC/Speed_Loop.c **** 
+ 132:componen/FOC/Speed_Loop.c ****     float max_step = g_speed_loop.accel_rpm_s * dt;
+ 580              		.loc 1 132 5 is_stmt 1 view .LVU124
+ 581              		.loc 1 132 34 is_stmt 0 view .LVU125
+ 582 0054 D3ED047A 		vldr.32	s15, [r3, #16]
+ 583              		.loc 1 132 11 view .LVU126
+ 584 0058 67EE817A 		vmul.f32	s15, s15, s2
+ 585              	.LVL29:
+ 133:componen/FOC/Speed_Loop.c ****     float delta = g_speed_loop.target_rpm_cmd - g_speed_loop.target_rpm;
+ 586              		.loc 1 133 5 is_stmt 1 view .LVU127
+ 587              		.loc 1 133 31 is_stmt 0 view .LVU128
+ 588 005c 93ED007A 		vldr.32	s14, [r3]
+ 589              		.loc 1 133 61 view .LVU129
+ 590 0060 93ED010A 		vldr.32	s0, [r3, #4]
+ 591              		.loc 1 133 11 view .LVU130
+ 592 0064 37EE407A 		vsub.f32	s14, s14, s0
+ 593              	.LVL30:
+ 134:componen/FOC/Speed_Loop.c ****     if (delta > max_step)
+ 594              		.loc 1 134 5 is_stmt 1 view .LVU131
+ 595              		.loc 1 134 8 is_stmt 0 view .LVU132
+ 596 0068 F4EEC77A 		vcmpe.f32	s15, s14
+ 597 006c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 598 0070 08D4     		bmi	.L51
+ 135:componen/FOC/Speed_Loop.c ****     {
+ 136:componen/FOC/Speed_Loop.c ****         delta = max_step;
+ 137:componen/FOC/Speed_Loop.c ****     }
+ 138:componen/FOC/Speed_Loop.c ****     else if (delta < -max_step)
+ 599              		.loc 1 138 10 is_stmt 1 view .LVU133
+ 600              		.loc 1 138 22 is_stmt 0 view .LVU134
+ 601 0072 F1EE677A 		vneg.f32	s15, s15
+ 602              	.LVL31:
+ 603              		.loc 1 138 13 view .LVU135
+ 604 0076 F4EEC77A 		vcmpe.f32	s15, s14
+ 605 007a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 606 007e 01DC     		bgt	.L51
+ 133:componen/FOC/Speed_Loop.c ****     if (delta > max_step)
+ 607              		.loc 1 133 11 view .LVU136
+ 608 0080 F0EE477A 		vmov.f32	s15, s14
+ 609              	.L51:
+ 610              	.LVL32:
+ 139:componen/FOC/Speed_Loop.c ****     {
+ 140:componen/FOC/Speed_Loop.c ****         delta = -max_step;
+ 141:componen/FOC/Speed_Loop.c ****     }
+ 142:componen/FOC/Speed_Loop.c ****     g_speed_loop.target_rpm += delta;
+ 611              		.loc 1 142 5 is_stmt 1 view .LVU137
+ 612              		.loc 1 142 29 is_stmt 0 view .LVU138
+ 613 0084 30EE270A 		vadd.f32	s0, s0, s15
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 14
+
+
+ 614 0088 054C     		ldr	r4, .L53
+ 615 008a 84ED010A 		vstr.32	s0, [r4, #4]
+ 143:componen/FOC/Speed_Loop.c **** 
+ 144:componen/FOC/Speed_Loop.c ****     g_speed_loop.iq_target = PID_Compute(&g_pid_speed,
+ 616              		.loc 1 144 5 is_stmt 1 view .LVU139
+ 617              		.loc 1 144 30 is_stmt 0 view .LVU140
+ 618 008e 0548     		ldr	r0, .L53+4
+ 619 0090 FFF7FEFF 		bl	PID_Compute
+ 620              	.LVL33:
+ 621              		.loc 1 144 28 discriminator 1 view .LVU141
+ 622 0094 84ED030A 		vstr.32	s0, [r4, #12]
+ 623              	.LVL34:
+ 624              	.L49:
+ 145:componen/FOC/Speed_Loop.c ****                                          g_speed_loop.target_rpm,
+ 146:componen/FOC/Speed_Loop.c ****                                          g_speed_loop.measured_rpm,
+ 147:componen/FOC/Speed_Loop.c ****                                          dt);
+ 148:componen/FOC/Speed_Loop.c **** }
+ 625              		.loc 1 148 1 view .LVU142
+ 626 0098 BDEC028B 		vldm	sp!, {d8}
+ 627              	.LCFI9:
+ 628              		.cfi_restore 80
+ 629              		.cfi_restore 81
+ 630              		.cfi_def_cfa_offset 8
+ 631              	.LVL35:
+ 632              		.loc 1 148 1 view .LVU143
+ 633 009c 10BD     		pop	{r4, pc}
+ 634              	.L54:
+ 635 009e 00BF     		.align	2
+ 636              	.L53:
+ 637 00a0 00000000 		.word	g_speed_loop
+ 638 00a4 00000000 		.word	g_pid_speed
+ 639              		.cfi_endproc
+ 640              	.LFE11:
+ 642              		.section	.text.SpeedLoop_GetIqTarget,"ax",%progbits
+ 643              		.align	1
+ 644              		.global	SpeedLoop_GetIqTarget
+ 645              		.syntax unified
+ 646              		.thumb
+ 647              		.thumb_func
+ 649              	SpeedLoop_GetIqTarget:
+ 650              	.LFB12:
+ 149:componen/FOC/Speed_Loop.c **** 
+ 150:componen/FOC/Speed_Loop.c **** float SpeedLoop_GetIqTarget(void)
+ 151:componen/FOC/Speed_Loop.c **** {
+ 651              		.loc 1 151 1 is_stmt 1 view -0
+ 652              		.cfi_startproc
+ 653              		@ args = 0, pretend = 0, frame = 0
+ 654              		@ frame_needed = 0, uses_anonymous_args = 0
+ 655              		@ link register save eliminated.
+ 152:componen/FOC/Speed_Loop.c ****     return g_speed_loop.iq_target;
+ 656              		.loc 1 152 5 view .LVU145
+ 153:componen/FOC/Speed_Loop.c **** }
+ 657              		.loc 1 153 1 is_stmt 0 view .LVU146
+ 658 0000 014B     		ldr	r3, .L56
+ 659 0002 93ED030A 		vldr.32	s0, [r3, #12]
+ 660 0006 7047     		bx	lr
+ 661              	.L57:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 15
+
+
+ 662              		.align	2
+ 663              	.L56:
+ 664 0008 00000000 		.word	g_speed_loop
+ 665              		.cfi_endproc
+ 666              	.LFE12:
+ 668              		.section	.text.SpeedLoop_GetState,"ax",%progbits
+ 669              		.align	1
+ 670              		.global	SpeedLoop_GetState
+ 671              		.syntax unified
+ 672              		.thumb
+ 673              		.thumb_func
+ 675              	SpeedLoop_GetState:
+ 676              	.LVL36:
+ 677              	.LFB13:
+ 154:componen/FOC/Speed_Loop.c **** 
+ 155:componen/FOC/Speed_Loop.c **** void SpeedLoop_GetState(SpeedLoop_State *out)
+ 156:componen/FOC/Speed_Loop.c **** {
+ 678              		.loc 1 156 1 is_stmt 1 view -0
+ 679              		.cfi_startproc
+ 680              		@ args = 0, pretend = 0, frame = 0
+ 681              		@ frame_needed = 0, uses_anonymous_args = 0
+ 682              		@ link register save eliminated.
+ 157:componen/FOC/Speed_Loop.c ****     if (out == NULL)
+ 683              		.loc 1 157 5 view .LVU148
+ 684              		.loc 1 157 8 is_stmt 0 view .LVU149
+ 685 0000 78B1     		cbz	r0, .L61
+ 156:componen/FOC/Speed_Loop.c ****     if (out == NULL)
+ 686              		.loc 1 156 1 view .LVU150
+ 687 0002 10B4     		push	{r4}
+ 688              	.LCFI10:
+ 689              		.cfi_def_cfa_offset 4
+ 690              		.cfi_offset 4, -4
+ 691 0004 8446     		mov	ip, r0
+ 158:componen/FOC/Speed_Loop.c ****     {
+ 159:componen/FOC/Speed_Loop.c ****         return;
+ 160:componen/FOC/Speed_Loop.c ****     }
+ 161:componen/FOC/Speed_Loop.c ****     *out = g_speed_loop;
+ 692              		.loc 1 161 5 is_stmt 1 view .LVU151
+ 693              		.loc 1 161 10 is_stmt 0 view .LVU152
+ 694 0006 074C     		ldr	r4, .L64
+ 695 0008 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
+ 696              	.LVL37:
+ 697              		.loc 1 161 10 view .LVU153
+ 698 000a ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 699              	.LVL38:
+ 700              		.loc 1 161 10 view .LVU154
+ 701 000e 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
+ 702 0010 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 703              	.LVL39:
+ 704              		.loc 1 161 10 view .LVU155
+ 705 0014 94E80300 		ldm	r4, {r0, r1}
+ 706 0018 8CE80300 		stm	ip, {r0, r1}
+ 162:componen/FOC/Speed_Loop.c **** }
+ 707              		.loc 1 162 1 view .LVU156
+ 708 001c 5DF8044B 		ldr	r4, [sp], #4
+ 709              	.LCFI11:
+ 710              		.cfi_restore 4
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 16
+
+
+ 711              		.cfi_def_cfa_offset 0
+ 712 0020 7047     		bx	lr
+ 713              	.LVL40:
+ 714              	.L61:
+ 715              		.loc 1 162 1 view .LVU157
+ 716 0022 7047     		bx	lr
+ 717              	.L65:
+ 718              		.align	2
+ 719              	.L64:
+ 720 0024 00000000 		.word	g_speed_loop
+ 721              		.cfi_endproc
+ 722              	.LFE13:
+ 724              		.section	.bss.g_speed_loop,"aw",%nobits
+ 725              		.align	2
+ 728              	g_speed_loop:
+ 729 0000 00000000 		.space	40
+ 729      00000000 
+ 729      00000000 
+ 729      00000000 
+ 729      00000000 
+ 730              		.section	.bss.g_pid_speed,"aw",%nobits
+ 731              		.align	2
+ 734              	g_pid_speed:
+ 735 0000 00000000 		.space	28
+ 735      00000000 
+ 735      00000000 
+ 735      00000000 
+ 735      00000000 
+ 736              		.text
+ 737              	.Letext0:
+ 738              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 739              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 740              		.file 4 "componen/FOC/Speed_Loop.h"
+ 741              		.file 5 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ 742              		.file 6 "componen/FOC/../PID/PID.h"
+ 743              		.file 7 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 744              		.file 8 "componen/FOC/../TLE5012B/TLE5012B.h"
+ 745              		.file 9 "<built-in>"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 Speed_Loop.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:21     .text.SpeedLoop_Clamp:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:26     .text.SpeedLoop_Clamp:00000000 SpeedLoop_Clamp
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:62     .text.SpeedLoop_ResetPid:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:67     .text.SpeedLoop_ResetPid:00000000 SpeedLoop_ResetPid
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:126    .text.SpeedLoop_ResetPid:00000044 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:728    .bss.g_speed_loop:00000000 g_speed_loop
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:734    .bss.g_pid_speed:00000000 g_pid_speed
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:132    .text.SpeedLoop_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:138    .text.SpeedLoop_Init:00000000 SpeedLoop_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:186    .text.SpeedLoop_Init:00000030 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:195    .text.SpeedLoop_Reset:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:201    .text.SpeedLoop_Reset:00000000 SpeedLoop_Reset
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:239    .text.SpeedLoop_Reset:00000020 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:244    .text.SpeedLoop_Enable:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:250    .text.SpeedLoop_Enable:00000000 SpeedLoop_Enable
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:277    .text.SpeedLoop_Enable:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:282    .text.SpeedLoop_IsEnabled:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:288    .text.SpeedLoop_IsEnabled:00000000 SpeedLoop_IsEnabled
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:303    .text.SpeedLoop_IsEnabled:00000008 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:308    .text.SpeedLoop_SetTargetRpm:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:314    .text.SpeedLoop_SetTargetRpm:00000000 SpeedLoop_SetTargetRpm
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:331    .text.SpeedLoop_SetTargetRpm:00000008 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:336    .text.SpeedLoop_SetAccelRpmS:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:342    .text.SpeedLoop_SetAccelRpmS:00000000 SpeedLoop_SetAccelRpmS
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:372    .text.SpeedLoop_SetAccelRpmS:00000018 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:377    .text.SpeedLoop_SetIqLimit:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:383    .text.SpeedLoop_SetIqLimit:00000000 SpeedLoop_SetIqLimit
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:426    .text.SpeedLoop_SetIqLimit:00000028 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:431    .text.SpeedLoop_SetUpdateDivider:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:437    .text.SpeedLoop_SetUpdateDivider:00000000 SpeedLoop_SetUpdateDivider
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:460    .text.SpeedLoop_SetUpdateDivider:00000010 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:465    .text.SpeedLoop_SetPid:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:471    .text.SpeedLoop_SetPid:00000000 SpeedLoop_SetPid
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:505    .text.SpeedLoop_SetPid:0000001c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:510    .text.SpeedLoop_Step:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:516    .text.SpeedLoop_Step:00000000 SpeedLoop_Step
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:637    .text.SpeedLoop_Step:000000a0 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:643    .text.SpeedLoop_GetIqTarget:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:649    .text.SpeedLoop_GetIqTarget:00000000 SpeedLoop_GetIqTarget
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:664    .text.SpeedLoop_GetIqTarget:00000008 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:669    .text.SpeedLoop_GetState:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:675    .text.SpeedLoop_GetState:00000000 SpeedLoop_GetState
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:720    .text.SpeedLoop_GetState:00000024 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:725    .bss.g_speed_loop:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\ccVfmPdk.s:731    .bss.g_pid_speed:00000000 $d
+
+UNDEFINED SYMBOLS
+PID_Init
+memset
+TLE5012B_GetSpeedRpm
+PID_Compute

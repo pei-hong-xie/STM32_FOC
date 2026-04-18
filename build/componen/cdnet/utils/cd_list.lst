@@ -1,0 +1,508 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"cd_list.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/cdnet/utils/cd_list.c"
+  20              		.section	.text.list_get,"ax",%progbits
+  21              		.align	1
+  22              		.global	list_get
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	list_get:
+  28              	.LVL0:
+  29              	.LFB358:
+   1:componen/cdnet/utils/cd_list.c **** /*
+   2:componen/cdnet/utils/cd_list.c ****  * Software License Agreement (MIT License)
+   3:componen/cdnet/utils/cd_list.c ****  *
+   4:componen/cdnet/utils/cd_list.c ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/cdnet/utils/cd_list.c ****  * All rights reserved.
+   6:componen/cdnet/utils/cd_list.c ****  *
+   7:componen/cdnet/utils/cd_list.c ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/cdnet/utils/cd_list.c ****  */
+   9:componen/cdnet/utils/cd_list.c **** 
+  10:componen/cdnet/utils/cd_list.c **** #include "cd_utils.h"
+  11:componen/cdnet/utils/cd_list.c **** #include "cd_list.h"
+  12:componen/cdnet/utils/cd_list.c **** 
+  13:componen/cdnet/utils/cd_list.c **** #ifdef CD_LIST_DEBUG
+  14:componen/cdnet/utils/cd_list.c **** #include <unwind.h>
+  15:componen/cdnet/utils/cd_list.c **** static void list_check(list_head_t *head);
+  16:componen/cdnet/utils/cd_list.c **** #endif
+  17:componen/cdnet/utils/cd_list.c **** 
+  18:componen/cdnet/utils/cd_list.c **** // pick first item
+  19:componen/cdnet/utils/cd_list.c **** list_node_t *list_get(list_head_t *head)
+  20:componen/cdnet/utils/cd_list.c **** {
+  30              		.loc 1 20 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+  35              		.loc 1 20 1 is_stmt 0 view .LVU1
+  36 0000 0346     		mov	r3, r0
+  21:componen/cdnet/utils/cd_list.c ****     list_node_t *node = NULL;
+  37              		.loc 1 21 5 is_stmt 1 view .LVU2
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 2
+
+
+  38              	.LVL1:
+  22:componen/cdnet/utils/cd_list.c ****     if (head->len) {
+  39              		.loc 1 22 5 view .LVU3
+  40              		.loc 1 22 13 is_stmt 0 view .LVU4
+  41 0002 8268     		ldr	r2, [r0, #8]
+  42              		.loc 1 22 8 view .LVU5
+  43 0004 3AB1     		cbz	r2, .L3
+  23:componen/cdnet/utils/cd_list.c ****         node = head->first;
+  44              		.loc 1 23 9 is_stmt 1 view .LVU6
+  45              		.loc 1 23 14 is_stmt 0 view .LVU7
+  46 0006 0068     		ldr	r0, [r0]
+  47              	.LVL2:
+  24:componen/cdnet/utils/cd_list.c ****         head->first = node->next;
+  48              		.loc 1 24 9 is_stmt 1 view .LVU8
+  49              		.loc 1 24 27 is_stmt 0 view .LVU9
+  50 0008 0168     		ldr	r1, [r0]
+  51              		.loc 1 24 21 view .LVU10
+  52 000a 1960     		str	r1, [r3]
+  25:componen/cdnet/utils/cd_list.c ****         if (--head->len == 0)
+  53              		.loc 1 25 9 is_stmt 1 view .LVU11
+  54              		.loc 1 25 13 is_stmt 0 view .LVU12
+  55 000c 013A     		subs	r2, r2, #1
+  56              		.loc 1 25 12 view .LVU13
+  57 000e 9A60     		str	r2, [r3, #8]
+  58 0010 12B9     		cbnz	r2, .L1
+  26:componen/cdnet/utils/cd_list.c ****             head->last = NULL;
+  59              		.loc 1 26 13 is_stmt 1 view .LVU14
+  60              		.loc 1 26 24 is_stmt 0 view .LVU15
+  61 0012 5A60     		str	r2, [r3, #4]
+  62 0014 7047     		bx	lr
+  63              	.LVL3:
+  64              	.L3:
+  21:componen/cdnet/utils/cd_list.c ****     if (head->len) {
+  65              		.loc 1 21 18 view .LVU16
+  66 0016 0020     		movs	r0, #0
+  67              	.LVL4:
+  27:componen/cdnet/utils/cd_list.c ****     }
+  28:componen/cdnet/utils/cd_list.c **** #ifdef CD_LIST_DEBUG
+  29:componen/cdnet/utils/cd_list.c ****     list_check(head);
+  30:componen/cdnet/utils/cd_list.c **** #endif
+  31:componen/cdnet/utils/cd_list.c ****     return node;
+  68              		.loc 1 31 5 is_stmt 1 view .LVU17
+  69              	.L1:
+  32:componen/cdnet/utils/cd_list.c **** }
+  70              		.loc 1 32 1 is_stmt 0 view .LVU18
+  71 0018 7047     		bx	lr
+  72              		.cfi_endproc
+  73              	.LFE358:
+  75              		.section	.text.list_put,"ax",%progbits
+  76              		.align	1
+  77              		.global	list_put
+  78              		.syntax unified
+  79              		.thumb
+  80              		.thumb_func
+  82              	list_put:
+  83              	.LVL5:
+  84              	.LFB359:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 3
+
+
+  33:componen/cdnet/utils/cd_list.c **** 
+  34:componen/cdnet/utils/cd_list.c **** // append item at end
+  35:componen/cdnet/utils/cd_list.c **** void list_put(list_head_t *head, list_node_t *node)
+  36:componen/cdnet/utils/cd_list.c **** {
+  85              		.loc 1 36 1 is_stmt 1 view -0
+  86              		.cfi_startproc
+  87              		@ args = 0, pretend = 0, frame = 0
+  88              		@ frame_needed = 0, uses_anonymous_args = 0
+  89              		@ link register save eliminated.
+  37:componen/cdnet/utils/cd_list.c ****     if (head->len++)
+  90              		.loc 1 37 5 view .LVU20
+  91              		.loc 1 37 13 is_stmt 0 view .LVU21
+  92 0000 8368     		ldr	r3, [r0, #8]
+  93              		.loc 1 37 18 view .LVU22
+  94 0002 5A1C     		adds	r2, r3, #1
+  95 0004 8260     		str	r2, [r0, #8]
+  96              		.loc 1 37 8 view .LVU23
+  97 0006 2BB1     		cbz	r3, .L5
+  38:componen/cdnet/utils/cd_list.c ****         head->last->next = node;
+  98              		.loc 1 38 9 is_stmt 1 view .LVU24
+  99              		.loc 1 38 13 is_stmt 0 view .LVU25
+ 100 0008 4368     		ldr	r3, [r0, #4]
+ 101              		.loc 1 38 26 view .LVU26
+ 102 000a 1960     		str	r1, [r3]
+ 103              	.L6:
+  39:componen/cdnet/utils/cd_list.c ****     else
+  40:componen/cdnet/utils/cd_list.c ****         head->first = node;
+  41:componen/cdnet/utils/cd_list.c ****     head->last = node;
+ 104              		.loc 1 41 5 is_stmt 1 view .LVU27
+ 105              		.loc 1 41 16 is_stmt 0 view .LVU28
+ 106 000c 4160     		str	r1, [r0, #4]
+  42:componen/cdnet/utils/cd_list.c ****     node->next = NULL;
+ 107              		.loc 1 42 5 is_stmt 1 view .LVU29
+ 108              		.loc 1 42 16 is_stmt 0 view .LVU30
+ 109 000e 0023     		movs	r3, #0
+ 110 0010 0B60     		str	r3, [r1]
+  43:componen/cdnet/utils/cd_list.c **** #ifdef CD_LIST_DEBUG
+  44:componen/cdnet/utils/cd_list.c ****     list_check(head);
+  45:componen/cdnet/utils/cd_list.c **** #endif
+  46:componen/cdnet/utils/cd_list.c **** }
+ 111              		.loc 1 46 1 view .LVU31
+ 112 0012 7047     		bx	lr
+ 113              	.L5:
+  40:componen/cdnet/utils/cd_list.c ****     head->last = node;
+ 114              		.loc 1 40 9 is_stmt 1 view .LVU32
+  40:componen/cdnet/utils/cd_list.c ****     head->last = node;
+ 115              		.loc 1 40 21 is_stmt 0 view .LVU33
+ 116 0014 0160     		str	r1, [r0]
+ 117 0016 F9E7     		b	.L6
+ 118              		.cfi_endproc
+ 119              	.LFE359:
+ 121              		.section	.text.list_get_last,"ax",%progbits
+ 122              		.align	1
+ 123              		.global	list_get_last
+ 124              		.syntax unified
+ 125              		.thumb
+ 126              		.thumb_func
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 4
+
+
+ 128              	list_get_last:
+ 129              	.LVL6:
+ 130              	.LFB360:
+  47:componen/cdnet/utils/cd_list.c **** 
+  48:componen/cdnet/utils/cd_list.c **** list_node_t *list_get_last(list_head_t *head)
+  49:componen/cdnet/utils/cd_list.c **** {
+ 131              		.loc 1 49 1 is_stmt 1 view -0
+ 132              		.cfi_startproc
+ 133              		@ args = 0, pretend = 0, frame = 0
+ 134              		@ frame_needed = 0, uses_anonymous_args = 0
+ 135              		@ link register save eliminated.
+ 136              		.loc 1 49 1 is_stmt 0 view .LVU35
+ 137 0000 0146     		mov	r1, r0
+  50:componen/cdnet/utils/cd_list.c ****     list_node_t *pre = NULL;
+ 138              		.loc 1 50 5 is_stmt 1 view .LVU36
+ 139              	.LVL7:
+  51:componen/cdnet/utils/cd_list.c ****     list_node_t *node = head->first;
+ 140              		.loc 1 51 5 view .LVU37
+ 141              		.loc 1 51 18 is_stmt 0 view .LVU38
+ 142 0002 0368     		ldr	r3, [r0]
+ 143              	.LVL8:
+  52:componen/cdnet/utils/cd_list.c **** 
+  53:componen/cdnet/utils/cd_list.c ****     if (!node)
+ 144              		.loc 1 53 5 is_stmt 1 view .LVU39
+ 145              		.loc 1 53 8 is_stmt 0 view .LVU40
+ 146 0004 8BB1     		cbz	r3, .L12
+  50:componen/cdnet/utils/cd_list.c ****     list_node_t *node = head->first;
+ 147              		.loc 1 50 18 view .LVU41
+ 148 0006 0022     		movs	r2, #0
+ 149 0008 00E0     		b	.L9
+ 150              	.LVL9:
+ 151              	.L13:
+  54:componen/cdnet/utils/cd_list.c ****         return NULL;
+  55:componen/cdnet/utils/cd_list.c **** 
+  56:componen/cdnet/utils/cd_list.c ****     while (node->next) {
+  57:componen/cdnet/utils/cd_list.c ****         pre = node;
+ 152              		.loc 1 57 13 view .LVU42
+ 153 000a 0246     		mov	r2, r0
+ 154              	.LVL10:
+ 155              	.L9:
+  56:componen/cdnet/utils/cd_list.c ****         pre = node;
+ 156              		.loc 1 56 12 is_stmt 1 view .LVU43
+ 157 000c 1846     		mov	r0, r3
+  56:componen/cdnet/utils/cd_list.c ****         pre = node;
+ 158              		.loc 1 56 16 is_stmt 0 view .LVU44
+ 159 000e 1B68     		ldr	r3, [r3]
+ 160              	.LVL11:
+  56:componen/cdnet/utils/cd_list.c ****         pre = node;
+ 161              		.loc 1 56 12 view .LVU45
+ 162 0010 002B     		cmp	r3, #0
+ 163 0012 FAD1     		bne	.L13
+  58:componen/cdnet/utils/cd_list.c ****         node = node->next;
+  59:componen/cdnet/utils/cd_list.c ****     }
+  60:componen/cdnet/utils/cd_list.c **** 
+  61:componen/cdnet/utils/cd_list.c ****     if (pre) {
+ 164              		.loc 1 61 5 is_stmt 1 view .LVU46
+ 165              		.loc 1 61 8 is_stmt 0 view .LVU47
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 5
+
+
+ 166 0014 2AB1     		cbz	r2, .L10
+  62:componen/cdnet/utils/cd_list.c ****         pre->next = NULL;
+ 167              		.loc 1 62 9 is_stmt 1 view .LVU48
+ 168              		.loc 1 62 19 is_stmt 0 view .LVU49
+ 169 0016 1360     		str	r3, [r2]
+  63:componen/cdnet/utils/cd_list.c ****         head->last = pre;
+ 170              		.loc 1 63 9 is_stmt 1 view .LVU50
+ 171              		.loc 1 63 20 is_stmt 0 view .LVU51
+ 172 0018 4A60     		str	r2, [r1, #4]
+ 173              	.L11:
+  64:componen/cdnet/utils/cd_list.c ****     } else {
+  65:componen/cdnet/utils/cd_list.c ****         head->first = head->last = NULL;
+  66:componen/cdnet/utils/cd_list.c ****     }
+  67:componen/cdnet/utils/cd_list.c ****     head->len--;
+ 174              		.loc 1 67 5 is_stmt 1 view .LVU52
+ 175              		.loc 1 67 9 is_stmt 0 view .LVU53
+ 176 001a 8B68     		ldr	r3, [r1, #8]
+ 177              		.loc 1 67 14 view .LVU54
+ 178 001c 013B     		subs	r3, r3, #1
+ 179 001e 8B60     		str	r3, [r1, #8]
+  68:componen/cdnet/utils/cd_list.c **** 
+  69:componen/cdnet/utils/cd_list.c **** #ifdef CD_LIST_DEBUG
+  70:componen/cdnet/utils/cd_list.c ****     list_check(head);
+  71:componen/cdnet/utils/cd_list.c **** #endif
+  72:componen/cdnet/utils/cd_list.c ****     return node;
+ 180              		.loc 1 72 5 is_stmt 1 view .LVU55
+ 181              		.loc 1 72 12 is_stmt 0 view .LVU56
+ 182 0020 7047     		bx	lr
+ 183              	.L10:
+  65:componen/cdnet/utils/cd_list.c ****     }
+ 184              		.loc 1 65 9 is_stmt 1 view .LVU57
+  65:componen/cdnet/utils/cd_list.c ****     }
+ 185              		.loc 1 65 34 is_stmt 0 view .LVU58
+ 186 0022 0023     		movs	r3, #0
+ 187 0024 4B60     		str	r3, [r1, #4]
+  65:componen/cdnet/utils/cd_list.c ****     }
+ 188              		.loc 1 65 21 view .LVU59
+ 189 0026 0B60     		str	r3, [r1]
+ 190 0028 F7E7     		b	.L11
+ 191              	.LVL12:
+ 192              	.L12:
+  54:componen/cdnet/utils/cd_list.c **** 
+ 193              		.loc 1 54 16 view .LVU60
+ 194 002a 1846     		mov	r0, r3
+ 195              	.LVL13:
+  73:componen/cdnet/utils/cd_list.c **** }
+ 196              		.loc 1 73 1 view .LVU61
+ 197 002c 7047     		bx	lr
+ 198              		.cfi_endproc
+ 199              	.LFE360:
+ 201              		.section	.text.list_put_begin,"ax",%progbits
+ 202              		.align	1
+ 203              		.global	list_put_begin
+ 204              		.syntax unified
+ 205              		.thumb
+ 206              		.thumb_func
+ 208              	list_put_begin:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 6
+
+
+ 209              	.LVL14:
+ 210              	.LFB361:
+  74:componen/cdnet/utils/cd_list.c **** 
+  75:componen/cdnet/utils/cd_list.c **** void list_put_begin(list_head_t *head, list_node_t *node)
+  76:componen/cdnet/utils/cd_list.c **** {
+ 211              		.loc 1 76 1 is_stmt 1 view -0
+ 212              		.cfi_startproc
+ 213              		@ args = 0, pretend = 0, frame = 0
+ 214              		@ frame_needed = 0, uses_anonymous_args = 0
+ 215              		@ link register save eliminated.
+  77:componen/cdnet/utils/cd_list.c ****     node->next = head->first;
+ 216              		.loc 1 77 5 view .LVU63
+ 217              		.loc 1 77 22 is_stmt 0 view .LVU64
+ 218 0000 0368     		ldr	r3, [r0]
+ 219              		.loc 1 77 16 view .LVU65
+ 220 0002 0B60     		str	r3, [r1]
+  78:componen/cdnet/utils/cd_list.c ****     head->first = node;
+ 221              		.loc 1 78 5 is_stmt 1 view .LVU66
+ 222              		.loc 1 78 17 is_stmt 0 view .LVU67
+ 223 0004 0160     		str	r1, [r0]
+  79:componen/cdnet/utils/cd_list.c ****     if (!head->len++)
+ 224              		.loc 1 79 5 is_stmt 1 view .LVU68
+ 225              		.loc 1 79 14 is_stmt 0 view .LVU69
+ 226 0006 8368     		ldr	r3, [r0, #8]
+ 227              		.loc 1 79 19 view .LVU70
+ 228 0008 5A1C     		adds	r2, r3, #1
+ 229 000a 8260     		str	r2, [r0, #8]
+ 230              		.loc 1 79 8 view .LVU71
+ 231 000c 03B9     		cbnz	r3, .L14
+  80:componen/cdnet/utils/cd_list.c ****         head->last = node;
+ 232              		.loc 1 80 9 is_stmt 1 view .LVU72
+ 233              		.loc 1 80 20 is_stmt 0 view .LVU73
+ 234 000e 4160     		str	r1, [r0, #4]
+ 235              	.L14:
+  81:componen/cdnet/utils/cd_list.c **** #ifdef CD_LIST_DEBUG
+  82:componen/cdnet/utils/cd_list.c ****     list_check(head);
+  83:componen/cdnet/utils/cd_list.c **** #endif
+  84:componen/cdnet/utils/cd_list.c **** }
+ 236              		.loc 1 84 1 view .LVU74
+ 237 0010 7047     		bx	lr
+ 238              		.cfi_endproc
+ 239              	.LFE361:
+ 241              		.section	.text.list_pick,"ax",%progbits
+ 242              		.align	1
+ 243              		.global	list_pick
+ 244              		.syntax unified
+ 245              		.thumb
+ 246              		.thumb_func
+ 248              	list_pick:
+ 249              	.LVL15:
+ 250              	.LFB362:
+  85:componen/cdnet/utils/cd_list.c **** 
+  86:componen/cdnet/utils/cd_list.c **** void list_pick(list_head_t *head, list_node_t *pre, list_node_t *node)
+  87:componen/cdnet/utils/cd_list.c **** {
+ 251              		.loc 1 87 1 is_stmt 1 view -0
+ 252              		.cfi_startproc
+ 253              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 7
+
+
+ 254              		@ frame_needed = 0, uses_anonymous_args = 0
+ 255              		@ link register save eliminated.
+  88:componen/cdnet/utils/cd_list.c ****     if (pre)
+ 256              		.loc 1 88 5 view .LVU76
+ 257              		.loc 1 88 8 is_stmt 0 view .LVU77
+ 258 0000 39B1     		cbz	r1, .L17
+  89:componen/cdnet/utils/cd_list.c ****         pre->next = node->next;
+ 259              		.loc 1 89 9 is_stmt 1 view .LVU78
+ 260              		.loc 1 89 25 is_stmt 0 view .LVU79
+ 261 0002 1268     		ldr	r2, [r2]
+ 262              	.LVL16:
+ 263              		.loc 1 89 19 view .LVU80
+ 264 0004 0A60     		str	r2, [r1]
+ 265              	.L18:
+  90:componen/cdnet/utils/cd_list.c ****     else
+  91:componen/cdnet/utils/cd_list.c ****         head->first = node->next;
+  92:componen/cdnet/utils/cd_list.c ****     if (--head->len == 0)
+ 266              		.loc 1 92 5 is_stmt 1 view .LVU81
+ 267              		.loc 1 92 15 is_stmt 0 view .LVU82
+ 268 0006 8368     		ldr	r3, [r0, #8]
+ 269              		.loc 1 92 9 view .LVU83
+ 270 0008 013B     		subs	r3, r3, #1
+ 271              		.loc 1 92 8 view .LVU84
+ 272 000a 8360     		str	r3, [r0, #8]
+ 273 000c 03B9     		cbnz	r3, .L16
+  93:componen/cdnet/utils/cd_list.c ****         head->last = NULL;
+ 274              		.loc 1 93 9 is_stmt 1 view .LVU85
+ 275              		.loc 1 93 20 is_stmt 0 view .LVU86
+ 276 000e 4360     		str	r3, [r0, #4]
+ 277              	.L16:
+  94:componen/cdnet/utils/cd_list.c **** #ifdef CD_LIST_DEBUG
+  95:componen/cdnet/utils/cd_list.c ****     list_check(head);
+  96:componen/cdnet/utils/cd_list.c **** #endif
+  97:componen/cdnet/utils/cd_list.c **** }
+ 278              		.loc 1 97 1 view .LVU87
+ 279 0010 7047     		bx	lr
+ 280              	.LVL17:
+ 281              	.L17:
+  91:componen/cdnet/utils/cd_list.c ****     if (--head->len == 0)
+ 282              		.loc 1 91 9 is_stmt 1 view .LVU88
+  91:componen/cdnet/utils/cd_list.c ****     if (--head->len == 0)
+ 283              		.loc 1 91 27 is_stmt 0 view .LVU89
+ 284 0012 1368     		ldr	r3, [r2]
+  91:componen/cdnet/utils/cd_list.c ****     if (--head->len == 0)
+ 285              		.loc 1 91 21 view .LVU90
+ 286 0014 0360     		str	r3, [r0]
+ 287 0016 F6E7     		b	.L18
+ 288              		.cfi_endproc
+ 289              	.LFE362:
+ 291              		.section	.text.list_move_begin,"ax",%progbits
+ 292              		.align	1
+ 293              		.global	list_move_begin
+ 294              		.syntax unified
+ 295              		.thumb
+ 296              		.thumb_func
+ 298              	list_move_begin:
+ 299              	.LVL18:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 8
+
+
+ 300              	.LFB363:
+  98:componen/cdnet/utils/cd_list.c **** 
+  99:componen/cdnet/utils/cd_list.c **** void list_move_begin(list_head_t *head, list_node_t *pre, list_node_t *node)
+ 100:componen/cdnet/utils/cd_list.c **** {
+ 301              		.loc 1 100 1 is_stmt 1 view -0
+ 302              		.cfi_startproc
+ 303              		@ args = 0, pretend = 0, frame = 0
+ 304              		@ frame_needed = 0, uses_anonymous_args = 0
+ 305              		@ link register save eliminated.
+ 101:componen/cdnet/utils/cd_list.c ****     if (!pre)
+ 306              		.loc 1 101 5 view .LVU92
+ 307              		.loc 1 101 8 is_stmt 0 view .LVU93
+ 308 0000 0B46     		mov	r3, r1
+ 309 0002 39B1     		cbz	r1, .L20
+ 102:componen/cdnet/utils/cd_list.c ****         return;
+ 103:componen/cdnet/utils/cd_list.c **** 
+ 104:componen/cdnet/utils/cd_list.c ****     pre->next = node->next;
+ 310              		.loc 1 104 5 is_stmt 1 view .LVU94
+ 311              		.loc 1 104 21 is_stmt 0 view .LVU95
+ 312 0004 1168     		ldr	r1, [r2]
+ 313              	.LVL19:
+ 314              		.loc 1 104 15 view .LVU96
+ 315 0006 1960     		str	r1, [r3]
+ 105:componen/cdnet/utils/cd_list.c ****     node->next = head->first;
+ 316              		.loc 1 105 5 is_stmt 1 view .LVU97
+ 317              		.loc 1 105 22 is_stmt 0 view .LVU98
+ 318 0008 0168     		ldr	r1, [r0]
+ 319              		.loc 1 105 16 view .LVU99
+ 320 000a 1160     		str	r1, [r2]
+ 106:componen/cdnet/utils/cd_list.c ****     head->first = node;
+ 321              		.loc 1 106 5 is_stmt 1 view .LVU100
+ 322              		.loc 1 106 17 is_stmt 0 view .LVU101
+ 323 000c 0260     		str	r2, [r0]
+ 107:componen/cdnet/utils/cd_list.c **** 
+ 108:componen/cdnet/utils/cd_list.c ****     if (head->last == node)
+ 324              		.loc 1 108 5 is_stmt 1 view .LVU102
+ 325              		.loc 1 108 13 is_stmt 0 view .LVU103
+ 326 000e 4168     		ldr	r1, [r0, #4]
+ 327              		.loc 1 108 8 view .LVU104
+ 328 0010 9142     		cmp	r1, r2
+ 329 0012 00D0     		beq	.L22
+ 330              	.L20:
+ 109:componen/cdnet/utils/cd_list.c ****         head->last = pre;
+ 110:componen/cdnet/utils/cd_list.c **** #ifdef CD_LIST_DEBUG
+ 111:componen/cdnet/utils/cd_list.c ****     list_check(head);
+ 112:componen/cdnet/utils/cd_list.c **** #endif
+ 113:componen/cdnet/utils/cd_list.c **** }
+ 331              		.loc 1 113 1 view .LVU105
+ 332 0014 7047     		bx	lr
+ 333              	.L22:
+ 109:componen/cdnet/utils/cd_list.c ****         head->last = pre;
+ 334              		.loc 1 109 9 is_stmt 1 view .LVU106
+ 109:componen/cdnet/utils/cd_list.c ****         head->last = pre;
+ 335              		.loc 1 109 20 is_stmt 0 view .LVU107
+ 336 0016 4360     		str	r3, [r0, #4]
+ 337 0018 FCE7     		b	.L20
+ 338              		.cfi_endproc
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 9
+
+
+ 339              	.LFE363:
+ 341              		.text
+ 342              	.Letext0:
+ 343              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 344              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 345              		.file 4 "componen/cdnet/utils/cd_list.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 cd_list.c
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:21     .text.list_get:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:27     .text.list_get:00000000 list_get
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:76     .text.list_put:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:82     .text.list_put:00000000 list_put
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:122    .text.list_get_last:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:128    .text.list_get_last:00000000 list_get_last
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:202    .text.list_put_begin:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:208    .text.list_put_begin:00000000 list_put_begin
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:242    .text.list_pick:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:248    .text.list_pick:00000000 list_pick
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:292    .text.list_move_begin:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\ccBtPkHL.s:298    .text.list_move_begin:00000000 list_move_begin
+
+NO UNDEFINED SYMBOLS

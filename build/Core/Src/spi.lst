@@ -1,0 +1,1649 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"spi.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/spi.c"
+  20              		.section	.text.MX_SPI1_Init,"ax",%progbits
+  21              		.align	1
+  22              		.global	MX_SPI1_Init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	MX_SPI1_Init:
+  28              	.LFB329:
+   1:Core/Src/spi.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/spi.c **** /**
+   3:Core/Src/spi.c ****   ******************************************************************************
+   4:Core/Src/spi.c ****   * @file    spi.c
+   5:Core/Src/spi.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/spi.c ****   *          of the SPI instances.
+   7:Core/Src/spi.c ****   ******************************************************************************
+   8:Core/Src/spi.c ****   * @attention
+   9:Core/Src/spi.c ****   *
+  10:Core/Src/spi.c ****   * Copyright (c) 2026 STMicroelectronics.
+  11:Core/Src/spi.c ****   * All rights reserved.
+  12:Core/Src/spi.c ****   *
+  13:Core/Src/spi.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/spi.c ****   * in the root directory of this software component.
+  15:Core/Src/spi.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/spi.c ****   *
+  17:Core/Src/spi.c ****   ******************************************************************************
+  18:Core/Src/spi.c ****   */
+  19:Core/Src/spi.c **** /* USER CODE END Header */
+  20:Core/Src/spi.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/spi.c **** #include "spi.h"
+  22:Core/Src/spi.c **** 
+  23:Core/Src/spi.c **** /* USER CODE BEGIN 0 */
+  24:Core/Src/spi.c **** 
+  25:Core/Src/spi.c **** /* USER CODE END 0 */
+  26:Core/Src/spi.c **** 
+  27:Core/Src/spi.c **** SPI_HandleTypeDef hspi1;
+  28:Core/Src/spi.c **** SPI_HandleTypeDef hspi2;
+  29:Core/Src/spi.c **** SPI_HandleTypeDef hspi3;
+  30:Core/Src/spi.c **** DMA_HandleTypeDef hdma_spi1_rx;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 2
+
+
+  31:Core/Src/spi.c **** DMA_HandleTypeDef hdma_spi1_tx;
+  32:Core/Src/spi.c **** DMA_HandleTypeDef hdma_spi2_rx;
+  33:Core/Src/spi.c **** DMA_HandleTypeDef hdma_spi2_tx;
+  34:Core/Src/spi.c **** 
+  35:Core/Src/spi.c **** /* SPI1 init function */
+  36:Core/Src/spi.c **** void MX_SPI1_Init(void)
+  37:Core/Src/spi.c **** {
+  29              		.loc 1 37 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+  38:Core/Src/spi.c **** 
+  39:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_Init 0 */
+  40:Core/Src/spi.c **** 
+  41:Core/Src/spi.c ****   /* USER CODE END SPI1_Init 0 */
+  42:Core/Src/spi.c **** 
+  43:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_Init 1 */
+  44:Core/Src/spi.c **** 
+  45:Core/Src/spi.c ****   /* USER CODE END SPI1_Init 1 */
+  46:Core/Src/spi.c ****   hspi1.Instance = SPI1;
+  38              		.loc 1 46 3 view .LVU1
+  39              		.loc 1 46 18 is_stmt 0 view .LVU2
+  40 0002 1048     		ldr	r0, .L5
+  41 0004 104B     		ldr	r3, .L5+4
+  42 0006 0360     		str	r3, [r0]
+  47:Core/Src/spi.c ****   hspi1.Init.Mode = SPI_MODE_MASTER;
+  43              		.loc 1 47 3 is_stmt 1 view .LVU3
+  44              		.loc 1 47 19 is_stmt 0 view .LVU4
+  45 0008 4FF48273 		mov	r3, #260
+  46 000c 4360     		str	r3, [r0, #4]
+  48:Core/Src/spi.c ****   hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+  47              		.loc 1 48 3 is_stmt 1 view .LVU5
+  48              		.loc 1 48 24 is_stmt 0 view .LVU6
+  49 000e 0023     		movs	r3, #0
+  50 0010 8360     		str	r3, [r0, #8]
+  49:Core/Src/spi.c ****   hspi1.Init.DataSize = SPI_DATASIZE_16BIT;
+  51              		.loc 1 49 3 is_stmt 1 view .LVU7
+  52              		.loc 1 49 23 is_stmt 0 view .LVU8
+  53 0012 4FF47062 		mov	r2, #3840
+  54 0016 C260     		str	r2, [r0, #12]
+  50:Core/Src/spi.c ****   hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+  55              		.loc 1 50 3 is_stmt 1 view .LVU9
+  56              		.loc 1 50 26 is_stmt 0 view .LVU10
+  57 0018 0361     		str	r3, [r0, #16]
+  51:Core/Src/spi.c ****   hspi1.Init.CLKPhase = SPI_PHASE_2EDGE;
+  58              		.loc 1 51 3 is_stmt 1 view .LVU11
+  59              		.loc 1 51 23 is_stmt 0 view .LVU12
+  60 001a 0122     		movs	r2, #1
+  61 001c 4261     		str	r2, [r0, #20]
+  52:Core/Src/spi.c ****   hspi1.Init.NSS = SPI_NSS_SOFT;
+  62              		.loc 1 52 3 is_stmt 1 view .LVU13
+  63              		.loc 1 52 18 is_stmt 0 view .LVU14
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 3
+
+
+  64 001e 4FF40072 		mov	r2, #512
+  65 0022 8261     		str	r2, [r0, #24]
+  53:Core/Src/spi.c ****   hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
+  66              		.loc 1 53 3 is_stmt 1 view .LVU15
+  67              		.loc 1 53 32 is_stmt 0 view .LVU16
+  68 0024 1822     		movs	r2, #24
+  69 0026 C261     		str	r2, [r0, #28]
+  54:Core/Src/spi.c ****   hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  70              		.loc 1 54 3 is_stmt 1 view .LVU17
+  71              		.loc 1 54 23 is_stmt 0 view .LVU18
+  72 0028 0362     		str	r3, [r0, #32]
+  55:Core/Src/spi.c ****   hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
+  73              		.loc 1 55 3 is_stmt 1 view .LVU19
+  74              		.loc 1 55 21 is_stmt 0 view .LVU20
+  75 002a 4362     		str	r3, [r0, #36]
+  56:Core/Src/spi.c ****   hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  76              		.loc 1 56 3 is_stmt 1 view .LVU21
+  77              		.loc 1 56 29 is_stmt 0 view .LVU22
+  78 002c 8362     		str	r3, [r0, #40]
+  57:Core/Src/spi.c ****   hspi1.Init.CRCPolynomial = 7;
+  79              		.loc 1 57 3 is_stmt 1 view .LVU23
+  80              		.loc 1 57 28 is_stmt 0 view .LVU24
+  81 002e 0722     		movs	r2, #7
+  82 0030 C262     		str	r2, [r0, #44]
+  58:Core/Src/spi.c ****   hspi1.Init.CRCLength = SPI_CRC_LENGTH_DATASIZE;
+  83              		.loc 1 58 3 is_stmt 1 view .LVU25
+  84              		.loc 1 58 24 is_stmt 0 view .LVU26
+  85 0032 0363     		str	r3, [r0, #48]
+  59:Core/Src/spi.c ****   hspi1.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
+  86              		.loc 1 59 3 is_stmt 1 view .LVU27
+  87              		.loc 1 59 23 is_stmt 0 view .LVU28
+  88 0034 4363     		str	r3, [r0, #52]
+  60:Core/Src/spi.c ****   if (HAL_SPI_Init(&hspi1) != HAL_OK)
+  89              		.loc 1 60 3 is_stmt 1 view .LVU29
+  90              		.loc 1 60 7 is_stmt 0 view .LVU30
+  91 0036 FFF7FEFF 		bl	HAL_SPI_Init
+  92              	.LVL0:
+  93              		.loc 1 60 6 discriminator 1 view .LVU31
+  94 003a 00B9     		cbnz	r0, .L4
+  95              	.L1:
+  61:Core/Src/spi.c ****   {
+  62:Core/Src/spi.c ****     Error_Handler();
+  63:Core/Src/spi.c ****   }
+  64:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_Init 2 */
+  65:Core/Src/spi.c **** 
+  66:Core/Src/spi.c ****   /* USER CODE END SPI1_Init 2 */
+  67:Core/Src/spi.c **** 
+  68:Core/Src/spi.c **** }
+  96              		.loc 1 68 1 view .LVU32
+  97 003c 08BD     		pop	{r3, pc}
+  98              	.L4:
+  62:Core/Src/spi.c ****   }
+  99              		.loc 1 62 5 is_stmt 1 view .LVU33
+ 100 003e FFF7FEFF 		bl	Error_Handler
+ 101              	.LVL1:
+ 102              		.loc 1 68 1 is_stmt 0 view .LVU34
+ 103 0042 FBE7     		b	.L1
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 4
+
+
+ 104              	.L6:
+ 105              		.align	2
+ 106              	.L5:
+ 107 0044 00000000 		.word	hspi1
+ 108 0048 00300140 		.word	1073819648
+ 109              		.cfi_endproc
+ 110              	.LFE329:
+ 112              		.section	.text.MX_SPI2_Init,"ax",%progbits
+ 113              		.align	1
+ 114              		.global	MX_SPI2_Init
+ 115              		.syntax unified
+ 116              		.thumb
+ 117              		.thumb_func
+ 119              	MX_SPI2_Init:
+ 120              	.LFB330:
+  69:Core/Src/spi.c **** /* SPI2 init function */
+  70:Core/Src/spi.c **** void MX_SPI2_Init(void)
+  71:Core/Src/spi.c **** {
+ 121              		.loc 1 71 1 is_stmt 1 view -0
+ 122              		.cfi_startproc
+ 123              		@ args = 0, pretend = 0, frame = 0
+ 124              		@ frame_needed = 0, uses_anonymous_args = 0
+ 125 0000 08B5     		push	{r3, lr}
+ 126              	.LCFI1:
+ 127              		.cfi_def_cfa_offset 8
+ 128              		.cfi_offset 3, -8
+ 129              		.cfi_offset 14, -4
+  72:Core/Src/spi.c **** 
+  73:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_Init 0 */
+  74:Core/Src/spi.c **** 
+  75:Core/Src/spi.c ****   /* USER CODE END SPI2_Init 0 */
+  76:Core/Src/spi.c **** 
+  77:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_Init 1 */
+  78:Core/Src/spi.c **** 
+  79:Core/Src/spi.c ****   /* USER CODE END SPI2_Init 1 */
+  80:Core/Src/spi.c ****   hspi2.Instance = SPI2;
+ 130              		.loc 1 80 3 view .LVU36
+ 131              		.loc 1 80 18 is_stmt 0 view .LVU37
+ 132 0002 1048     		ldr	r0, .L11
+ 133 0004 104B     		ldr	r3, .L11+4
+ 134 0006 0360     		str	r3, [r0]
+  81:Core/Src/spi.c ****   hspi2.Init.Mode = SPI_MODE_MASTER;
+ 135              		.loc 1 81 3 is_stmt 1 view .LVU38
+ 136              		.loc 1 81 19 is_stmt 0 view .LVU39
+ 137 0008 4FF48273 		mov	r3, #260
+ 138 000c 4360     		str	r3, [r0, #4]
+  82:Core/Src/spi.c ****   hspi2.Init.Direction = SPI_DIRECTION_2LINES;
+ 139              		.loc 1 82 3 is_stmt 1 view .LVU40
+ 140              		.loc 1 82 24 is_stmt 0 view .LVU41
+ 141 000e 0023     		movs	r3, #0
+ 142 0010 8360     		str	r3, [r0, #8]
+  83:Core/Src/spi.c ****   hspi2.Init.DataSize = SPI_DATASIZE_8BIT;
+ 143              		.loc 1 83 3 is_stmt 1 view .LVU42
+ 144              		.loc 1 83 23 is_stmt 0 view .LVU43
+ 145 0012 4FF4E062 		mov	r2, #1792
+ 146 0016 C260     		str	r2, [r0, #12]
+  84:Core/Src/spi.c ****   hspi2.Init.CLKPolarity = SPI_POLARITY_LOW;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 5
+
+
+ 147              		.loc 1 84 3 is_stmt 1 view .LVU44
+ 148              		.loc 1 84 26 is_stmt 0 view .LVU45
+ 149 0018 0361     		str	r3, [r0, #16]
+  85:Core/Src/spi.c ****   hspi2.Init.CLKPhase = SPI_PHASE_1EDGE;
+ 150              		.loc 1 85 3 is_stmt 1 view .LVU46
+ 151              		.loc 1 85 23 is_stmt 0 view .LVU47
+ 152 001a 4361     		str	r3, [r0, #20]
+  86:Core/Src/spi.c ****   hspi2.Init.NSS = SPI_NSS_SOFT;
+ 153              		.loc 1 86 3 is_stmt 1 view .LVU48
+ 154              		.loc 1 86 18 is_stmt 0 view .LVU49
+ 155 001c 4FF40072 		mov	r2, #512
+ 156 0020 8261     		str	r2, [r0, #24]
+  87:Core/Src/spi.c ****   hspi2.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
+ 157              		.loc 1 87 3 is_stmt 1 view .LVU50
+ 158              		.loc 1 87 32 is_stmt 0 view .LVU51
+ 159 0022 1022     		movs	r2, #16
+ 160 0024 C261     		str	r2, [r0, #28]
+  88:Core/Src/spi.c ****   hspi2.Init.FirstBit = SPI_FIRSTBIT_MSB;
+ 161              		.loc 1 88 3 is_stmt 1 view .LVU52
+ 162              		.loc 1 88 23 is_stmt 0 view .LVU53
+ 163 0026 0362     		str	r3, [r0, #32]
+  89:Core/Src/spi.c ****   hspi2.Init.TIMode = SPI_TIMODE_DISABLE;
+ 164              		.loc 1 89 3 is_stmt 1 view .LVU54
+ 165              		.loc 1 89 21 is_stmt 0 view .LVU55
+ 166 0028 4362     		str	r3, [r0, #36]
+  90:Core/Src/spi.c ****   hspi2.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+ 167              		.loc 1 90 3 is_stmt 1 view .LVU56
+ 168              		.loc 1 90 29 is_stmt 0 view .LVU57
+ 169 002a 8362     		str	r3, [r0, #40]
+  91:Core/Src/spi.c ****   hspi2.Init.CRCPolynomial = 7;
+ 170              		.loc 1 91 3 is_stmt 1 view .LVU58
+ 171              		.loc 1 91 28 is_stmt 0 view .LVU59
+ 172 002c 0722     		movs	r2, #7
+ 173 002e C262     		str	r2, [r0, #44]
+  92:Core/Src/spi.c ****   hspi2.Init.CRCLength = SPI_CRC_LENGTH_DATASIZE;
+ 174              		.loc 1 92 3 is_stmt 1 view .LVU60
+ 175              		.loc 1 92 24 is_stmt 0 view .LVU61
+ 176 0030 0363     		str	r3, [r0, #48]
+  93:Core/Src/spi.c ****   hspi2.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;
+ 177              		.loc 1 93 3 is_stmt 1 view .LVU62
+ 178              		.loc 1 93 23 is_stmt 0 view .LVU63
+ 179 0032 0823     		movs	r3, #8
+ 180 0034 4363     		str	r3, [r0, #52]
+  94:Core/Src/spi.c ****   if (HAL_SPI_Init(&hspi2) != HAL_OK)
+ 181              		.loc 1 94 3 is_stmt 1 view .LVU64
+ 182              		.loc 1 94 7 is_stmt 0 view .LVU65
+ 183 0036 FFF7FEFF 		bl	HAL_SPI_Init
+ 184              	.LVL2:
+ 185              		.loc 1 94 6 discriminator 1 view .LVU66
+ 186 003a 00B9     		cbnz	r0, .L10
+ 187              	.L7:
+  95:Core/Src/spi.c ****   {
+  96:Core/Src/spi.c ****     Error_Handler();
+  97:Core/Src/spi.c ****   }
+  98:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_Init 2 */
+  99:Core/Src/spi.c **** 
+ 100:Core/Src/spi.c ****   /* USER CODE END SPI2_Init 2 */
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 6
+
+
+ 101:Core/Src/spi.c **** 
+ 102:Core/Src/spi.c **** }
+ 188              		.loc 1 102 1 view .LVU67
+ 189 003c 08BD     		pop	{r3, pc}
+ 190              	.L10:
+  96:Core/Src/spi.c ****   }
+ 191              		.loc 1 96 5 is_stmt 1 view .LVU68
+ 192 003e FFF7FEFF 		bl	Error_Handler
+ 193              	.LVL3:
+ 194              		.loc 1 102 1 is_stmt 0 view .LVU69
+ 195 0042 FBE7     		b	.L7
+ 196              	.L12:
+ 197              		.align	2
+ 198              	.L11:
+ 199 0044 00000000 		.word	hspi2
+ 200 0048 00380040 		.word	1073756160
+ 201              		.cfi_endproc
+ 202              	.LFE330:
+ 204              		.section	.text.MX_SPI3_Init,"ax",%progbits
+ 205              		.align	1
+ 206              		.global	MX_SPI3_Init
+ 207              		.syntax unified
+ 208              		.thumb
+ 209              		.thumb_func
+ 211              	MX_SPI3_Init:
+ 212              	.LFB331:
+ 103:Core/Src/spi.c **** /* SPI3 init function */
+ 104:Core/Src/spi.c **** void MX_SPI3_Init(void)
+ 105:Core/Src/spi.c **** {
+ 213              		.loc 1 105 1 is_stmt 1 view -0
+ 214              		.cfi_startproc
+ 215              		@ args = 0, pretend = 0, frame = 0
+ 216              		@ frame_needed = 0, uses_anonymous_args = 0
+ 217 0000 08B5     		push	{r3, lr}
+ 218              	.LCFI2:
+ 219              		.cfi_def_cfa_offset 8
+ 220              		.cfi_offset 3, -8
+ 221              		.cfi_offset 14, -4
+ 106:Core/Src/spi.c **** 
+ 107:Core/Src/spi.c ****   /* USER CODE BEGIN SPI3_Init 0 */
+ 108:Core/Src/spi.c **** 
+ 109:Core/Src/spi.c ****   /* USER CODE END SPI3_Init 0 */
+ 110:Core/Src/spi.c **** 
+ 111:Core/Src/spi.c ****   /* USER CODE BEGIN SPI3_Init 1 */
+ 112:Core/Src/spi.c **** 
+ 113:Core/Src/spi.c ****   /* USER CODE END SPI3_Init 1 */
+ 114:Core/Src/spi.c ****   hspi3.Instance = SPI3;
+ 222              		.loc 1 114 3 view .LVU71
+ 223              		.loc 1 114 18 is_stmt 0 view .LVU72
+ 224 0002 1048     		ldr	r0, .L17
+ 225 0004 104B     		ldr	r3, .L17+4
+ 226 0006 0360     		str	r3, [r0]
+ 115:Core/Src/spi.c ****   hspi3.Init.Mode = SPI_MODE_MASTER;
+ 227              		.loc 1 115 3 is_stmt 1 view .LVU73
+ 228              		.loc 1 115 19 is_stmt 0 view .LVU74
+ 229 0008 4FF48273 		mov	r3, #260
+ 230 000c 4360     		str	r3, [r0, #4]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 7
+
+
+ 116:Core/Src/spi.c ****   hspi3.Init.Direction = SPI_DIRECTION_2LINES;
+ 231              		.loc 1 116 3 is_stmt 1 view .LVU75
+ 232              		.loc 1 116 24 is_stmt 0 view .LVU76
+ 233 000e 0023     		movs	r3, #0
+ 234 0010 8360     		str	r3, [r0, #8]
+ 117:Core/Src/spi.c ****   hspi3.Init.DataSize = SPI_DATASIZE_16BIT;
+ 235              		.loc 1 117 3 is_stmt 1 view .LVU77
+ 236              		.loc 1 117 23 is_stmt 0 view .LVU78
+ 237 0012 4FF47062 		mov	r2, #3840
+ 238 0016 C260     		str	r2, [r0, #12]
+ 118:Core/Src/spi.c ****   hspi3.Init.CLKPolarity = SPI_POLARITY_LOW;
+ 239              		.loc 1 118 3 is_stmt 1 view .LVU79
+ 240              		.loc 1 118 26 is_stmt 0 view .LVU80
+ 241 0018 0361     		str	r3, [r0, #16]
+ 119:Core/Src/spi.c ****   hspi3.Init.CLKPhase = SPI_PHASE_2EDGE;
+ 242              		.loc 1 119 3 is_stmt 1 view .LVU81
+ 243              		.loc 1 119 23 is_stmt 0 view .LVU82
+ 244 001a 0122     		movs	r2, #1
+ 245 001c 4261     		str	r2, [r0, #20]
+ 120:Core/Src/spi.c ****   hspi3.Init.NSS = SPI_NSS_SOFT;
+ 246              		.loc 1 120 3 is_stmt 1 view .LVU83
+ 247              		.loc 1 120 18 is_stmt 0 view .LVU84
+ 248 001e 4FF40072 		mov	r2, #512
+ 249 0022 8261     		str	r2, [r0, #24]
+ 121:Core/Src/spi.c ****   hspi3.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_256;
+ 250              		.loc 1 121 3 is_stmt 1 view .LVU85
+ 251              		.loc 1 121 32 is_stmt 0 view .LVU86
+ 252 0024 3822     		movs	r2, #56
+ 253 0026 C261     		str	r2, [r0, #28]
+ 122:Core/Src/spi.c ****   hspi3.Init.FirstBit = SPI_FIRSTBIT_MSB;
+ 254              		.loc 1 122 3 is_stmt 1 view .LVU87
+ 255              		.loc 1 122 23 is_stmt 0 view .LVU88
+ 256 0028 0362     		str	r3, [r0, #32]
+ 123:Core/Src/spi.c ****   hspi3.Init.TIMode = SPI_TIMODE_DISABLE;
+ 257              		.loc 1 123 3 is_stmt 1 view .LVU89
+ 258              		.loc 1 123 21 is_stmt 0 view .LVU90
+ 259 002a 4362     		str	r3, [r0, #36]
+ 124:Core/Src/spi.c ****   hspi3.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+ 260              		.loc 1 124 3 is_stmt 1 view .LVU91
+ 261              		.loc 1 124 29 is_stmt 0 view .LVU92
+ 262 002c 8362     		str	r3, [r0, #40]
+ 125:Core/Src/spi.c ****   hspi3.Init.CRCPolynomial = 7;
+ 263              		.loc 1 125 3 is_stmt 1 view .LVU93
+ 264              		.loc 1 125 28 is_stmt 0 view .LVU94
+ 265 002e 0722     		movs	r2, #7
+ 266 0030 C262     		str	r2, [r0, #44]
+ 126:Core/Src/spi.c ****   hspi3.Init.CRCLength = SPI_CRC_LENGTH_DATASIZE;
+ 267              		.loc 1 126 3 is_stmt 1 view .LVU95
+ 268              		.loc 1 126 24 is_stmt 0 view .LVU96
+ 269 0032 0363     		str	r3, [r0, #48]
+ 127:Core/Src/spi.c ****   hspi3.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
+ 270              		.loc 1 127 3 is_stmt 1 view .LVU97
+ 271              		.loc 1 127 23 is_stmt 0 view .LVU98
+ 272 0034 4363     		str	r3, [r0, #52]
+ 128:Core/Src/spi.c ****   if (HAL_SPI_Init(&hspi3) != HAL_OK)
+ 273              		.loc 1 128 3 is_stmt 1 view .LVU99
+ 274              		.loc 1 128 7 is_stmt 0 view .LVU100
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 8
+
+
+ 275 0036 FFF7FEFF 		bl	HAL_SPI_Init
+ 276              	.LVL4:
+ 277              		.loc 1 128 6 discriminator 1 view .LVU101
+ 278 003a 00B9     		cbnz	r0, .L16
+ 279              	.L13:
+ 129:Core/Src/spi.c ****   {
+ 130:Core/Src/spi.c ****     Error_Handler();
+ 131:Core/Src/spi.c ****   }
+ 132:Core/Src/spi.c ****   /* USER CODE BEGIN SPI3_Init 2 */
+ 133:Core/Src/spi.c **** 
+ 134:Core/Src/spi.c ****   /* USER CODE END SPI3_Init 2 */
+ 135:Core/Src/spi.c **** 
+ 136:Core/Src/spi.c **** }
+ 280              		.loc 1 136 1 view .LVU102
+ 281 003c 08BD     		pop	{r3, pc}
+ 282              	.L16:
+ 130:Core/Src/spi.c ****   }
+ 283              		.loc 1 130 5 is_stmt 1 view .LVU103
+ 284 003e FFF7FEFF 		bl	Error_Handler
+ 285              	.LVL5:
+ 286              		.loc 1 136 1 is_stmt 0 view .LVU104
+ 287 0042 FBE7     		b	.L13
+ 288              	.L18:
+ 289              		.align	2
+ 290              	.L17:
+ 291 0044 00000000 		.word	hspi3
+ 292 0048 003C0040 		.word	1073757184
+ 293              		.cfi_endproc
+ 294              	.LFE331:
+ 296              		.section	.text.HAL_SPI_MspInit,"ax",%progbits
+ 297              		.align	1
+ 298              		.global	HAL_SPI_MspInit
+ 299              		.syntax unified
+ 300              		.thumb
+ 301              		.thumb_func
+ 303              	HAL_SPI_MspInit:
+ 304              	.LVL6:
+ 305              	.LFB332:
+ 137:Core/Src/spi.c **** 
+ 138:Core/Src/spi.c **** void HAL_SPI_MspInit(SPI_HandleTypeDef* spiHandle)
+ 139:Core/Src/spi.c **** {
+ 306              		.loc 1 139 1 is_stmt 1 view -0
+ 307              		.cfi_startproc
+ 308              		@ args = 0, pretend = 0, frame = 48
+ 309              		@ frame_needed = 0, uses_anonymous_args = 0
+ 310              		.loc 1 139 1 is_stmt 0 view .LVU106
+ 311 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 312              	.LCFI3:
+ 313              		.cfi_def_cfa_offset 20
+ 314              		.cfi_offset 4, -20
+ 315              		.cfi_offset 5, -16
+ 316              		.cfi_offset 6, -12
+ 317              		.cfi_offset 7, -8
+ 318              		.cfi_offset 14, -4
+ 319 0002 8DB0     		sub	sp, sp, #52
+ 320              	.LCFI4:
+ 321              		.cfi_def_cfa_offset 72
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 9
+
+
+ 322 0004 0446     		mov	r4, r0
+ 140:Core/Src/spi.c **** 
+ 141:Core/Src/spi.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 323              		.loc 1 141 3 is_stmt 1 view .LVU107
+ 324              		.loc 1 141 20 is_stmt 0 view .LVU108
+ 325 0006 0023     		movs	r3, #0
+ 326 0008 0793     		str	r3, [sp, #28]
+ 327 000a 0893     		str	r3, [sp, #32]
+ 328 000c 0993     		str	r3, [sp, #36]
+ 329 000e 0A93     		str	r3, [sp, #40]
+ 330 0010 0B93     		str	r3, [sp, #44]
+ 142:Core/Src/spi.c ****   if(spiHandle->Instance==SPI1)
+ 331              		.loc 1 142 3 is_stmt 1 view .LVU109
+ 332              		.loc 1 142 15 is_stmt 0 view .LVU110
+ 333 0012 0368     		ldr	r3, [r0]
+ 334              		.loc 1 142 5 view .LVU111
+ 335 0014 724A     		ldr	r2, .L35
+ 336 0016 9342     		cmp	r3, r2
+ 337 0018 08D0     		beq	.L28
+ 143:Core/Src/spi.c ****   {
+ 144:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_MspInit 0 */
+ 145:Core/Src/spi.c **** 
+ 146:Core/Src/spi.c ****   /* USER CODE END SPI1_MspInit 0 */
+ 147:Core/Src/spi.c ****     /* SPI1 clock enable */
+ 148:Core/Src/spi.c ****     __HAL_RCC_SPI1_CLK_ENABLE();
+ 149:Core/Src/spi.c **** 
+ 150:Core/Src/spi.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 151:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 152:Core/Src/spi.c ****     PA5     ------> SPI1_SCK
+ 153:Core/Src/spi.c ****     PA6     ------> SPI1_MISO
+ 154:Core/Src/spi.c ****     PA7     ------> SPI1_MOSI
+ 155:Core/Src/spi.c ****     */
+ 156:Core/Src/spi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7;
+ 157:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 158:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 159:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+ 160:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
+ 161:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 162:Core/Src/spi.c **** 
+ 163:Core/Src/spi.c ****     /* SPI1 DMA Init */
+ 164:Core/Src/spi.c ****     /* SPI1_RX Init */
+ 165:Core/Src/spi.c ****     hdma_spi1_rx.Instance = DMA1_Channel1;
+ 166:Core/Src/spi.c ****     hdma_spi1_rx.Init.Request = DMA_REQUEST_SPI1_RX;
+ 167:Core/Src/spi.c ****     hdma_spi1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 168:Core/Src/spi.c ****     hdma_spi1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 169:Core/Src/spi.c ****     hdma_spi1_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 170:Core/Src/spi.c ****     hdma_spi1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 171:Core/Src/spi.c ****     hdma_spi1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 172:Core/Src/spi.c ****     hdma_spi1_rx.Init.Mode = DMA_NORMAL;
+ 173:Core/Src/spi.c ****     hdma_spi1_rx.Init.Priority = DMA_PRIORITY_HIGH;
+ 174:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi1_rx) != HAL_OK)
+ 175:Core/Src/spi.c ****     {
+ 176:Core/Src/spi.c ****       Error_Handler();
+ 177:Core/Src/spi.c ****     }
+ 178:Core/Src/spi.c **** 
+ 179:Core/Src/spi.c ****     __HAL_LINKDMA(spiHandle,hdmarx,hdma_spi1_rx);
+ 180:Core/Src/spi.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 10
+
+
+ 181:Core/Src/spi.c ****     /* SPI1_TX Init */
+ 182:Core/Src/spi.c ****     hdma_spi1_tx.Instance = DMA1_Channel2;
+ 183:Core/Src/spi.c ****     hdma_spi1_tx.Init.Request = DMA_REQUEST_SPI1_TX;
+ 184:Core/Src/spi.c ****     hdma_spi1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 185:Core/Src/spi.c ****     hdma_spi1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 186:Core/Src/spi.c ****     hdma_spi1_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 187:Core/Src/spi.c ****     hdma_spi1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 188:Core/Src/spi.c ****     hdma_spi1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 189:Core/Src/spi.c ****     hdma_spi1_tx.Init.Mode = DMA_NORMAL;
+ 190:Core/Src/spi.c ****     hdma_spi1_tx.Init.Priority = DMA_PRIORITY_HIGH;
+ 191:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi1_tx) != HAL_OK)
+ 192:Core/Src/spi.c ****     {
+ 193:Core/Src/spi.c ****       Error_Handler();
+ 194:Core/Src/spi.c ****     }
+ 195:Core/Src/spi.c **** 
+ 196:Core/Src/spi.c ****     __HAL_LINKDMA(spiHandle,hdmatx,hdma_spi1_tx);
+ 197:Core/Src/spi.c **** 
+ 198:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_MspInit 1 */
+ 199:Core/Src/spi.c **** 
+ 200:Core/Src/spi.c ****   /* USER CODE END SPI1_MspInit 1 */
+ 201:Core/Src/spi.c ****   }
+ 202:Core/Src/spi.c ****   else if(spiHandle->Instance==SPI2)
+ 338              		.loc 1 202 8 is_stmt 1 view .LVU112
+ 339              		.loc 1 202 10 is_stmt 0 view .LVU113
+ 340 001a 724A     		ldr	r2, .L35+4
+ 341 001c 9342     		cmp	r3, r2
+ 342 001e 60D0     		beq	.L29
+ 203:Core/Src/spi.c ****   {
+ 204:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_MspInit 0 */
+ 205:Core/Src/spi.c **** 
+ 206:Core/Src/spi.c ****   /* USER CODE END SPI2_MspInit 0 */
+ 207:Core/Src/spi.c ****     /* SPI2 clock enable */
+ 208:Core/Src/spi.c ****     __HAL_RCC_SPI2_CLK_ENABLE();
+ 209:Core/Src/spi.c **** 
+ 210:Core/Src/spi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 211:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 212:Core/Src/spi.c ****     PB13     ------> SPI2_SCK
+ 213:Core/Src/spi.c ****     PB14     ------> SPI2_MISO
+ 214:Core/Src/spi.c ****     PB15     ------> SPI2_MOSI
+ 215:Core/Src/spi.c ****     */
+ 216:Core/Src/spi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_13|GPIO_PIN_14|GPIO_PIN_15;
+ 217:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 218:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 219:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+ 220:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
+ 221:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 222:Core/Src/spi.c **** 
+ 223:Core/Src/spi.c ****     /* SPI2 DMA Init */
+ 224:Core/Src/spi.c ****     /* SPI2_RX Init */
+ 225:Core/Src/spi.c ****     hdma_spi2_rx.Instance = DMA2_Channel1;
+ 226:Core/Src/spi.c ****     hdma_spi2_rx.Init.Request = DMA_REQUEST_SPI2_RX;
+ 227:Core/Src/spi.c ****     hdma_spi2_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 228:Core/Src/spi.c ****     hdma_spi2_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 229:Core/Src/spi.c ****     hdma_spi2_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 230:Core/Src/spi.c ****     hdma_spi2_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 231:Core/Src/spi.c ****     hdma_spi2_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 232:Core/Src/spi.c ****     hdma_spi2_rx.Init.Mode = DMA_NORMAL;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 11
+
+
+ 233:Core/Src/spi.c ****     hdma_spi2_rx.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 234:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi2_rx) != HAL_OK)
+ 235:Core/Src/spi.c ****     {
+ 236:Core/Src/spi.c ****       Error_Handler();
+ 237:Core/Src/spi.c ****     }
+ 238:Core/Src/spi.c **** 
+ 239:Core/Src/spi.c ****     __HAL_LINKDMA(spiHandle,hdmarx,hdma_spi2_rx);
+ 240:Core/Src/spi.c **** 
+ 241:Core/Src/spi.c ****     /* SPI2_TX Init */
+ 242:Core/Src/spi.c ****     hdma_spi2_tx.Instance = DMA2_Channel2;
+ 243:Core/Src/spi.c ****     hdma_spi2_tx.Init.Request = DMA_REQUEST_SPI2_TX;
+ 244:Core/Src/spi.c ****     hdma_spi2_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 245:Core/Src/spi.c ****     hdma_spi2_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 246:Core/Src/spi.c ****     hdma_spi2_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 247:Core/Src/spi.c ****     hdma_spi2_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 248:Core/Src/spi.c ****     hdma_spi2_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 249:Core/Src/spi.c ****     hdma_spi2_tx.Init.Mode = DMA_NORMAL;
+ 250:Core/Src/spi.c ****     hdma_spi2_tx.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 251:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi2_tx) != HAL_OK)
+ 252:Core/Src/spi.c ****     {
+ 253:Core/Src/spi.c ****       Error_Handler();
+ 254:Core/Src/spi.c ****     }
+ 255:Core/Src/spi.c **** 
+ 256:Core/Src/spi.c ****     __HAL_LINKDMA(spiHandle,hdmatx,hdma_spi2_tx);
+ 257:Core/Src/spi.c **** 
+ 258:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_MspInit 1 */
+ 259:Core/Src/spi.c **** 
+ 260:Core/Src/spi.c ****   /* USER CODE END SPI2_MspInit 1 */
+ 261:Core/Src/spi.c ****   }
+ 262:Core/Src/spi.c ****   else if(spiHandle->Instance==SPI3)
+ 343              		.loc 1 262 8 is_stmt 1 view .LVU114
+ 344              		.loc 1 262 10 is_stmt 0 view .LVU115
+ 345 0020 714A     		ldr	r2, .L35+8
+ 346 0022 9342     		cmp	r3, r2
+ 347 0024 00F0B080 		beq	.L30
+ 348              	.LVL7:
+ 349              	.L19:
+ 263:Core/Src/spi.c ****   {
+ 264:Core/Src/spi.c ****   /* USER CODE BEGIN SPI3_MspInit 0 */
+ 265:Core/Src/spi.c **** 
+ 266:Core/Src/spi.c ****   /* USER CODE END SPI3_MspInit 0 */
+ 267:Core/Src/spi.c ****     /* SPI3 clock enable */
+ 268:Core/Src/spi.c ****     __HAL_RCC_SPI3_CLK_ENABLE();
+ 269:Core/Src/spi.c **** 
+ 270:Core/Src/spi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 271:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 272:Core/Src/spi.c ****     PB3     ------> SPI3_SCK
+ 273:Core/Src/spi.c ****     PB4     ------> SPI3_MISO
+ 274:Core/Src/spi.c ****     PB5     ------> SPI3_MOSI
+ 275:Core/Src/spi.c ****     */
+ 276:Core/Src/spi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_5;
+ 277:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 278:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 279:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_MEDIUM;
+ 280:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
+ 281:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 282:Core/Src/spi.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 12
+
+
+ 283:Core/Src/spi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_4;
+ 284:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 285:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_PULLUP;
+ 286:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_MEDIUM;
+ 287:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
+ 288:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 289:Core/Src/spi.c **** 
+ 290:Core/Src/spi.c ****   /* USER CODE BEGIN SPI3_MspInit 1 */
+ 291:Core/Src/spi.c **** 
+ 292:Core/Src/spi.c ****   /* USER CODE END SPI3_MspInit 1 */
+ 293:Core/Src/spi.c ****   }
+ 294:Core/Src/spi.c **** }
+ 350              		.loc 1 294 1 view .LVU116
+ 351 0028 0DB0     		add	sp, sp, #52
+ 352              	.LCFI5:
+ 353              		.cfi_remember_state
+ 354              		.cfi_def_cfa_offset 20
+ 355              		@ sp needed
+ 356 002a F0BD     		pop	{r4, r5, r6, r7, pc}
+ 357              	.LVL8:
+ 358              	.L28:
+ 359              	.LCFI6:
+ 360              		.cfi_restore_state
+ 148:Core/Src/spi.c **** 
+ 361              		.loc 1 148 5 is_stmt 1 view .LVU117
+ 362              	.LBB2:
+ 148:Core/Src/spi.c **** 
+ 363              		.loc 1 148 5 view .LVU118
+ 148:Core/Src/spi.c **** 
+ 364              		.loc 1 148 5 view .LVU119
+ 365 002c 6F4B     		ldr	r3, .L35+12
+ 366 002e 1A6E     		ldr	r2, [r3, #96]
+ 367 0030 42F48052 		orr	r2, r2, #4096
+ 368 0034 1A66     		str	r2, [r3, #96]
+ 148:Core/Src/spi.c **** 
+ 369              		.loc 1 148 5 view .LVU120
+ 370 0036 1A6E     		ldr	r2, [r3, #96]
+ 371 0038 02F48052 		and	r2, r2, #4096
+ 372 003c 0192     		str	r2, [sp, #4]
+ 148:Core/Src/spi.c **** 
+ 373              		.loc 1 148 5 view .LVU121
+ 374 003e 019A     		ldr	r2, [sp, #4]
+ 375              	.LBE2:
+ 148:Core/Src/spi.c **** 
+ 376              		.loc 1 148 5 view .LVU122
+ 150:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 377              		.loc 1 150 5 view .LVU123
+ 378              	.LBB3:
+ 150:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 379              		.loc 1 150 5 view .LVU124
+ 150:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 380              		.loc 1 150 5 view .LVU125
+ 381 0040 DA6C     		ldr	r2, [r3, #76]
+ 382 0042 42F00102 		orr	r2, r2, #1
+ 383 0046 DA64     		str	r2, [r3, #76]
+ 150:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 384              		.loc 1 150 5 view .LVU126
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 13
+
+
+ 385 0048 DB6C     		ldr	r3, [r3, #76]
+ 386 004a 03F00103 		and	r3, r3, #1
+ 387 004e 0293     		str	r3, [sp, #8]
+ 150:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 388              		.loc 1 150 5 view .LVU127
+ 389 0050 029B     		ldr	r3, [sp, #8]
+ 390              	.LBE3:
+ 150:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 391              		.loc 1 150 5 view .LVU128
+ 156:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 392              		.loc 1 156 5 view .LVU129
+ 156:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 393              		.loc 1 156 25 is_stmt 0 view .LVU130
+ 394 0052 E023     		movs	r3, #224
+ 395 0054 0793     		str	r3, [sp, #28]
+ 157:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 396              		.loc 1 157 5 is_stmt 1 view .LVU131
+ 157:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 397              		.loc 1 157 26 is_stmt 0 view .LVU132
+ 398 0056 0223     		movs	r3, #2
+ 399 0058 0893     		str	r3, [sp, #32]
+ 158:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+ 400              		.loc 1 158 5 is_stmt 1 view .LVU133
+ 159:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
+ 401              		.loc 1 159 5 view .LVU134
+ 159:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
+ 402              		.loc 1 159 27 is_stmt 0 view .LVU135
+ 403 005a 0A93     		str	r3, [sp, #40]
+ 160:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 404              		.loc 1 160 5 is_stmt 1 view .LVU136
+ 160:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 405              		.loc 1 160 31 is_stmt 0 view .LVU137
+ 406 005c 0523     		movs	r3, #5
+ 407 005e 0B93     		str	r3, [sp, #44]
+ 161:Core/Src/spi.c **** 
+ 408              		.loc 1 161 5 is_stmt 1 view .LVU138
+ 409 0060 07A9     		add	r1, sp, #28
+ 410 0062 4FF09040 		mov	r0, #1207959552
+ 411              	.LVL9:
+ 161:Core/Src/spi.c **** 
+ 412              		.loc 1 161 5 is_stmt 0 view .LVU139
+ 413 0066 FFF7FEFF 		bl	HAL_GPIO_Init
+ 414              	.LVL10:
+ 165:Core/Src/spi.c ****     hdma_spi1_rx.Init.Request = DMA_REQUEST_SPI1_RX;
+ 415              		.loc 1 165 5 is_stmt 1 view .LVU140
+ 165:Core/Src/spi.c ****     hdma_spi1_rx.Init.Request = DMA_REQUEST_SPI1_RX;
+ 416              		.loc 1 165 27 is_stmt 0 view .LVU141
+ 417 006a 6148     		ldr	r0, .L35+16
+ 418 006c 614B     		ldr	r3, .L35+20
+ 419 006e 0360     		str	r3, [r0]
+ 166:Core/Src/spi.c ****     hdma_spi1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 420              		.loc 1 166 5 is_stmt 1 view .LVU142
+ 166:Core/Src/spi.c ****     hdma_spi1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 421              		.loc 1 166 31 is_stmt 0 view .LVU143
+ 422 0070 0A23     		movs	r3, #10
+ 423 0072 4360     		str	r3, [r0, #4]
+ 167:Core/Src/spi.c ****     hdma_spi1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 14
+
+
+ 424              		.loc 1 167 5 is_stmt 1 view .LVU144
+ 167:Core/Src/spi.c ****     hdma_spi1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 425              		.loc 1 167 33 is_stmt 0 view .LVU145
+ 426 0074 0023     		movs	r3, #0
+ 427 0076 8360     		str	r3, [r0, #8]
+ 168:Core/Src/spi.c ****     hdma_spi1_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 428              		.loc 1 168 5 is_stmt 1 view .LVU146
+ 168:Core/Src/spi.c ****     hdma_spi1_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 429              		.loc 1 168 33 is_stmt 0 view .LVU147
+ 430 0078 C360     		str	r3, [r0, #12]
+ 169:Core/Src/spi.c ****     hdma_spi1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 431              		.loc 1 169 5 is_stmt 1 view .LVU148
+ 169:Core/Src/spi.c ****     hdma_spi1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 432              		.loc 1 169 30 is_stmt 0 view .LVU149
+ 433 007a 8022     		movs	r2, #128
+ 434 007c 0261     		str	r2, [r0, #16]
+ 170:Core/Src/spi.c ****     hdma_spi1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 435              		.loc 1 170 5 is_stmt 1 view .LVU150
+ 170:Core/Src/spi.c ****     hdma_spi1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 436              		.loc 1 170 43 is_stmt 0 view .LVU151
+ 437 007e 4FF48072 		mov	r2, #256
+ 438 0082 4261     		str	r2, [r0, #20]
+ 171:Core/Src/spi.c ****     hdma_spi1_rx.Init.Mode = DMA_NORMAL;
+ 439              		.loc 1 171 5 is_stmt 1 view .LVU152
+ 171:Core/Src/spi.c ****     hdma_spi1_rx.Init.Mode = DMA_NORMAL;
+ 440              		.loc 1 171 40 is_stmt 0 view .LVU153
+ 441 0084 4FF48062 		mov	r2, #1024
+ 442 0088 8261     		str	r2, [r0, #24]
+ 172:Core/Src/spi.c ****     hdma_spi1_rx.Init.Priority = DMA_PRIORITY_HIGH;
+ 443              		.loc 1 172 5 is_stmt 1 view .LVU154
+ 172:Core/Src/spi.c ****     hdma_spi1_rx.Init.Priority = DMA_PRIORITY_HIGH;
+ 444              		.loc 1 172 28 is_stmt 0 view .LVU155
+ 445 008a C361     		str	r3, [r0, #28]
+ 173:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi1_rx) != HAL_OK)
+ 446              		.loc 1 173 5 is_stmt 1 view .LVU156
+ 173:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi1_rx) != HAL_OK)
+ 447              		.loc 1 173 32 is_stmt 0 view .LVU157
+ 448 008c 4FF40053 		mov	r3, #8192
+ 449 0090 0362     		str	r3, [r0, #32]
+ 174:Core/Src/spi.c ****     {
+ 450              		.loc 1 174 5 is_stmt 1 view .LVU158
+ 174:Core/Src/spi.c ****     {
+ 451              		.loc 1 174 9 is_stmt 0 view .LVU159
+ 452 0092 FFF7FEFF 		bl	HAL_DMA_Init
+ 453              	.LVL11:
+ 174:Core/Src/spi.c ****     {
+ 454              		.loc 1 174 8 discriminator 1 view .LVU160
+ 455 0096 F0B9     		cbnz	r0, .L31
+ 456              	.L21:
+ 179:Core/Src/spi.c **** 
+ 457              		.loc 1 179 5 is_stmt 1 view .LVU161
+ 179:Core/Src/spi.c **** 
+ 458              		.loc 1 179 5 view .LVU162
+ 459 0098 554B     		ldr	r3, .L35+16
+ 460 009a A365     		str	r3, [r4, #88]
+ 179:Core/Src/spi.c **** 
+ 461              		.loc 1 179 5 view .LVU163
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 15
+
+
+ 462 009c 9C62     		str	r4, [r3, #40]
+ 179:Core/Src/spi.c **** 
+ 463              		.loc 1 179 5 view .LVU164
+ 182:Core/Src/spi.c ****     hdma_spi1_tx.Init.Request = DMA_REQUEST_SPI1_TX;
+ 464              		.loc 1 182 5 view .LVU165
+ 182:Core/Src/spi.c ****     hdma_spi1_tx.Init.Request = DMA_REQUEST_SPI1_TX;
+ 465              		.loc 1 182 27 is_stmt 0 view .LVU166
+ 466 009e 5648     		ldr	r0, .L35+24
+ 467 00a0 564B     		ldr	r3, .L35+28
+ 468 00a2 0360     		str	r3, [r0]
+ 183:Core/Src/spi.c ****     hdma_spi1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 469              		.loc 1 183 5 is_stmt 1 view .LVU167
+ 183:Core/Src/spi.c ****     hdma_spi1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 470              		.loc 1 183 31 is_stmt 0 view .LVU168
+ 471 00a4 0B23     		movs	r3, #11
+ 472 00a6 4360     		str	r3, [r0, #4]
+ 184:Core/Src/spi.c ****     hdma_spi1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 473              		.loc 1 184 5 is_stmt 1 view .LVU169
+ 184:Core/Src/spi.c ****     hdma_spi1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 474              		.loc 1 184 33 is_stmt 0 view .LVU170
+ 475 00a8 1023     		movs	r3, #16
+ 476 00aa 8360     		str	r3, [r0, #8]
+ 185:Core/Src/spi.c ****     hdma_spi1_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 477              		.loc 1 185 5 is_stmt 1 view .LVU171
+ 185:Core/Src/spi.c ****     hdma_spi1_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 478              		.loc 1 185 33 is_stmt 0 view .LVU172
+ 479 00ac 0023     		movs	r3, #0
+ 480 00ae C360     		str	r3, [r0, #12]
+ 186:Core/Src/spi.c ****     hdma_spi1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 481              		.loc 1 186 5 is_stmt 1 view .LVU173
+ 186:Core/Src/spi.c ****     hdma_spi1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+ 482              		.loc 1 186 30 is_stmt 0 view .LVU174
+ 483 00b0 8022     		movs	r2, #128
+ 484 00b2 0261     		str	r2, [r0, #16]
+ 187:Core/Src/spi.c ****     hdma_spi1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 485              		.loc 1 187 5 is_stmt 1 view .LVU175
+ 187:Core/Src/spi.c ****     hdma_spi1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+ 486              		.loc 1 187 43 is_stmt 0 view .LVU176
+ 487 00b4 4FF48072 		mov	r2, #256
+ 488 00b8 4261     		str	r2, [r0, #20]
+ 188:Core/Src/spi.c ****     hdma_spi1_tx.Init.Mode = DMA_NORMAL;
+ 489              		.loc 1 188 5 is_stmt 1 view .LVU177
+ 188:Core/Src/spi.c ****     hdma_spi1_tx.Init.Mode = DMA_NORMAL;
+ 490              		.loc 1 188 40 is_stmt 0 view .LVU178
+ 491 00ba 4FF48062 		mov	r2, #1024
+ 492 00be 8261     		str	r2, [r0, #24]
+ 189:Core/Src/spi.c ****     hdma_spi1_tx.Init.Priority = DMA_PRIORITY_HIGH;
+ 493              		.loc 1 189 5 is_stmt 1 view .LVU179
+ 189:Core/Src/spi.c ****     hdma_spi1_tx.Init.Priority = DMA_PRIORITY_HIGH;
+ 494              		.loc 1 189 28 is_stmt 0 view .LVU180
+ 495 00c0 C361     		str	r3, [r0, #28]
+ 190:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi1_tx) != HAL_OK)
+ 496              		.loc 1 190 5 is_stmt 1 view .LVU181
+ 190:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi1_tx) != HAL_OK)
+ 497              		.loc 1 190 32 is_stmt 0 view .LVU182
+ 498 00c2 4FF40053 		mov	r3, #8192
+ 499 00c6 0362     		str	r3, [r0, #32]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 16
+
+
+ 191:Core/Src/spi.c ****     {
+ 500              		.loc 1 191 5 is_stmt 1 view .LVU183
+ 191:Core/Src/spi.c ****     {
+ 501              		.loc 1 191 9 is_stmt 0 view .LVU184
+ 502 00c8 FFF7FEFF 		bl	HAL_DMA_Init
+ 503              	.LVL12:
+ 191:Core/Src/spi.c ****     {
+ 504              		.loc 1 191 8 discriminator 1 view .LVU185
+ 505 00cc 30B9     		cbnz	r0, .L32
+ 506              	.L22:
+ 196:Core/Src/spi.c **** 
+ 507              		.loc 1 196 5 is_stmt 1 view .LVU186
+ 196:Core/Src/spi.c **** 
+ 508              		.loc 1 196 5 view .LVU187
+ 509 00ce 4A4B     		ldr	r3, .L35+24
+ 510 00d0 6365     		str	r3, [r4, #84]
+ 196:Core/Src/spi.c **** 
+ 511              		.loc 1 196 5 view .LVU188
+ 512 00d2 9C62     		str	r4, [r3, #40]
+ 196:Core/Src/spi.c **** 
+ 513              		.loc 1 196 5 view .LVU189
+ 514 00d4 A8E7     		b	.L19
+ 515              	.L31:
+ 176:Core/Src/spi.c ****     }
+ 516              		.loc 1 176 7 view .LVU190
+ 517 00d6 FFF7FEFF 		bl	Error_Handler
+ 518              	.LVL13:
+ 519 00da DDE7     		b	.L21
+ 520              	.L32:
+ 193:Core/Src/spi.c ****     }
+ 521              		.loc 1 193 7 view .LVU191
+ 522 00dc FFF7FEFF 		bl	Error_Handler
+ 523              	.LVL14:
+ 524 00e0 F5E7     		b	.L22
+ 525              	.LVL15:
+ 526              	.L29:
+ 208:Core/Src/spi.c **** 
+ 527              		.loc 1 208 5 view .LVU192
+ 528              	.LBB4:
+ 208:Core/Src/spi.c **** 
+ 529              		.loc 1 208 5 view .LVU193
+ 208:Core/Src/spi.c **** 
+ 530              		.loc 1 208 5 view .LVU194
+ 531 00e2 424B     		ldr	r3, .L35+12
+ 532 00e4 9A6D     		ldr	r2, [r3, #88]
+ 533 00e6 42F48042 		orr	r2, r2, #16384
+ 534 00ea 9A65     		str	r2, [r3, #88]
+ 208:Core/Src/spi.c **** 
+ 535              		.loc 1 208 5 view .LVU195
+ 536 00ec 9A6D     		ldr	r2, [r3, #88]
+ 537 00ee 02F48042 		and	r2, r2, #16384
+ 538 00f2 0392     		str	r2, [sp, #12]
+ 208:Core/Src/spi.c **** 
+ 539              		.loc 1 208 5 view .LVU196
+ 540 00f4 039A     		ldr	r2, [sp, #12]
+ 541              	.LBE4:
+ 208:Core/Src/spi.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 17
+
+
+ 542              		.loc 1 208 5 view .LVU197
+ 210:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 543              		.loc 1 210 5 view .LVU198
+ 544              	.LBB5:
+ 210:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 545              		.loc 1 210 5 view .LVU199
+ 210:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 546              		.loc 1 210 5 view .LVU200
+ 547 00f6 DA6C     		ldr	r2, [r3, #76]
+ 548 00f8 42F00202 		orr	r2, r2, #2
+ 549 00fc DA64     		str	r2, [r3, #76]
+ 210:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 550              		.loc 1 210 5 view .LVU201
+ 551 00fe DB6C     		ldr	r3, [r3, #76]
+ 552 0100 03F00203 		and	r3, r3, #2
+ 553 0104 0493     		str	r3, [sp, #16]
+ 210:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 554              		.loc 1 210 5 view .LVU202
+ 555 0106 049B     		ldr	r3, [sp, #16]
+ 556              	.LBE5:
+ 210:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 557              		.loc 1 210 5 view .LVU203
+ 216:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 558              		.loc 1 216 5 view .LVU204
+ 216:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 559              		.loc 1 216 25 is_stmt 0 view .LVU205
+ 560 0108 4FF46043 		mov	r3, #57344
+ 561 010c 0793     		str	r3, [sp, #28]
+ 217:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 562              		.loc 1 217 5 is_stmt 1 view .LVU206
+ 217:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 563              		.loc 1 217 26 is_stmt 0 view .LVU207
+ 564 010e 0223     		movs	r3, #2
+ 565 0110 0893     		str	r3, [sp, #32]
+ 218:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+ 566              		.loc 1 218 5 is_stmt 1 view .LVU208
+ 219:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
+ 567              		.loc 1 219 5 view .LVU209
+ 219:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
+ 568              		.loc 1 219 27 is_stmt 0 view .LVU210
+ 569 0112 0A93     		str	r3, [sp, #40]
+ 220:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 570              		.loc 1 220 5 is_stmt 1 view .LVU211
+ 220:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 571              		.loc 1 220 31 is_stmt 0 view .LVU212
+ 572 0114 0523     		movs	r3, #5
+ 573 0116 0B93     		str	r3, [sp, #44]
+ 221:Core/Src/spi.c **** 
+ 574              		.loc 1 221 5 is_stmt 1 view .LVU213
+ 575 0118 07A9     		add	r1, sp, #28
+ 576 011a 3948     		ldr	r0, .L35+32
+ 577              	.LVL16:
+ 221:Core/Src/spi.c **** 
+ 578              		.loc 1 221 5 is_stmt 0 view .LVU214
+ 579 011c FFF7FEFF 		bl	HAL_GPIO_Init
+ 580              	.LVL17:
+ 225:Core/Src/spi.c ****     hdma_spi2_rx.Init.Request = DMA_REQUEST_SPI2_RX;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 18
+
+
+ 581              		.loc 1 225 5 is_stmt 1 view .LVU215
+ 225:Core/Src/spi.c ****     hdma_spi2_rx.Init.Request = DMA_REQUEST_SPI2_RX;
+ 582              		.loc 1 225 27 is_stmt 0 view .LVU216
+ 583 0120 3848     		ldr	r0, .L35+36
+ 584 0122 394B     		ldr	r3, .L35+40
+ 585 0124 0360     		str	r3, [r0]
+ 226:Core/Src/spi.c ****     hdma_spi2_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 586              		.loc 1 226 5 is_stmt 1 view .LVU217
+ 226:Core/Src/spi.c ****     hdma_spi2_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 587              		.loc 1 226 31 is_stmt 0 view .LVU218
+ 588 0126 0C23     		movs	r3, #12
+ 589 0128 4360     		str	r3, [r0, #4]
+ 227:Core/Src/spi.c ****     hdma_spi2_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 590              		.loc 1 227 5 is_stmt 1 view .LVU219
+ 227:Core/Src/spi.c ****     hdma_spi2_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 591              		.loc 1 227 33 is_stmt 0 view .LVU220
+ 592 012a 0023     		movs	r3, #0
+ 593 012c 8360     		str	r3, [r0, #8]
+ 228:Core/Src/spi.c ****     hdma_spi2_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 594              		.loc 1 228 5 is_stmt 1 view .LVU221
+ 228:Core/Src/spi.c ****     hdma_spi2_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 595              		.loc 1 228 33 is_stmt 0 view .LVU222
+ 596 012e C360     		str	r3, [r0, #12]
+ 229:Core/Src/spi.c ****     hdma_spi2_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 597              		.loc 1 229 5 is_stmt 1 view .LVU223
+ 229:Core/Src/spi.c ****     hdma_spi2_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 598              		.loc 1 229 30 is_stmt 0 view .LVU224
+ 599 0130 8022     		movs	r2, #128
+ 600 0132 0261     		str	r2, [r0, #16]
+ 230:Core/Src/spi.c ****     hdma_spi2_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 601              		.loc 1 230 5 is_stmt 1 view .LVU225
+ 230:Core/Src/spi.c ****     hdma_spi2_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 602              		.loc 1 230 43 is_stmt 0 view .LVU226
+ 603 0134 4361     		str	r3, [r0, #20]
+ 231:Core/Src/spi.c ****     hdma_spi2_rx.Init.Mode = DMA_NORMAL;
+ 604              		.loc 1 231 5 is_stmt 1 view .LVU227
+ 231:Core/Src/spi.c ****     hdma_spi2_rx.Init.Mode = DMA_NORMAL;
+ 605              		.loc 1 231 40 is_stmt 0 view .LVU228
+ 606 0136 8361     		str	r3, [r0, #24]
+ 232:Core/Src/spi.c ****     hdma_spi2_rx.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 607              		.loc 1 232 5 is_stmt 1 view .LVU229
+ 232:Core/Src/spi.c ****     hdma_spi2_rx.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 608              		.loc 1 232 28 is_stmt 0 view .LVU230
+ 609 0138 C361     		str	r3, [r0, #28]
+ 233:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi2_rx) != HAL_OK)
+ 610              		.loc 1 233 5 is_stmt 1 view .LVU231
+ 233:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi2_rx) != HAL_OK)
+ 611              		.loc 1 233 32 is_stmt 0 view .LVU232
+ 612 013a 4FF48053 		mov	r3, #4096
+ 613 013e 0362     		str	r3, [r0, #32]
+ 234:Core/Src/spi.c ****     {
+ 614              		.loc 1 234 5 is_stmt 1 view .LVU233
+ 234:Core/Src/spi.c ****     {
+ 615              		.loc 1 234 9 is_stmt 0 view .LVU234
+ 616 0140 FFF7FEFF 		bl	HAL_DMA_Init
+ 617              	.LVL18:
+ 234:Core/Src/spi.c ****     {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 19
+
+
+ 618              		.loc 1 234 8 discriminator 1 view .LVU235
+ 619 0144 D0B9     		cbnz	r0, .L33
+ 620              	.L25:
+ 239:Core/Src/spi.c **** 
+ 621              		.loc 1 239 5 is_stmt 1 view .LVU236
+ 239:Core/Src/spi.c **** 
+ 622              		.loc 1 239 5 view .LVU237
+ 623 0146 2F4B     		ldr	r3, .L35+36
+ 624 0148 A365     		str	r3, [r4, #88]
+ 239:Core/Src/spi.c **** 
+ 625              		.loc 1 239 5 view .LVU238
+ 626 014a 9C62     		str	r4, [r3, #40]
+ 239:Core/Src/spi.c **** 
+ 627              		.loc 1 239 5 view .LVU239
+ 242:Core/Src/spi.c ****     hdma_spi2_tx.Init.Request = DMA_REQUEST_SPI2_TX;
+ 628              		.loc 1 242 5 view .LVU240
+ 242:Core/Src/spi.c ****     hdma_spi2_tx.Init.Request = DMA_REQUEST_SPI2_TX;
+ 629              		.loc 1 242 27 is_stmt 0 view .LVU241
+ 630 014c 2F48     		ldr	r0, .L35+44
+ 631 014e 304B     		ldr	r3, .L35+48
+ 632 0150 0360     		str	r3, [r0]
+ 243:Core/Src/spi.c ****     hdma_spi2_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 633              		.loc 1 243 5 is_stmt 1 view .LVU242
+ 243:Core/Src/spi.c ****     hdma_spi2_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 634              		.loc 1 243 31 is_stmt 0 view .LVU243
+ 635 0152 0D23     		movs	r3, #13
+ 636 0154 4360     		str	r3, [r0, #4]
+ 244:Core/Src/spi.c ****     hdma_spi2_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 637              		.loc 1 244 5 is_stmt 1 view .LVU244
+ 244:Core/Src/spi.c ****     hdma_spi2_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 638              		.loc 1 244 33 is_stmt 0 view .LVU245
+ 639 0156 1023     		movs	r3, #16
+ 640 0158 8360     		str	r3, [r0, #8]
+ 245:Core/Src/spi.c ****     hdma_spi2_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 641              		.loc 1 245 5 is_stmt 1 view .LVU246
+ 245:Core/Src/spi.c ****     hdma_spi2_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 642              		.loc 1 245 33 is_stmt 0 view .LVU247
+ 643 015a 0023     		movs	r3, #0
+ 644 015c C360     		str	r3, [r0, #12]
+ 246:Core/Src/spi.c ****     hdma_spi2_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 645              		.loc 1 246 5 is_stmt 1 view .LVU248
+ 246:Core/Src/spi.c ****     hdma_spi2_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 646              		.loc 1 246 30 is_stmt 0 view .LVU249
+ 647 015e 8022     		movs	r2, #128
+ 648 0160 0261     		str	r2, [r0, #16]
+ 247:Core/Src/spi.c ****     hdma_spi2_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 649              		.loc 1 247 5 is_stmt 1 view .LVU250
+ 247:Core/Src/spi.c ****     hdma_spi2_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 650              		.loc 1 247 43 is_stmt 0 view .LVU251
+ 651 0162 4361     		str	r3, [r0, #20]
+ 248:Core/Src/spi.c ****     hdma_spi2_tx.Init.Mode = DMA_NORMAL;
+ 652              		.loc 1 248 5 is_stmt 1 view .LVU252
+ 248:Core/Src/spi.c ****     hdma_spi2_tx.Init.Mode = DMA_NORMAL;
+ 653              		.loc 1 248 40 is_stmt 0 view .LVU253
+ 654 0164 8361     		str	r3, [r0, #24]
+ 249:Core/Src/spi.c ****     hdma_spi2_tx.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 655              		.loc 1 249 5 is_stmt 1 view .LVU254
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 20
+
+
+ 249:Core/Src/spi.c ****     hdma_spi2_tx.Init.Priority = DMA_PRIORITY_MEDIUM;
+ 656              		.loc 1 249 28 is_stmt 0 view .LVU255
+ 657 0166 C361     		str	r3, [r0, #28]
+ 250:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi2_tx) != HAL_OK)
+ 658              		.loc 1 250 5 is_stmt 1 view .LVU256
+ 250:Core/Src/spi.c ****     if (HAL_DMA_Init(&hdma_spi2_tx) != HAL_OK)
+ 659              		.loc 1 250 32 is_stmt 0 view .LVU257
+ 660 0168 4FF48053 		mov	r3, #4096
+ 661 016c 0362     		str	r3, [r0, #32]
+ 251:Core/Src/spi.c ****     {
+ 662              		.loc 1 251 5 is_stmt 1 view .LVU258
+ 251:Core/Src/spi.c ****     {
+ 663              		.loc 1 251 9 is_stmt 0 view .LVU259
+ 664 016e FFF7FEFF 		bl	HAL_DMA_Init
+ 665              	.LVL19:
+ 251:Core/Src/spi.c ****     {
+ 666              		.loc 1 251 8 discriminator 1 view .LVU260
+ 667 0172 30B9     		cbnz	r0, .L34
+ 668              	.L26:
+ 256:Core/Src/spi.c **** 
+ 669              		.loc 1 256 5 is_stmt 1 view .LVU261
+ 256:Core/Src/spi.c **** 
+ 670              		.loc 1 256 5 view .LVU262
+ 671 0174 254B     		ldr	r3, .L35+44
+ 672 0176 6365     		str	r3, [r4, #84]
+ 256:Core/Src/spi.c **** 
+ 673              		.loc 1 256 5 view .LVU263
+ 674 0178 9C62     		str	r4, [r3, #40]
+ 256:Core/Src/spi.c **** 
+ 675              		.loc 1 256 5 view .LVU264
+ 676 017a 55E7     		b	.L19
+ 677              	.L33:
+ 236:Core/Src/spi.c ****     }
+ 678              		.loc 1 236 7 view .LVU265
+ 679 017c FFF7FEFF 		bl	Error_Handler
+ 680              	.LVL20:
+ 681 0180 E1E7     		b	.L25
+ 682              	.L34:
+ 253:Core/Src/spi.c ****     }
+ 683              		.loc 1 253 7 view .LVU266
+ 684 0182 FFF7FEFF 		bl	Error_Handler
+ 685              	.LVL21:
+ 686 0186 F5E7     		b	.L26
+ 687              	.LVL22:
+ 688              	.L30:
+ 268:Core/Src/spi.c **** 
+ 689              		.loc 1 268 5 view .LVU267
+ 690              	.LBB6:
+ 268:Core/Src/spi.c **** 
+ 691              		.loc 1 268 5 view .LVU268
+ 268:Core/Src/spi.c **** 
+ 692              		.loc 1 268 5 view .LVU269
+ 693 0188 184B     		ldr	r3, .L35+12
+ 694 018a 9A6D     		ldr	r2, [r3, #88]
+ 695 018c 42F40042 		orr	r2, r2, #32768
+ 696 0190 9A65     		str	r2, [r3, #88]
+ 268:Core/Src/spi.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 21
+
+
+ 697              		.loc 1 268 5 view .LVU270
+ 698 0192 9A6D     		ldr	r2, [r3, #88]
+ 699 0194 02F40042 		and	r2, r2, #32768
+ 700 0198 0592     		str	r2, [sp, #20]
+ 268:Core/Src/spi.c **** 
+ 701              		.loc 1 268 5 view .LVU271
+ 702 019a 059A     		ldr	r2, [sp, #20]
+ 703              	.LBE6:
+ 268:Core/Src/spi.c **** 
+ 704              		.loc 1 268 5 view .LVU272
+ 270:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 705              		.loc 1 270 5 view .LVU273
+ 706              	.LBB7:
+ 270:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 707              		.loc 1 270 5 view .LVU274
+ 270:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 708              		.loc 1 270 5 view .LVU275
+ 709 019c DA6C     		ldr	r2, [r3, #76]
+ 710 019e 42F00202 		orr	r2, r2, #2
+ 711 01a2 DA64     		str	r2, [r3, #76]
+ 270:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 712              		.loc 1 270 5 view .LVU276
+ 713 01a4 DB6C     		ldr	r3, [r3, #76]
+ 714 01a6 03F00203 		and	r3, r3, #2
+ 715 01aa 0693     		str	r3, [sp, #24]
+ 270:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 716              		.loc 1 270 5 view .LVU277
+ 717 01ac 069B     		ldr	r3, [sp, #24]
+ 718              	.LBE7:
+ 270:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 719              		.loc 1 270 5 view .LVU278
+ 276:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 720              		.loc 1 276 5 view .LVU279
+ 276:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 721              		.loc 1 276 25 is_stmt 0 view .LVU280
+ 722 01ae 2823     		movs	r3, #40
+ 723 01b0 0793     		str	r3, [sp, #28]
+ 277:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 724              		.loc 1 277 5 is_stmt 1 view .LVU281
+ 277:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 725              		.loc 1 277 26 is_stmt 0 view .LVU282
+ 726 01b2 0227     		movs	r7, #2
+ 727 01b4 0897     		str	r7, [sp, #32]
+ 278:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_MEDIUM;
+ 728              		.loc 1 278 5 is_stmt 1 view .LVU283
+ 279:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
+ 729              		.loc 1 279 5 view .LVU284
+ 279:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
+ 730              		.loc 1 279 27 is_stmt 0 view .LVU285
+ 731 01b6 0124     		movs	r4, #1
+ 732 01b8 0A94     		str	r4, [sp, #40]
+ 280:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 733              		.loc 1 280 5 is_stmt 1 view .LVU286
+ 280:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 734              		.loc 1 280 31 is_stmt 0 view .LVU287
+ 735 01ba 0626     		movs	r6, #6
+ 736 01bc 0B96     		str	r6, [sp, #44]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 22
+
+
+ 281:Core/Src/spi.c **** 
+ 737              		.loc 1 281 5 is_stmt 1 view .LVU288
+ 738 01be 104D     		ldr	r5, .L35+32
+ 739 01c0 07A9     		add	r1, sp, #28
+ 740 01c2 2846     		mov	r0, r5
+ 741              	.LVL23:
+ 281:Core/Src/spi.c **** 
+ 742              		.loc 1 281 5 is_stmt 0 view .LVU289
+ 743 01c4 FFF7FEFF 		bl	HAL_GPIO_Init
+ 744              	.LVL24:
+ 283:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 745              		.loc 1 283 5 is_stmt 1 view .LVU290
+ 283:Core/Src/spi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 746              		.loc 1 283 25 is_stmt 0 view .LVU291
+ 747 01c8 1023     		movs	r3, #16
+ 748 01ca 0793     		str	r3, [sp, #28]
+ 284:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_PULLUP;
+ 749              		.loc 1 284 5 is_stmt 1 view .LVU292
+ 284:Core/Src/spi.c ****     GPIO_InitStruct.Pull = GPIO_PULLUP;
+ 750              		.loc 1 284 26 is_stmt 0 view .LVU293
+ 751 01cc 0897     		str	r7, [sp, #32]
+ 285:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_MEDIUM;
+ 752              		.loc 1 285 5 is_stmt 1 view .LVU294
+ 285:Core/Src/spi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_MEDIUM;
+ 753              		.loc 1 285 26 is_stmt 0 view .LVU295
+ 754 01ce 0994     		str	r4, [sp, #36]
+ 286:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
+ 755              		.loc 1 286 5 is_stmt 1 view .LVU296
+ 286:Core/Src/spi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_SPI3;
+ 756              		.loc 1 286 27 is_stmt 0 view .LVU297
+ 757 01d0 0A94     		str	r4, [sp, #40]
+ 287:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 758              		.loc 1 287 5 is_stmt 1 view .LVU298
+ 287:Core/Src/spi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 759              		.loc 1 287 31 is_stmt 0 view .LVU299
+ 760 01d2 0B96     		str	r6, [sp, #44]
+ 288:Core/Src/spi.c **** 
+ 761              		.loc 1 288 5 is_stmt 1 view .LVU300
+ 762 01d4 07A9     		add	r1, sp, #28
+ 763 01d6 2846     		mov	r0, r5
+ 764 01d8 FFF7FEFF 		bl	HAL_GPIO_Init
+ 765              	.LVL25:
+ 766              		.loc 1 294 1 is_stmt 0 view .LVU301
+ 767 01dc 24E7     		b	.L19
+ 768              	.L36:
+ 769 01de 00BF     		.align	2
+ 770              	.L35:
+ 771 01e0 00300140 		.word	1073819648
+ 772 01e4 00380040 		.word	1073756160
+ 773 01e8 003C0040 		.word	1073757184
+ 774 01ec 00100240 		.word	1073876992
+ 775 01f0 00000000 		.word	hdma_spi1_rx
+ 776 01f4 08000240 		.word	1073872904
+ 777 01f8 00000000 		.word	hdma_spi1_tx
+ 778 01fc 1C000240 		.word	1073872924
+ 779 0200 00040048 		.word	1207960576
+ 780 0204 00000000 		.word	hdma_spi2_rx
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 23
+
+
+ 781 0208 08040240 		.word	1073873928
+ 782 020c 00000000 		.word	hdma_spi2_tx
+ 783 0210 1C040240 		.word	1073873948
+ 784              		.cfi_endproc
+ 785              	.LFE332:
+ 787              		.section	.text.HAL_SPI_MspDeInit,"ax",%progbits
+ 788              		.align	1
+ 789              		.global	HAL_SPI_MspDeInit
+ 790              		.syntax unified
+ 791              		.thumb
+ 792              		.thumb_func
+ 794              	HAL_SPI_MspDeInit:
+ 795              	.LVL26:
+ 796              	.LFB333:
+ 295:Core/Src/spi.c **** 
+ 296:Core/Src/spi.c **** void HAL_SPI_MspDeInit(SPI_HandleTypeDef* spiHandle)
+ 297:Core/Src/spi.c **** {
+ 797              		.loc 1 297 1 is_stmt 1 view -0
+ 798              		.cfi_startproc
+ 799              		@ args = 0, pretend = 0, frame = 0
+ 800              		@ frame_needed = 0, uses_anonymous_args = 0
+ 801              		.loc 1 297 1 is_stmt 0 view .LVU303
+ 802 0000 10B5     		push	{r4, lr}
+ 803              	.LCFI7:
+ 804              		.cfi_def_cfa_offset 8
+ 805              		.cfi_offset 4, -8
+ 806              		.cfi_offset 14, -4
+ 807 0002 0446     		mov	r4, r0
+ 298:Core/Src/spi.c **** 
+ 299:Core/Src/spi.c ****   if(spiHandle->Instance==SPI1)
+ 808              		.loc 1 299 3 is_stmt 1 view .LVU304
+ 809              		.loc 1 299 15 is_stmt 0 view .LVU305
+ 810 0004 0368     		ldr	r3, [r0]
+ 811              		.loc 1 299 5 view .LVU306
+ 812 0006 1C4A     		ldr	r2, .L45
+ 813 0008 9342     		cmp	r3, r2
+ 814 000a 06D0     		beq	.L42
+ 300:Core/Src/spi.c ****   {
+ 301:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_MspDeInit 0 */
+ 302:Core/Src/spi.c **** 
+ 303:Core/Src/spi.c ****   /* USER CODE END SPI1_MspDeInit 0 */
+ 304:Core/Src/spi.c ****     /* Peripheral clock disable */
+ 305:Core/Src/spi.c ****     __HAL_RCC_SPI1_CLK_DISABLE();
+ 306:Core/Src/spi.c **** 
+ 307:Core/Src/spi.c ****     /**SPI1 GPIO Configuration
+ 308:Core/Src/spi.c ****     PA5     ------> SPI1_SCK
+ 309:Core/Src/spi.c ****     PA6     ------> SPI1_MISO
+ 310:Core/Src/spi.c ****     PA7     ------> SPI1_MOSI
+ 311:Core/Src/spi.c ****     */
+ 312:Core/Src/spi.c ****     HAL_GPIO_DeInit(GPIOA, GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7);
+ 313:Core/Src/spi.c **** 
+ 314:Core/Src/spi.c ****     /* SPI1 DMA DeInit */
+ 315:Core/Src/spi.c ****     HAL_DMA_DeInit(spiHandle->hdmarx);
+ 316:Core/Src/spi.c ****     HAL_DMA_DeInit(spiHandle->hdmatx);
+ 317:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_MspDeInit 1 */
+ 318:Core/Src/spi.c **** 
+ 319:Core/Src/spi.c ****   /* USER CODE END SPI1_MspDeInit 1 */
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 24
+
+
+ 320:Core/Src/spi.c ****   }
+ 321:Core/Src/spi.c ****   else if(spiHandle->Instance==SPI2)
+ 815              		.loc 1 321 8 is_stmt 1 view .LVU307
+ 816              		.loc 1 321 10 is_stmt 0 view .LVU308
+ 817 000c 1B4A     		ldr	r2, .L45+4
+ 818 000e 9342     		cmp	r3, r2
+ 819 0010 15D0     		beq	.L43
+ 322:Core/Src/spi.c ****   {
+ 323:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_MspDeInit 0 */
+ 324:Core/Src/spi.c **** 
+ 325:Core/Src/spi.c ****   /* USER CODE END SPI2_MspDeInit 0 */
+ 326:Core/Src/spi.c ****     /* Peripheral clock disable */
+ 327:Core/Src/spi.c ****     __HAL_RCC_SPI2_CLK_DISABLE();
+ 328:Core/Src/spi.c **** 
+ 329:Core/Src/spi.c ****     /**SPI2 GPIO Configuration
+ 330:Core/Src/spi.c ****     PB13     ------> SPI2_SCK
+ 331:Core/Src/spi.c ****     PB14     ------> SPI2_MISO
+ 332:Core/Src/spi.c ****     PB15     ------> SPI2_MOSI
+ 333:Core/Src/spi.c ****     */
+ 334:Core/Src/spi.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_13|GPIO_PIN_14|GPIO_PIN_15);
+ 335:Core/Src/spi.c **** 
+ 336:Core/Src/spi.c ****     /* SPI2 DMA DeInit */
+ 337:Core/Src/spi.c ****     HAL_DMA_DeInit(spiHandle->hdmarx);
+ 338:Core/Src/spi.c ****     HAL_DMA_DeInit(spiHandle->hdmatx);
+ 339:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_MspDeInit 1 */
+ 340:Core/Src/spi.c **** 
+ 341:Core/Src/spi.c ****   /* USER CODE END SPI2_MspDeInit 1 */
+ 342:Core/Src/spi.c ****   }
+ 343:Core/Src/spi.c ****   else if(spiHandle->Instance==SPI3)
+ 820              		.loc 1 343 8 is_stmt 1 view .LVU309
+ 821              		.loc 1 343 10 is_stmt 0 view .LVU310
+ 822 0012 1B4A     		ldr	r2, .L45+8
+ 823 0014 9342     		cmp	r3, r2
+ 824 0016 24D0     		beq	.L44
+ 825              	.LVL27:
+ 826              	.L37:
+ 344:Core/Src/spi.c ****   {
+ 345:Core/Src/spi.c ****   /* USER CODE BEGIN SPI3_MspDeInit 0 */
+ 346:Core/Src/spi.c **** 
+ 347:Core/Src/spi.c ****   /* USER CODE END SPI3_MspDeInit 0 */
+ 348:Core/Src/spi.c ****     /* Peripheral clock disable */
+ 349:Core/Src/spi.c ****     __HAL_RCC_SPI3_CLK_DISABLE();
+ 350:Core/Src/spi.c **** 
+ 351:Core/Src/spi.c ****     /**SPI3 GPIO Configuration
+ 352:Core/Src/spi.c ****     PB3     ------> SPI3_SCK
+ 353:Core/Src/spi.c ****     PB4     ------> SPI3_MISO
+ 354:Core/Src/spi.c ****     PB5     ------> SPI3_MOSI
+ 355:Core/Src/spi.c ****     */
+ 356:Core/Src/spi.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_3|GPIO_PIN_4|GPIO_PIN_5);
+ 357:Core/Src/spi.c **** 
+ 358:Core/Src/spi.c ****   /* USER CODE BEGIN SPI3_MspDeInit 1 */
+ 359:Core/Src/spi.c **** 
+ 360:Core/Src/spi.c ****   /* USER CODE END SPI3_MspDeInit 1 */
+ 361:Core/Src/spi.c ****   }
+ 362:Core/Src/spi.c **** }
+ 827              		.loc 1 362 1 view .LVU311
+ 828 0018 10BD     		pop	{r4, pc}
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 25
+
+
+ 829              	.LVL28:
+ 830              	.L42:
+ 305:Core/Src/spi.c **** 
+ 831              		.loc 1 305 5 is_stmt 1 view .LVU312
+ 832 001a 02F56042 		add	r2, r2, #57344
+ 833 001e 136E     		ldr	r3, [r2, #96]
+ 834 0020 23F48053 		bic	r3, r3, #4096
+ 835 0024 1366     		str	r3, [r2, #96]
+ 312:Core/Src/spi.c **** 
+ 836              		.loc 1 312 5 view .LVU313
+ 837 0026 E021     		movs	r1, #224
+ 838 0028 4FF09040 		mov	r0, #1207959552
+ 839              	.LVL29:
+ 312:Core/Src/spi.c **** 
+ 840              		.loc 1 312 5 is_stmt 0 view .LVU314
+ 841 002c FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 842              	.LVL30:
+ 315:Core/Src/spi.c ****     HAL_DMA_DeInit(spiHandle->hdmatx);
+ 843              		.loc 1 315 5 is_stmt 1 view .LVU315
+ 844 0030 A06D     		ldr	r0, [r4, #88]
+ 845 0032 FFF7FEFF 		bl	HAL_DMA_DeInit
+ 846              	.LVL31:
+ 316:Core/Src/spi.c ****   /* USER CODE BEGIN SPI1_MspDeInit 1 */
+ 847              		.loc 1 316 5 view .LVU316
+ 848 0036 606D     		ldr	r0, [r4, #84]
+ 849 0038 FFF7FEFF 		bl	HAL_DMA_DeInit
+ 850              	.LVL32:
+ 851 003c ECE7     		b	.L37
+ 852              	.LVL33:
+ 853              	.L43:
+ 327:Core/Src/spi.c **** 
+ 854              		.loc 1 327 5 view .LVU317
+ 855 003e 02F5EC32 		add	r2, r2, #120832
+ 856 0042 936D     		ldr	r3, [r2, #88]
+ 857 0044 23F48043 		bic	r3, r3, #16384
+ 858 0048 9365     		str	r3, [r2, #88]
+ 334:Core/Src/spi.c **** 
+ 859              		.loc 1 334 5 view .LVU318
+ 860 004a 4FF46041 		mov	r1, #57344
+ 861 004e 0D48     		ldr	r0, .L45+12
+ 862              	.LVL34:
+ 334:Core/Src/spi.c **** 
+ 863              		.loc 1 334 5 is_stmt 0 view .LVU319
+ 864 0050 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 865              	.LVL35:
+ 337:Core/Src/spi.c ****     HAL_DMA_DeInit(spiHandle->hdmatx);
+ 866              		.loc 1 337 5 is_stmt 1 view .LVU320
+ 867 0054 A06D     		ldr	r0, [r4, #88]
+ 868 0056 FFF7FEFF 		bl	HAL_DMA_DeInit
+ 869              	.LVL36:
+ 338:Core/Src/spi.c ****   /* USER CODE BEGIN SPI2_MspDeInit 1 */
+ 870              		.loc 1 338 5 view .LVU321
+ 871 005a 606D     		ldr	r0, [r4, #84]
+ 872 005c FFF7FEFF 		bl	HAL_DMA_DeInit
+ 873              	.LVL37:
+ 874 0060 DAE7     		b	.L37
+ 875              	.LVL38:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 26
+
+
+ 876              	.L44:
+ 349:Core/Src/spi.c **** 
+ 877              		.loc 1 349 5 view .LVU322
+ 878 0062 02F5EA32 		add	r2, r2, #119808
+ 879 0066 936D     		ldr	r3, [r2, #88]
+ 880 0068 23F40043 		bic	r3, r3, #32768
+ 881 006c 9365     		str	r3, [r2, #88]
+ 356:Core/Src/spi.c **** 
+ 882              		.loc 1 356 5 view .LVU323
+ 883 006e 3821     		movs	r1, #56
+ 884 0070 0448     		ldr	r0, .L45+12
+ 885              	.LVL39:
+ 356:Core/Src/spi.c **** 
+ 886              		.loc 1 356 5 is_stmt 0 view .LVU324
+ 887 0072 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 888              	.LVL40:
+ 889              		.loc 1 362 1 view .LVU325
+ 890 0076 CFE7     		b	.L37
+ 891              	.L46:
+ 892              		.align	2
+ 893              	.L45:
+ 894 0078 00300140 		.word	1073819648
+ 895 007c 00380040 		.word	1073756160
+ 896 0080 003C0040 		.word	1073757184
+ 897 0084 00040048 		.word	1207960576
+ 898              		.cfi_endproc
+ 899              	.LFE333:
+ 901              		.global	hdma_spi2_tx
+ 902              		.section	.bss.hdma_spi2_tx,"aw",%nobits
+ 903              		.align	2
+ 906              	hdma_spi2_tx:
+ 907 0000 00000000 		.space	96
+ 907      00000000 
+ 907      00000000 
+ 907      00000000 
+ 907      00000000 
+ 908              		.global	hdma_spi2_rx
+ 909              		.section	.bss.hdma_spi2_rx,"aw",%nobits
+ 910              		.align	2
+ 913              	hdma_spi2_rx:
+ 914 0000 00000000 		.space	96
+ 914      00000000 
+ 914      00000000 
+ 914      00000000 
+ 914      00000000 
+ 915              		.global	hdma_spi1_tx
+ 916              		.section	.bss.hdma_spi1_tx,"aw",%nobits
+ 917              		.align	2
+ 920              	hdma_spi1_tx:
+ 921 0000 00000000 		.space	96
+ 921      00000000 
+ 921      00000000 
+ 921      00000000 
+ 921      00000000 
+ 922              		.global	hdma_spi1_rx
+ 923              		.section	.bss.hdma_spi1_rx,"aw",%nobits
+ 924              		.align	2
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 27
+
+
+ 927              	hdma_spi1_rx:
+ 928 0000 00000000 		.space	96
+ 928      00000000 
+ 928      00000000 
+ 928      00000000 
+ 928      00000000 
+ 929              		.global	hspi3
+ 930              		.section	.bss.hspi3,"aw",%nobits
+ 931              		.align	2
+ 934              	hspi3:
+ 935 0000 00000000 		.space	100
+ 935      00000000 
+ 935      00000000 
+ 935      00000000 
+ 935      00000000 
+ 936              		.global	hspi2
+ 937              		.section	.bss.hspi2,"aw",%nobits
+ 938              		.align	2
+ 941              	hspi2:
+ 942 0000 00000000 		.space	100
+ 942      00000000 
+ 942      00000000 
+ 942      00000000 
+ 942      00000000 
+ 943              		.global	hspi1
+ 944              		.section	.bss.hspi1,"aw",%nobits
+ 945              		.align	2
+ 948              	hspi1:
+ 949 0000 00000000 		.space	100
+ 949      00000000 
+ 949      00000000 
+ 949      00000000 
+ 949      00000000 
+ 950              		.text
+ 951              	.Letext0:
+ 952              		.file 2 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 953              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 954              		.file 4 "Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g431xx.h"
+ 955              		.file 5 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h"
+ 956              		.file 6 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h"
+ 957              		.file 7 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h"
+ 958              		.file 8 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi.h"
+ 959              		.file 9 "Core/Inc/spi.h"
+ 960              		.file 10 "Core/Inc/main.h"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s 			page 28
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 spi.c
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:21     .text.MX_SPI1_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:27     .text.MX_SPI1_Init:00000000 MX_SPI1_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:107    .text.MX_SPI1_Init:00000044 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:948    .bss.hspi1:00000000 hspi1
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:113    .text.MX_SPI2_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:119    .text.MX_SPI2_Init:00000000 MX_SPI2_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:199    .text.MX_SPI2_Init:00000044 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:941    .bss.hspi2:00000000 hspi2
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:205    .text.MX_SPI3_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:211    .text.MX_SPI3_Init:00000000 MX_SPI3_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:291    .text.MX_SPI3_Init:00000044 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:934    .bss.hspi3:00000000 hspi3
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:297    .text.HAL_SPI_MspInit:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:303    .text.HAL_SPI_MspInit:00000000 HAL_SPI_MspInit
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:771    .text.HAL_SPI_MspInit:000001e0 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:927    .bss.hdma_spi1_rx:00000000 hdma_spi1_rx
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:920    .bss.hdma_spi1_tx:00000000 hdma_spi1_tx
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:913    .bss.hdma_spi2_rx:00000000 hdma_spi2_rx
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:906    .bss.hdma_spi2_tx:00000000 hdma_spi2_tx
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:788    .text.HAL_SPI_MspDeInit:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:794    .text.HAL_SPI_MspDeInit:00000000 HAL_SPI_MspDeInit
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:894    .text.HAL_SPI_MspDeInit:00000078 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:903    .bss.hdma_spi2_tx:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:910    .bss.hdma_spi2_rx:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:917    .bss.hdma_spi1_tx:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:924    .bss.hdma_spi1_rx:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:931    .bss.hspi3:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:938    .bss.hspi2:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cch4s6rh.s:945    .bss.hspi1:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_SPI_Init
+Error_Handler
+HAL_GPIO_Init
+HAL_DMA_Init
+HAL_GPIO_DeInit
+HAL_DMA_DeInit

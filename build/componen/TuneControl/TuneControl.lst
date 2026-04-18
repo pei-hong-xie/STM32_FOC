@@ -1,0 +1,2685 @@
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"TuneControl.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "componen/TuneControl/TuneControl.c"
+  20              		.section	.text.TuneControl_Clamp,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	TuneControl_Clamp:
+  27              	.LVL0:
+  28              	.LFB364:
+   1:componen/TuneControl/TuneControl.c **** #include "TuneControl.h"
+   2:componen/TuneControl/TuneControl.c **** 
+   3:componen/TuneControl/TuneControl.c **** #include <string.h>
+   4:componen/TuneControl/TuneControl.c **** 
+   5:componen/TuneControl/TuneControl.c **** #include "stm32g4xx_hal.h"
+   6:componen/TuneControl/TuneControl.c **** 
+   7:componen/TuneControl/TuneControl.c **** #include "../CDCTL/CDCTL.h"
+   8:componen/TuneControl/TuneControl.c **** #include "../Current_Sensor/Current_Sensor.h"
+   9:componen/TuneControl/TuneControl.c **** #include "../Debug/Debug.h"
+  10:componen/TuneControl/TuneControl.c **** #include "../DRV8323RS/DRV8323RS.h"
+  11:componen/TuneControl/TuneControl.c **** #include "../FOC/Current_Loop.h"
+  12:componen/TuneControl/TuneControl.c **** #include "../FOC/Speed_Loop.h"
+  13:componen/TuneControl/TuneControl.c **** #include "../cdnet/core/cdnet_core.h"
+  14:componen/TuneControl/TuneControl.c **** 
+  15:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_KP_MIN              0.0f
+  16:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_KP_MAX              5.0f
+  17:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_KI_MIN              0.0f
+  18:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_KI_MAX              500.0f
+  19:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_KD_MIN              0.0f
+  20:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_KD_MAX              2.0f
+  21:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_TARGET_RPM_MIN      (-5000.0f)
+  22:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_TARGET_RPM_MAX      5000.0f
+  23:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_ACCEL_RPM_S_MIN     1.0f
+  24:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_ACCEL_RPM_S_MAX     20000.0f
+  25:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_IQ_LIMIT_MIN        1.0f
+  26:componen/TuneControl/TuneControl.c **** #define TUNECTL_SPEED_IQ_LIMIT_MAX        3000.0f
+  27:componen/TuneControl/TuneControl.c **** #define TUNECTL_TX_PRIORITY_WINDOW_MS     250U
+  28:componen/TuneControl/TuneControl.c **** 
+  29:componen/TuneControl/TuneControl.c **** typedef struct
+  30:componen/TuneControl/TuneControl.c **** {
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 2
+
+
+  31:componen/TuneControl/TuneControl.c ****     CurrentLoop_Mode mode;
+  32:componen/TuneControl/TuneControl.c ****     float speed_kp;
+  33:componen/TuneControl/TuneControl.c ****     float speed_ki;
+  34:componen/TuneControl/TuneControl.c ****     float speed_kd;
+  35:componen/TuneControl/TuneControl.c ****     float speed_iq_limit;
+  36:componen/TuneControl/TuneControl.c ****     float speed_target_rpm;
+  37:componen/TuneControl/TuneControl.c ****     float speed_accel_rpm_s;
+  38:componen/TuneControl/TuneControl.c **** } TuneControl_Params;
+  39:componen/TuneControl/TuneControl.c **** 
+  40:componen/TuneControl/TuneControl.c **** static cdn_sock_t g_sock;
+  41:componen/TuneControl/TuneControl.c **** static cdn_ns_t *g_ns;
+  42:componen/TuneControl/TuneControl.c **** static uint8_t g_sock_bound;
+  43:componen/TuneControl/TuneControl.c **** static TuneControl_Params g_defaults;
+  44:componen/TuneControl/TuneControl.c **** static TuneControl_Params g_previous_safe;
+  45:componen/TuneControl/TuneControl.c **** static uint8_t g_previous_safe_valid;
+  46:componen/TuneControl/TuneControl.c **** static uint32_t g_last_apply_ms;
+  47:componen/TuneControl/TuneControl.c **** static uint16_t g_apply_seq;
+  48:componen/TuneControl/TuneControl.c **** static uint32_t g_tx_priority_until_ms;
+  49:componen/TuneControl/TuneControl.c **** 
+  50:componen/TuneControl/TuneControl.c **** static float TuneControl_Clamp(float value, float min_value, float max_value)
+  51:componen/TuneControl/TuneControl.c **** {
+  29              		.loc 1 51 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  52:componen/TuneControl/TuneControl.c ****     if (value < min_value)
+  34              		.loc 1 52 5 view .LVU1
+  35              		.loc 1 52 8 is_stmt 0 view .LVU2
+  36 0000 B4EEE00A 		vcmpe.f32	s0, s1
+  37 0004 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  38 0008 05D4     		bmi	.L3
+  53:componen/TuneControl/TuneControl.c ****     {
+  54:componen/TuneControl/TuneControl.c ****         return min_value;
+  55:componen/TuneControl/TuneControl.c ****     }
+  56:componen/TuneControl/TuneControl.c ****     if (value > max_value)
+  39              		.loc 1 56 5 is_stmt 1 view .LVU3
+  40              		.loc 1 56 8 is_stmt 0 view .LVU4
+  41 000a B4EEC10A 		vcmpe.f32	s0, s2
+  42 000e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  43 0012 03DC     		bgt	.L4
+  44 0014 7047     		bx	lr
+  45              	.L3:
+  54:componen/TuneControl/TuneControl.c ****     }
+  46              		.loc 1 54 16 view .LVU5
+  47 0016 B0EE600A 		vmov.f32	s0, s1
+  48              	.LVL1:
+  54:componen/TuneControl/TuneControl.c ****     }
+  49              		.loc 1 54 16 view .LVU6
+  50 001a 7047     		bx	lr
+  51              	.LVL2:
+  52              	.L4:
+  57:componen/TuneControl/TuneControl.c ****     {
+  58:componen/TuneControl/TuneControl.c ****         return max_value;
+  53              		.loc 1 58 16 view .LVU7
+  54 001c B0EE410A 		vmov.f32	s0, s2
+  55              	.LVL3:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 3
+
+
+  59:componen/TuneControl/TuneControl.c ****     }
+  60:componen/TuneControl/TuneControl.c ****     return value;
+  61:componen/TuneControl/TuneControl.c **** }
+  56              		.loc 1 61 1 view .LVU8
+  57 0020 7047     		bx	lr
+  58              		.cfi_endproc
+  59              	.LFE364:
+  61              		.section	.text.TuneControl_GetFlags,"ax",%progbits
+  62              		.align	1
+  63              		.syntax unified
+  64              		.thumb
+  65              		.thumb_func
+  67              	TuneControl_GetFlags:
+  68              	.LVL4:
+  69              	.LFB368:
+  62:componen/TuneControl/TuneControl.c **** 
+  63:componen/TuneControl/TuneControl.c **** static uint8_t TuneControl_IsFaultLocked(void)
+  64:componen/TuneControl/TuneControl.c **** {
+  65:componen/TuneControl/TuneControl.c ****     return DRV8323RS_FaultActive() ? 1U : 0U;
+  66:componen/TuneControl/TuneControl.c **** }
+  67:componen/TuneControl/TuneControl.c **** 
+  68:componen/TuneControl/TuneControl.c **** static void TuneControl_ReadParams(TuneControl_Params *out)
+  69:componen/TuneControl/TuneControl.c **** {
+  70:componen/TuneControl/TuneControl.c ****     CurrentLoop_TuneState state;
+  71:componen/TuneControl/TuneControl.c **** 
+  72:componen/TuneControl/TuneControl.c ****     if (out == NULL)
+  73:componen/TuneControl/TuneControl.c ****     {
+  74:componen/TuneControl/TuneControl.c ****         return;
+  75:componen/TuneControl/TuneControl.c ****     }
+  76:componen/TuneControl/TuneControl.c **** 
+  77:componen/TuneControl/TuneControl.c ****     CurrentLoop_GetTuneState(&state);
+  78:componen/TuneControl/TuneControl.c ****     out->mode = state.mode;
+  79:componen/TuneControl/TuneControl.c ****     out->speed_kp = state.speed_kp;
+  80:componen/TuneControl/TuneControl.c ****     out->speed_ki = state.speed_ki;
+  81:componen/TuneControl/TuneControl.c ****     out->speed_kd = state.speed_kd;
+  82:componen/TuneControl/TuneControl.c ****     out->speed_iq_limit = state.speed_iq_limit;
+  83:componen/TuneControl/TuneControl.c ****     out->speed_target_rpm = state.speed_target_rpm_cmd;
+  84:componen/TuneControl/TuneControl.c ****     out->speed_accel_rpm_s = state.speed_accel_rpm_s;
+  85:componen/TuneControl/TuneControl.c **** }
+  86:componen/TuneControl/TuneControl.c **** 
+  87:componen/TuneControl/TuneControl.c **** static uint8_t TuneControl_ApplyParams(const TuneControl_Params *params)
+  88:componen/TuneControl/TuneControl.c **** {
+  89:componen/TuneControl/TuneControl.c ****     uint8_t clamped = 0U;
+  90:componen/TuneControl/TuneControl.c ****     TuneControl_Params applied;
+  91:componen/TuneControl/TuneControl.c **** 
+  92:componen/TuneControl/TuneControl.c ****     if (params == NULL)
+  93:componen/TuneControl/TuneControl.c ****     {
+  94:componen/TuneControl/TuneControl.c ****         return TUNECTL_STATUS_INVALID;
+  95:componen/TuneControl/TuneControl.c ****     }
+  96:componen/TuneControl/TuneControl.c **** 
+  97:componen/TuneControl/TuneControl.c ****     applied = *params;
+  98:componen/TuneControl/TuneControl.c ****     if (applied.mode != CURRENT_LOOP_MODE_CURRENT && applied.mode != CURRENT_LOOP_MODE_SPEED)
+  99:componen/TuneControl/TuneControl.c ****     {
+ 100:componen/TuneControl/TuneControl.c ****         applied.mode = CURRENT_LOOP_MODE_SPEED;
+ 101:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 102:componen/TuneControl/TuneControl.c ****     }
+ 103:componen/TuneControl/TuneControl.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 4
+
+
+ 104:componen/TuneControl/TuneControl.c ****     if (applied.speed_kp != TuneControl_Clamp(applied.speed_kp, TUNECTL_SPEED_KP_MIN, TUNECTL_SPEED
+ 105:componen/TuneControl/TuneControl.c ****     {
+ 106:componen/TuneControl/TuneControl.c ****         applied.speed_kp = TuneControl_Clamp(applied.speed_kp, TUNECTL_SPEED_KP_MIN, TUNECTL_SPEED_
+ 107:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 108:componen/TuneControl/TuneControl.c ****     }
+ 109:componen/TuneControl/TuneControl.c ****     if (applied.speed_ki != TuneControl_Clamp(applied.speed_ki, TUNECTL_SPEED_KI_MIN, TUNECTL_SPEED
+ 110:componen/TuneControl/TuneControl.c ****     {
+ 111:componen/TuneControl/TuneControl.c ****         applied.speed_ki = TuneControl_Clamp(applied.speed_ki, TUNECTL_SPEED_KI_MIN, TUNECTL_SPEED_
+ 112:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 113:componen/TuneControl/TuneControl.c ****     }
+ 114:componen/TuneControl/TuneControl.c ****     if (applied.speed_kd != TuneControl_Clamp(applied.speed_kd, TUNECTL_SPEED_KD_MIN, TUNECTL_SPEED
+ 115:componen/TuneControl/TuneControl.c ****     {
+ 116:componen/TuneControl/TuneControl.c ****         applied.speed_kd = TuneControl_Clamp(applied.speed_kd, TUNECTL_SPEED_KD_MIN, TUNECTL_SPEED_
+ 117:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 118:componen/TuneControl/TuneControl.c ****     }
+ 119:componen/TuneControl/TuneControl.c ****     if (applied.speed_target_rpm != TuneControl_Clamp(applied.speed_target_rpm, TUNECTL_SPEED_TARGE
+ 120:componen/TuneControl/TuneControl.c ****     {
+ 121:componen/TuneControl/TuneControl.c ****         applied.speed_target_rpm = TuneControl_Clamp(applied.speed_target_rpm, TUNECTL_SPEED_TARGET
+ 122:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 123:componen/TuneControl/TuneControl.c ****     }
+ 124:componen/TuneControl/TuneControl.c ****     if (applied.speed_accel_rpm_s != TuneControl_Clamp(applied.speed_accel_rpm_s, TUNECTL_SPEED_ACC
+ 125:componen/TuneControl/TuneControl.c ****     {
+ 126:componen/TuneControl/TuneControl.c ****         applied.speed_accel_rpm_s = TuneControl_Clamp(applied.speed_accel_rpm_s, TUNECTL_SPEED_ACCE
+ 127:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 128:componen/TuneControl/TuneControl.c ****     }
+ 129:componen/TuneControl/TuneControl.c ****     if (applied.speed_iq_limit != TuneControl_Clamp(applied.speed_iq_limit, TUNECTL_SPEED_IQ_LIMIT_
+ 130:componen/TuneControl/TuneControl.c ****     {
+ 131:componen/TuneControl/TuneControl.c ****         applied.speed_iq_limit = TuneControl_Clamp(applied.speed_iq_limit, TUNECTL_SPEED_IQ_LIMIT_M
+ 132:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 133:componen/TuneControl/TuneControl.c ****     }
+ 134:componen/TuneControl/TuneControl.c **** 
+ 135:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetMode(applied.mode);
+ 136:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedPid(applied.speed_kp, applied.speed_ki, applied.speed_kd);
+ 137:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedIqLimit(applied.speed_iq_limit);
+ 138:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedAccelRpm(applied.speed_accel_rpm_s);
+ 139:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedTargetRpm(applied.speed_target_rpm);
+ 140:componen/TuneControl/TuneControl.c **** 
+ 141:componen/TuneControl/TuneControl.c ****     return clamped ? TUNECTL_STATUS_APPLIED_CLAMPED : TUNECTL_STATUS_OK;
+ 142:componen/TuneControl/TuneControl.c **** }
+ 143:componen/TuneControl/TuneControl.c **** 
+ 144:componen/TuneControl/TuneControl.c **** static uint8_t TuneControl_GetFlags(const CurrentLoop_TuneState *state)
+ 145:componen/TuneControl/TuneControl.c **** {
+  70              		.loc 1 145 1 is_stmt 1 view -0
+  71              		.cfi_startproc
+  72              		@ args = 0, pretend = 0, frame = 0
+  73              		@ frame_needed = 0, uses_anonymous_args = 0
+  74              		@ link register save eliminated.
+ 146:componen/TuneControl/TuneControl.c ****     uint8_t flags = 0U;
+  75              		.loc 1 146 5 view .LVU10
+ 147:componen/TuneControl/TuneControl.c **** 
+ 148:componen/TuneControl/TuneControl.c ****     if (state == NULL)
+  76              		.loc 1 148 5 view .LVU11
+  77              		.loc 1 148 8 is_stmt 0 view .LVU12
+  78 0000 0346     		mov	r3, r0
+  79 0002 38B1     		cbz	r0, .L8
+ 149:componen/TuneControl/TuneControl.c ****     {
+ 150:componen/TuneControl/TuneControl.c ****         return 0U;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 5
+
+
+ 151:componen/TuneControl/TuneControl.c ****     }
+ 152:componen/TuneControl/TuneControl.c **** 
+ 153:componen/TuneControl/TuneControl.c ****     if (state->speed_enabled != 0U)
+  80              		.loc 1 153 5 is_stmt 1 view .LVU13
+  81              		.loc 1 153 14 is_stmt 0 view .LVU14
+  82 0004 4078     		ldrb	r0, [r0, #1]	@ zero_extendqisi2
+  83              	.LVL5:
+  84              		.loc 1 153 8 view .LVU15
+  85 0006 00B1     		cbz	r0, .L7
+ 154:componen/TuneControl/TuneControl.c ****     {
+ 155:componen/TuneControl/TuneControl.c ****         flags |= TUNECTL_FLAG_SPEED_ENABLED;
+  86              		.loc 1 155 15 view .LVU16
+  87 0008 0120     		movs	r0, #1
+  88              	.L7:
+  89              	.LVL6:
+ 156:componen/TuneControl/TuneControl.c ****     }
+ 157:componen/TuneControl/TuneControl.c ****     if (state->fault_active != 0U)
+  90              		.loc 1 157 5 is_stmt 1 view .LVU17
+  91              		.loc 1 157 14 is_stmt 0 view .LVU18
+  92 000a 9B78     		ldrb	r3, [r3, #2]	@ zero_extendqisi2
+  93              	.LVL7:
+  94              		.loc 1 157 8 view .LVU19
+  95 000c 1BB1     		cbz	r3, .L6
+ 158:componen/TuneControl/TuneControl.c ****     {
+ 159:componen/TuneControl/TuneControl.c ****         flags |= TUNECTL_FLAG_FAULT_ACTIVE;
+  96              		.loc 1 159 9 is_stmt 1 view .LVU20
+  97              		.loc 1 159 15 is_stmt 0 view .LVU21
+  98 000e 40F00200 		orr	r0, r0, #2
+  99              	.LVL8:
+ 100              		.loc 1 159 15 view .LVU22
+ 101 0012 7047     		bx	lr
+ 102              	.LVL9:
+ 103              	.L8:
+ 150:componen/TuneControl/TuneControl.c ****     }
+ 104              		.loc 1 150 16 view .LVU23
+ 105 0014 0020     		movs	r0, #0
+ 106              	.LVL10:
+ 107              	.L6:
+ 160:componen/TuneControl/TuneControl.c ****     }
+ 161:componen/TuneControl/TuneControl.c ****     return flags;
+ 162:componen/TuneControl/TuneControl.c **** }
+ 108              		.loc 1 162 1 view .LVU24
+ 109 0016 7047     		bx	lr
+ 110              		.cfi_endproc
+ 111              	.LFE368:
+ 113              		.section	.text.TuneControl_ReadParams,"ax",%progbits
+ 114              		.align	1
+ 115              		.syntax unified
+ 116              		.thumb
+ 117              		.thumb_func
+ 119              	TuneControl_ReadParams:
+ 120              	.LVL11:
+ 121              	.LFB366:
+  69:componen/TuneControl/TuneControl.c ****     CurrentLoop_TuneState state;
+ 122              		.loc 1 69 1 is_stmt 1 view -0
+ 123              		.cfi_startproc
+ 124              		@ args = 0, pretend = 0, frame = 64
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 6
+
+
+ 125              		@ frame_needed = 0, uses_anonymous_args = 0
+  70:componen/TuneControl/TuneControl.c **** 
+ 126              		.loc 1 70 5 view .LVU26
+  72:componen/TuneControl/TuneControl.c ****     {
+ 127              		.loc 1 72 5 view .LVU27
+  72:componen/TuneControl/TuneControl.c ****     {
+ 128              		.loc 1 72 8 is_stmt 0 view .LVU28
+ 129 0000 B0B1     		cbz	r0, .L14
+  69:componen/TuneControl/TuneControl.c ****     CurrentLoop_TuneState state;
+ 130              		.loc 1 69 1 view .LVU29
+ 131 0002 10B5     		push	{r4, lr}
+ 132              	.LCFI0:
+ 133              		.cfi_def_cfa_offset 8
+ 134              		.cfi_offset 4, -8
+ 135              		.cfi_offset 14, -4
+ 136 0004 90B0     		sub	sp, sp, #64
+ 137              	.LCFI1:
+ 138              		.cfi_def_cfa_offset 72
+ 139 0006 0446     		mov	r4, r0
+  77:componen/TuneControl/TuneControl.c ****     out->mode = state.mode;
+ 140              		.loc 1 77 5 is_stmt 1 view .LVU30
+ 141 0008 01A8     		add	r0, sp, #4
+ 142              	.LVL12:
+  77:componen/TuneControl/TuneControl.c ****     out->mode = state.mode;
+ 143              		.loc 1 77 5 is_stmt 0 view .LVU31
+ 144 000a FFF7FEFF 		bl	CurrentLoop_GetTuneState
+ 145              	.LVL13:
+  78:componen/TuneControl/TuneControl.c ****     out->speed_kp = state.speed_kp;
+ 146              		.loc 1 78 5 is_stmt 1 view .LVU32
+  78:componen/TuneControl/TuneControl.c ****     out->speed_kp = state.speed_kp;
+ 147              		.loc 1 78 22 is_stmt 0 view .LVU33
+ 148 000e 9DF80430 		ldrb	r3, [sp, #4]	@ zero_extendqisi2
+  78:componen/TuneControl/TuneControl.c ****     out->speed_kp = state.speed_kp;
+ 149              		.loc 1 78 15 view .LVU34
+ 150 0012 2370     		strb	r3, [r4]
+  79:componen/TuneControl/TuneControl.c ****     out->speed_ki = state.speed_ki;
+ 151              		.loc 1 79 5 is_stmt 1 view .LVU35
+  79:componen/TuneControl/TuneControl.c ****     out->speed_ki = state.speed_ki;
+ 152              		.loc 1 79 26 is_stmt 0 view .LVU36
+ 153 0014 029B     		ldr	r3, [sp, #8]	@ float
+  79:componen/TuneControl/TuneControl.c ****     out->speed_ki = state.speed_ki;
+ 154              		.loc 1 79 19 view .LVU37
+ 155 0016 6360     		str	r3, [r4, #4]	@ float
+  80:componen/TuneControl/TuneControl.c ****     out->speed_kd = state.speed_kd;
+ 156              		.loc 1 80 5 is_stmt 1 view .LVU38
+  80:componen/TuneControl/TuneControl.c ****     out->speed_kd = state.speed_kd;
+ 157              		.loc 1 80 26 is_stmt 0 view .LVU39
+ 158 0018 039B     		ldr	r3, [sp, #12]	@ float
+  80:componen/TuneControl/TuneControl.c ****     out->speed_kd = state.speed_kd;
+ 159              		.loc 1 80 19 view .LVU40
+ 160 001a A360     		str	r3, [r4, #8]	@ float
+  81:componen/TuneControl/TuneControl.c ****     out->speed_iq_limit = state.speed_iq_limit;
+ 161              		.loc 1 81 5 is_stmt 1 view .LVU41
+  81:componen/TuneControl/TuneControl.c ****     out->speed_iq_limit = state.speed_iq_limit;
+ 162              		.loc 1 81 26 is_stmt 0 view .LVU42
+ 163 001c 049B     		ldr	r3, [sp, #16]	@ float
+  81:componen/TuneControl/TuneControl.c ****     out->speed_iq_limit = state.speed_iq_limit;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 7
+
+
+ 164              		.loc 1 81 19 view .LVU43
+ 165 001e E360     		str	r3, [r4, #12]	@ float
+  82:componen/TuneControl/TuneControl.c ****     out->speed_target_rpm = state.speed_target_rpm_cmd;
+ 166              		.loc 1 82 5 is_stmt 1 view .LVU44
+  82:componen/TuneControl/TuneControl.c ****     out->speed_target_rpm = state.speed_target_rpm_cmd;
+ 167              		.loc 1 82 32 is_stmt 0 view .LVU45
+ 168 0020 059B     		ldr	r3, [sp, #20]	@ float
+  82:componen/TuneControl/TuneControl.c ****     out->speed_target_rpm = state.speed_target_rpm_cmd;
+ 169              		.loc 1 82 25 view .LVU46
+ 170 0022 2361     		str	r3, [r4, #16]	@ float
+  83:componen/TuneControl/TuneControl.c ****     out->speed_accel_rpm_s = state.speed_accel_rpm_s;
+ 171              		.loc 1 83 5 is_stmt 1 view .LVU47
+  83:componen/TuneControl/TuneControl.c ****     out->speed_accel_rpm_s = state.speed_accel_rpm_s;
+ 172              		.loc 1 83 34 is_stmt 0 view .LVU48
+ 173 0024 069B     		ldr	r3, [sp, #24]	@ float
+  83:componen/TuneControl/TuneControl.c ****     out->speed_accel_rpm_s = state.speed_accel_rpm_s;
+ 174              		.loc 1 83 27 view .LVU49
+ 175 0026 6361     		str	r3, [r4, #20]	@ float
+  84:componen/TuneControl/TuneControl.c **** }
+ 176              		.loc 1 84 5 is_stmt 1 view .LVU50
+  84:componen/TuneControl/TuneControl.c **** }
+ 177              		.loc 1 84 35 is_stmt 0 view .LVU51
+ 178 0028 089B     		ldr	r3, [sp, #32]	@ float
+  84:componen/TuneControl/TuneControl.c **** }
+ 179              		.loc 1 84 28 view .LVU52
+ 180 002a A361     		str	r3, [r4, #24]	@ float
+  85:componen/TuneControl/TuneControl.c **** 
+ 181              		.loc 1 85 1 view .LVU53
+ 182 002c 10B0     		add	sp, sp, #64
+ 183              	.LCFI2:
+ 184              		.cfi_def_cfa_offset 8
+ 185              		@ sp needed
+ 186 002e 10BD     		pop	{r4, pc}
+ 187              	.LVL14:
+ 188              	.L14:
+ 189              	.LCFI3:
+ 190              		.cfi_def_cfa_offset 0
+ 191              		.cfi_restore 4
+ 192              		.cfi_restore 14
+  85:componen/TuneControl/TuneControl.c **** 
+ 193              		.loc 1 85 1 view .LVU54
+ 194 0030 7047     		bx	lr
+ 195              		.cfi_endproc
+ 196              	.LFE366:
+ 198              		.section	.text.TuneControl_RequestTxPriority,"ax",%progbits
+ 199              		.align	1
+ 200              		.syntax unified
+ 201              		.thumb
+ 202              		.thumb_func
+ 204              	TuneControl_RequestTxPriority:
+ 205              	.LVL15:
+ 206              	.LFB371:
+ 163:componen/TuneControl/TuneControl.c **** 
+ 164:componen/TuneControl/TuneControl.c **** static void TuneControl_SendState(cdn_pkt_t *pkt, uint8_t status, uint8_t last_cmd)
+ 165:componen/TuneControl/TuneControl.c **** {
+ 166:componen/TuneControl/TuneControl.c ****     CurrentLoop_TuneState state;
+ 167:componen/TuneControl/TuneControl.c ****     TuneControl_StatePacket reply;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 8
+
+
+ 168:componen/TuneControl/TuneControl.c **** 
+ 169:componen/TuneControl/TuneControl.c ****     if (pkt == NULL)
+ 170:componen/TuneControl/TuneControl.c ****     {
+ 171:componen/TuneControl/TuneControl.c ****         return;
+ 172:componen/TuneControl/TuneControl.c ****     }
+ 173:componen/TuneControl/TuneControl.c **** 
+ 174:componen/TuneControl/TuneControl.c ****     CurrentLoop_GetTuneState(&state);
+ 175:componen/TuneControl/TuneControl.c ****     pkt->dst = pkt->src;
+ 176:componen/TuneControl/TuneControl.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 177:componen/TuneControl/TuneControl.c **** 
+ 178:componen/TuneControl/TuneControl.c ****     memset(&reply, 0, sizeof(reply));
+ 179:componen/TuneControl/TuneControl.c ****     reply.type = TUNECTL_PKT_STATE;
+ 180:componen/TuneControl/TuneControl.c ****     reply.status = status;
+ 181:componen/TuneControl/TuneControl.c ****     reply.mode = (uint8_t)state.mode;
+ 182:componen/TuneControl/TuneControl.c ****     reply.flags = TuneControl_GetFlags(&state);
+ 183:componen/TuneControl/TuneControl.c ****     reply.last_cmd = last_cmd;
+ 184:componen/TuneControl/TuneControl.c ****     reply.apply_seq = g_apply_seq;
+ 185:componen/TuneControl/TuneControl.c ****     reply.speed_kp = state.speed_kp;
+ 186:componen/TuneControl/TuneControl.c ****     reply.speed_ki = state.speed_ki;
+ 187:componen/TuneControl/TuneControl.c ****     reply.speed_kd = state.speed_kd;
+ 188:componen/TuneControl/TuneControl.c ****     reply.speed_iq_limit = state.speed_iq_limit;
+ 189:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm_cmd = state.speed_target_rpm_cmd;
+ 190:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm = state.speed_target_rpm;
+ 191:componen/TuneControl/TuneControl.c ****     reply.speed_accel_rpm_s = state.speed_accel_rpm_s;
+ 192:componen/TuneControl/TuneControl.c ****     reply.speed_measured_rpm = state.speed_measured_rpm;
+ 193:componen/TuneControl/TuneControl.c ****     reply.speed_iq_ref = state.speed_iq_ref;
+ 194:componen/TuneControl/TuneControl.c ****     reply.id_target = state.id_target;
+ 195:componen/TuneControl/TuneControl.c ****     reply.iq_target = state.iq_target;
+ 196:componen/TuneControl/TuneControl.c ****     reply.id_meas = state.id_meas;
+ 197:componen/TuneControl/TuneControl.c ****     reply.iq_meas = state.iq_meas;
+ 198:componen/TuneControl/TuneControl.c ****     reply.bus_voltage = state.bus_voltage;
+ 199:componen/TuneControl/TuneControl.c **** 
+ 200:componen/TuneControl/TuneControl.c ****     memcpy(pkt->dat, &reply, sizeof(reply));
+ 201:componen/TuneControl/TuneControl.c ****     pkt->len = (uint8_t)sizeof(reply);
+ 202:componen/TuneControl/TuneControl.c ****     cdn_sock_sendto(&g_sock, pkt);
+ 203:componen/TuneControl/TuneControl.c **** }
+ 204:componen/TuneControl/TuneControl.c **** 
+ 205:componen/TuneControl/TuneControl.c **** static uint8_t TuneControl_CanApplyNow(void)
+ 206:componen/TuneControl/TuneControl.c **** {
+ 207:componen/TuneControl/TuneControl.c ****     uint32_t now = HAL_GetTick();
+ 208:componen/TuneControl/TuneControl.c ****     return (uint32_t)(now - g_last_apply_ms) >= TUNECTL_MIN_APPLY_INTERVAL_MS;
+ 209:componen/TuneControl/TuneControl.c **** }
+ 210:componen/TuneControl/TuneControl.c **** 
+ 211:componen/TuneControl/TuneControl.c **** static void TuneControl_RequestTxPriority(uint32_t duration_ms)
+ 212:componen/TuneControl/TuneControl.c **** {
+ 207              		.loc 1 212 1 is_stmt 1 view -0
+ 208              		.cfi_startproc
+ 209              		@ args = 0, pretend = 0, frame = 0
+ 210              		@ frame_needed = 0, uses_anonymous_args = 0
+ 211              		.loc 1 212 1 is_stmt 0 view .LVU56
+ 212 0000 10B5     		push	{r4, lr}
+ 213              	.LCFI4:
+ 214              		.cfi_def_cfa_offset 8
+ 215              		.cfi_offset 4, -8
+ 216              		.cfi_offset 14, -4
+ 217 0002 0446     		mov	r4, r0
+ 213:componen/TuneControl/TuneControl.c ****     uint32_t now = HAL_GetTick();
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 9
+
+
+ 218              		.loc 1 213 5 is_stmt 1 view .LVU57
+ 219              		.loc 1 213 20 is_stmt 0 view .LVU58
+ 220 0004 FFF7FEFF 		bl	HAL_GetTick
+ 221              	.LVL16:
+ 214:componen/TuneControl/TuneControl.c ****     uint32_t until = now + duration_ms;
+ 222              		.loc 1 214 5 is_stmt 1 view .LVU59
+ 223              		.loc 1 214 14 is_stmt 0 view .LVU60
+ 224 0008 2044     		add	r0, r0, r4
+ 225              	.LVL17:
+ 215:componen/TuneControl/TuneControl.c **** 
+ 216:componen/TuneControl/TuneControl.c ****     if ((int32_t)(until - g_tx_priority_until_ms) > 0)
+ 226              		.loc 1 216 5 is_stmt 1 view .LVU61
+ 227              		.loc 1 216 25 is_stmt 0 view .LVU62
+ 228 000a 044B     		ldr	r3, .L20
+ 229 000c 1B68     		ldr	r3, [r3]
+ 230 000e C31A     		subs	r3, r0, r3
+ 231              		.loc 1 216 8 view .LVU63
+ 232 0010 002B     		cmp	r3, #0
+ 233 0012 01DD     		ble	.L17
+ 217:componen/TuneControl/TuneControl.c ****     {
+ 218:componen/TuneControl/TuneControl.c ****         g_tx_priority_until_ms = until;
+ 234              		.loc 1 218 9 is_stmt 1 view .LVU64
+ 235              		.loc 1 218 32 is_stmt 0 view .LVU65
+ 236 0014 014B     		ldr	r3, .L20
+ 237 0016 1860     		str	r0, [r3]
+ 238              	.L17:
+ 219:componen/TuneControl/TuneControl.c ****     }
+ 220:componen/TuneControl/TuneControl.c **** }
+ 239              		.loc 1 220 1 view .LVU66
+ 240 0018 10BD     		pop	{r4, pc}
+ 241              	.LVL18:
+ 242              	.L21:
+ 243              		.loc 1 220 1 view .LVU67
+ 244 001a 00BF     		.align	2
+ 245              	.L20:
+ 246 001c 00000000 		.word	g_tx_priority_until_ms
+ 247              		.cfi_endproc
+ 248              	.LFE371:
+ 250              		.section	.text.TuneControl_CanApplyNow,"ax",%progbits
+ 251              		.align	1
+ 252              		.syntax unified
+ 253              		.thumb
+ 254              		.thumb_func
+ 256              	TuneControl_CanApplyNow:
+ 257              	.LFB370:
+ 206:componen/TuneControl/TuneControl.c ****     uint32_t now = HAL_GetTick();
+ 258              		.loc 1 206 1 is_stmt 1 view -0
+ 259              		.cfi_startproc
+ 260              		@ args = 0, pretend = 0, frame = 0
+ 261              		@ frame_needed = 0, uses_anonymous_args = 0
+ 262 0000 08B5     		push	{r3, lr}
+ 263              	.LCFI5:
+ 264              		.cfi_def_cfa_offset 8
+ 265              		.cfi_offset 3, -8
+ 266              		.cfi_offset 14, -4
+ 207:componen/TuneControl/TuneControl.c ****     return (uint32_t)(now - g_last_apply_ms) >= TUNECTL_MIN_APPLY_INTERVAL_MS;
+ 267              		.loc 1 207 5 view .LVU69
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 10
+
+
+ 207:componen/TuneControl/TuneControl.c ****     return (uint32_t)(now - g_last_apply_ms) >= TUNECTL_MIN_APPLY_INTERVAL_MS;
+ 268              		.loc 1 207 20 is_stmt 0 view .LVU70
+ 269 0002 FFF7FEFF 		bl	HAL_GetTick
+ 270              	.LVL19:
+ 208:componen/TuneControl/TuneControl.c **** }
+ 271              		.loc 1 208 5 is_stmt 1 view .LVU71
+ 208:componen/TuneControl/TuneControl.c **** }
+ 272              		.loc 1 208 27 is_stmt 0 view .LVU72
+ 273 0006 044B     		ldr	r3, .L24
+ 274 0008 1B68     		ldr	r3, [r3]
+ 275 000a C01A     		subs	r0, r0, r3
+ 276              	.LVL20:
+ 209:componen/TuneControl/TuneControl.c **** 
+ 277              		.loc 1 209 1 view .LVU73
+ 278 000c C728     		cmp	r0, #199
+ 279 000e 94BF     		ite	ls
+ 280 0010 0020     		movls	r0, #0
+ 281 0012 0120     		movhi	r0, #1
+ 282 0014 08BD     		pop	{r3, pc}
+ 283              	.L25:
+ 284 0016 00BF     		.align	2
+ 285              	.L24:
+ 286 0018 00000000 		.word	g_last_apply_ms
+ 287              		.cfi_endproc
+ 288              	.LFE370:
+ 290              		.section	.text.TuneControl_MarkApplied,"ax",%progbits
+ 291              		.align	1
+ 292              		.syntax unified
+ 293              		.thumb
+ 294              		.thumb_func
+ 296              	TuneControl_MarkApplied:
+ 297              	.LFB372:
+ 221:componen/TuneControl/TuneControl.c **** 
+ 222:componen/TuneControl/TuneControl.c **** static void TuneControl_MarkApplied(void)
+ 223:componen/TuneControl/TuneControl.c **** {
+ 298              		.loc 1 223 1 is_stmt 1 view -0
+ 299              		.cfi_startproc
+ 300              		@ args = 0, pretend = 0, frame = 0
+ 301              		@ frame_needed = 0, uses_anonymous_args = 0
+ 302 0000 08B5     		push	{r3, lr}
+ 303              	.LCFI6:
+ 304              		.cfi_def_cfa_offset 8
+ 305              		.cfi_offset 3, -8
+ 306              		.cfi_offset 14, -4
+ 224:componen/TuneControl/TuneControl.c ****     g_last_apply_ms = HAL_GetTick();
+ 307              		.loc 1 224 5 view .LVU75
+ 308              		.loc 1 224 23 is_stmt 0 view .LVU76
+ 309 0002 FFF7FEFF 		bl	HAL_GetTick
+ 310              	.LVL21:
+ 311              		.loc 1 224 21 discriminator 1 view .LVU77
+ 312 0006 034B     		ldr	r3, .L28
+ 313 0008 1860     		str	r0, [r3]
+ 225:componen/TuneControl/TuneControl.c ****     g_apply_seq++;
+ 314              		.loc 1 225 5 is_stmt 1 view .LVU78
+ 315              		.loc 1 225 16 is_stmt 0 view .LVU79
+ 316 000a 034A     		ldr	r2, .L28+4
+ 317 000c 1388     		ldrh	r3, [r2]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 11
+
+
+ 318 000e 0133     		adds	r3, r3, #1
+ 319 0010 1380     		strh	r3, [r2]	@ movhi
+ 226:componen/TuneControl/TuneControl.c **** }
+ 320              		.loc 1 226 1 view .LVU80
+ 321 0012 08BD     		pop	{r3, pc}
+ 322              	.L29:
+ 323              		.align	2
+ 324              	.L28:
+ 325 0014 00000000 		.word	g_last_apply_ms
+ 326 0018 00000000 		.word	g_apply_seq
+ 327              		.cfi_endproc
+ 328              	.LFE372:
+ 330              		.section	.text.TuneControl_IsFaultLocked,"ax",%progbits
+ 331              		.align	1
+ 332              		.syntax unified
+ 333              		.thumb
+ 334              		.thumb_func
+ 336              	TuneControl_IsFaultLocked:
+ 337              	.LFB365:
+  64:componen/TuneControl/TuneControl.c ****     return DRV8323RS_FaultActive() ? 1U : 0U;
+ 338              		.loc 1 64 1 is_stmt 1 view -0
+ 339              		.cfi_startproc
+ 340              		@ args = 0, pretend = 0, frame = 0
+ 341              		@ frame_needed = 0, uses_anonymous_args = 0
+ 342 0000 08B5     		push	{r3, lr}
+ 343              	.LCFI7:
+ 344              		.cfi_def_cfa_offset 8
+ 345              		.cfi_offset 3, -8
+ 346              		.cfi_offset 14, -4
+  65:componen/TuneControl/TuneControl.c **** }
+ 347              		.loc 1 65 5 view .LVU82
+  65:componen/TuneControl/TuneControl.c **** }
+ 348              		.loc 1 65 12 is_stmt 0 view .LVU83
+ 349 0002 FFF7FEFF 		bl	DRV8323RS_FaultActive
+ 350              	.LVL22:
+  65:componen/TuneControl/TuneControl.c **** }
+ 351              		.loc 1 65 41 discriminator 1 view .LVU84
+ 352 0006 08B1     		cbz	r0, .L32
+ 353 0008 0120     		movs	r0, #1
+ 354              	.L31:
+  66:componen/TuneControl/TuneControl.c **** 
+ 355              		.loc 1 66 1 view .LVU85
+ 356 000a 08BD     		pop	{r3, pc}
+ 357              	.L32:
+  65:componen/TuneControl/TuneControl.c **** }
+ 358              		.loc 1 65 41 discriminator 2 view .LVU86
+ 359 000c 0020     		movs	r0, #0
+ 360 000e FCE7     		b	.L31
+ 361              		.cfi_endproc
+ 362              	.LFE365:
+ 364              		.section	.text.TuneControl_ApplyParams,"ax",%progbits
+ 365              		.align	1
+ 366              		.syntax unified
+ 367              		.thumb
+ 368              		.thumb_func
+ 370              	TuneControl_ApplyParams:
+ 371              	.LVL23:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 12
+
+
+ 372              	.LFB367:
+  88:componen/TuneControl/TuneControl.c ****     uint8_t clamped = 0U;
+ 373              		.loc 1 88 1 is_stmt 1 view -0
+ 374              		.cfi_startproc
+ 375              		@ args = 0, pretend = 0, frame = 32
+ 376              		@ frame_needed = 0, uses_anonymous_args = 0
+  88:componen/TuneControl/TuneControl.c ****     uint8_t clamped = 0U;
+ 377              		.loc 1 88 1 is_stmt 0 view .LVU88
+ 378 0000 10B5     		push	{r4, lr}
+ 379              	.LCFI8:
+ 380              		.cfi_def_cfa_offset 8
+ 381              		.cfi_offset 4, -8
+ 382              		.cfi_offset 14, -4
+ 383 0002 2DED028B 		vpush.64	{d8}
+ 384              	.LCFI9:
+ 385              		.cfi_def_cfa_offset 16
+ 386              		.cfi_offset 80, -16
+ 387              		.cfi_offset 81, -12
+ 388 0006 88B0     		sub	sp, sp, #32
+ 389              	.LCFI10:
+ 390              		.cfi_def_cfa_offset 48
+  89:componen/TuneControl/TuneControl.c ****     TuneControl_Params applied;
+ 391              		.loc 1 89 5 is_stmt 1 view .LVU89
+ 392              	.LVL24:
+  90:componen/TuneControl/TuneControl.c **** 
+ 393              		.loc 1 90 5 view .LVU90
+  92:componen/TuneControl/TuneControl.c ****     {
+ 394              		.loc 1 92 5 view .LVU91
+  92:componen/TuneControl/TuneControl.c ****     {
+ 395              		.loc 1 92 8 is_stmt 0 view .LVU92
+ 396 0008 0028     		cmp	r0, #0
+ 397 000a 00F0A180 		beq	.L43
+ 398 000e 8446     		mov	ip, r0
+  97:componen/TuneControl/TuneControl.c ****     if (applied.mode != CURRENT_LOOP_MODE_CURRENT && applied.mode != CURRENT_LOOP_MODE_SPEED)
+ 399              		.loc 1 97 5 is_stmt 1 view .LVU93
+  97:componen/TuneControl/TuneControl.c ****     if (applied.mode != CURRENT_LOOP_MODE_CURRENT && applied.mode != CURRENT_LOOP_MODE_SPEED)
+ 400              		.loc 1 97 13 is_stmt 0 view .LVU94
+ 401 0010 0DF1040E 		add	lr, sp, #4
+ 402 0014 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 403              	.LVL25:
+  97:componen/TuneControl/TuneControl.c ****     if (applied.mode != CURRENT_LOOP_MODE_CURRENT && applied.mode != CURRENT_LOOP_MODE_SPEED)
+ 404              		.loc 1 97 13 view .LVU95
+ 405 0018 AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+ 406 001c 9CE80700 		ldm	ip, {r0, r1, r2}
+ 407 0020 8EE80700 		stm	lr, {r0, r1, r2}
+  98:componen/TuneControl/TuneControl.c ****     {
+ 408              		.loc 1 98 5 is_stmt 1 view .LVU96
+  98:componen/TuneControl/TuneControl.c ****     {
+ 409              		.loc 1 98 16 is_stmt 0 view .LVU97
+ 410 0024 9DF80430 		ldrb	r3, [sp, #4]	@ zero_extendqisi2
+  98:componen/TuneControl/TuneControl.c ****     {
+ 411              		.loc 1 98 8 view .LVU98
+ 412 0028 012B     		cmp	r3, #1
+ 413 002a 40F28D80 		bls	.L44
+ 100:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 414              		.loc 1 100 9 is_stmt 1 view .LVU99
+ 100:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 13
+
+
+ 415              		.loc 1 100 22 is_stmt 0 view .LVU100
+ 416 002e 0124     		movs	r4, #1
+ 417 0030 8DF80440 		strb	r4, [sp, #4]
+ 101:componen/TuneControl/TuneControl.c ****     }
+ 418              		.loc 1 101 9 is_stmt 1 view .LVU101
+ 419              	.LVL26:
+ 420              	.L36:
+ 104:componen/TuneControl/TuneControl.c ****     {
+ 421              		.loc 1 104 5 view .LVU102
+ 104:componen/TuneControl/TuneControl.c ****     {
+ 422              		.loc 1 104 16 is_stmt 0 view .LVU103
+ 423 0034 9DED028A 		vldr.32	s16, [sp, #8]
+ 104:componen/TuneControl/TuneControl.c ****     {
+ 424              		.loc 1 104 29 view .LVU104
+ 425 0038 B1EE041A 		vmov.f32	s2, #5.0e+0
+ 426 003c DFED450A 		vldr.32	s1, .L47
+ 427 0040 B0EE480A 		vmov.f32	s0, s16
+ 428 0044 FFF7FEFF 		bl	TuneControl_Clamp
+ 429              	.LVL27:
+ 104:componen/TuneControl/TuneControl.c ****     {
+ 430              		.loc 1 104 8 discriminator 1 view .LVU105
+ 431 0048 B4EE408A 		vcmp.f32	s16, s0
+ 432 004c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 433 0050 02D0     		beq	.L37
+ 106:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 434              		.loc 1 106 9 is_stmt 1 view .LVU106
+ 106:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 435              		.loc 1 106 26 is_stmt 0 discriminator 1 view .LVU107
+ 436 0052 8DED020A 		vstr.32	s0, [sp, #8]
+ 107:componen/TuneControl/TuneControl.c ****     }
+ 437              		.loc 1 107 9 is_stmt 1 view .LVU108
+ 438              	.LVL28:
+ 107:componen/TuneControl/TuneControl.c ****     }
+ 439              		.loc 1 107 17 is_stmt 0 view .LVU109
+ 440 0056 0124     		movs	r4, #1
+ 441              	.LVL29:
+ 442              	.L37:
+ 109:componen/TuneControl/TuneControl.c ****     {
+ 443              		.loc 1 109 5 is_stmt 1 view .LVU110
+ 109:componen/TuneControl/TuneControl.c ****     {
+ 444              		.loc 1 109 16 is_stmt 0 view .LVU111
+ 445 0058 9DED038A 		vldr.32	s16, [sp, #12]
+ 109:componen/TuneControl/TuneControl.c ****     {
+ 446              		.loc 1 109 29 view .LVU112
+ 447 005c 9FED3E1A 		vldr.32	s2, .L47+4
+ 448 0060 DFED3C0A 		vldr.32	s1, .L47
+ 449 0064 B0EE480A 		vmov.f32	s0, s16
+ 450 0068 FFF7FEFF 		bl	TuneControl_Clamp
+ 451              	.LVL30:
+ 109:componen/TuneControl/TuneControl.c ****     {
+ 452              		.loc 1 109 8 discriminator 1 view .LVU113
+ 453 006c B4EE408A 		vcmp.f32	s16, s0
+ 454 0070 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 455 0074 02D0     		beq	.L38
+ 111:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 456              		.loc 1 111 9 is_stmt 1 view .LVU114
+ 111:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 14
+
+
+ 457              		.loc 1 111 26 is_stmt 0 discriminator 1 view .LVU115
+ 458 0076 8DED030A 		vstr.32	s0, [sp, #12]
+ 112:componen/TuneControl/TuneControl.c ****     }
+ 459              		.loc 1 112 9 is_stmt 1 view .LVU116
+ 460              	.LVL31:
+ 112:componen/TuneControl/TuneControl.c ****     }
+ 461              		.loc 1 112 17 is_stmt 0 view .LVU117
+ 462 007a 0124     		movs	r4, #1
+ 463              	.LVL32:
+ 464              	.L38:
+ 114:componen/TuneControl/TuneControl.c ****     {
+ 465              		.loc 1 114 5 is_stmt 1 view .LVU118
+ 114:componen/TuneControl/TuneControl.c ****     {
+ 466              		.loc 1 114 16 is_stmt 0 view .LVU119
+ 467 007c 9DED048A 		vldr.32	s16, [sp, #16]
+ 114:componen/TuneControl/TuneControl.c ****     {
+ 468              		.loc 1 114 29 view .LVU120
+ 469 0080 B0EE001A 		vmov.f32	s2, #2.0e+0
+ 470 0084 DFED330A 		vldr.32	s1, .L47
+ 471 0088 B0EE480A 		vmov.f32	s0, s16
+ 472 008c FFF7FEFF 		bl	TuneControl_Clamp
+ 473              	.LVL33:
+ 114:componen/TuneControl/TuneControl.c ****     {
+ 474              		.loc 1 114 8 discriminator 1 view .LVU121
+ 475 0090 B4EE408A 		vcmp.f32	s16, s0
+ 476 0094 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 477 0098 02D0     		beq	.L39
+ 116:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 478              		.loc 1 116 9 is_stmt 1 view .LVU122
+ 116:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 479              		.loc 1 116 26 is_stmt 0 discriminator 1 view .LVU123
+ 480 009a 8DED040A 		vstr.32	s0, [sp, #16]
+ 117:componen/TuneControl/TuneControl.c ****     }
+ 481              		.loc 1 117 9 is_stmt 1 view .LVU124
+ 482              	.LVL34:
+ 117:componen/TuneControl/TuneControl.c ****     }
+ 483              		.loc 1 117 17 is_stmt 0 view .LVU125
+ 484 009e 0124     		movs	r4, #1
+ 485              	.LVL35:
+ 486              	.L39:
+ 119:componen/TuneControl/TuneControl.c ****     {
+ 487              		.loc 1 119 5 is_stmt 1 view .LVU126
+ 119:componen/TuneControl/TuneControl.c ****     {
+ 488              		.loc 1 119 16 is_stmt 0 view .LVU127
+ 489 00a0 9DED068A 		vldr.32	s16, [sp, #24]
+ 119:componen/TuneControl/TuneControl.c ****     {
+ 490              		.loc 1 119 37 view .LVU128
+ 491 00a4 9FED2D1A 		vldr.32	s2, .L47+8
+ 492 00a8 DFED2D0A 		vldr.32	s1, .L47+12
+ 493 00ac B0EE480A 		vmov.f32	s0, s16
+ 494 00b0 FFF7FEFF 		bl	TuneControl_Clamp
+ 495              	.LVL36:
+ 119:componen/TuneControl/TuneControl.c ****     {
+ 496              		.loc 1 119 8 discriminator 1 view .LVU129
+ 497 00b4 B4EE408A 		vcmp.f32	s16, s0
+ 498 00b8 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 499 00bc 02D0     		beq	.L40
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 15
+
+
+ 121:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 500              		.loc 1 121 9 is_stmt 1 view .LVU130
+ 121:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 501              		.loc 1 121 34 is_stmt 0 discriminator 1 view .LVU131
+ 502 00be 8DED060A 		vstr.32	s0, [sp, #24]
+ 122:componen/TuneControl/TuneControl.c ****     }
+ 503              		.loc 1 122 9 is_stmt 1 view .LVU132
+ 504              	.LVL37:
+ 122:componen/TuneControl/TuneControl.c ****     }
+ 505              		.loc 1 122 17 is_stmt 0 view .LVU133
+ 506 00c2 0124     		movs	r4, #1
+ 507              	.LVL38:
+ 508              	.L40:
+ 124:componen/TuneControl/TuneControl.c ****     {
+ 509              		.loc 1 124 5 is_stmt 1 view .LVU134
+ 124:componen/TuneControl/TuneControl.c ****     {
+ 510              		.loc 1 124 16 is_stmt 0 view .LVU135
+ 511 00c4 9DED078A 		vldr.32	s16, [sp, #28]
+ 124:componen/TuneControl/TuneControl.c ****     {
+ 512              		.loc 1 124 38 view .LVU136
+ 513 00c8 9FED261A 		vldr.32	s2, .L47+16
+ 514 00cc F7EE000A 		vmov.f32	s1, #1.0e+0
+ 515 00d0 B0EE480A 		vmov.f32	s0, s16
+ 516 00d4 FFF7FEFF 		bl	TuneControl_Clamp
+ 517              	.LVL39:
+ 124:componen/TuneControl/TuneControl.c ****     {
+ 518              		.loc 1 124 8 discriminator 1 view .LVU137
+ 519 00d8 B4EE408A 		vcmp.f32	s16, s0
+ 520 00dc F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 521 00e0 02D0     		beq	.L41
+ 126:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 522              		.loc 1 126 9 is_stmt 1 view .LVU138
+ 126:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 523              		.loc 1 126 35 is_stmt 0 discriminator 1 view .LVU139
+ 524 00e2 8DED070A 		vstr.32	s0, [sp, #28]
+ 127:componen/TuneControl/TuneControl.c ****     }
+ 525              		.loc 1 127 9 is_stmt 1 view .LVU140
+ 526              	.LVL40:
+ 127:componen/TuneControl/TuneControl.c ****     }
+ 527              		.loc 1 127 17 is_stmt 0 view .LVU141
+ 528 00e6 0124     		movs	r4, #1
+ 529              	.LVL41:
+ 530              	.L41:
+ 129:componen/TuneControl/TuneControl.c ****     {
+ 531              		.loc 1 129 5 is_stmt 1 view .LVU142
+ 129:componen/TuneControl/TuneControl.c ****     {
+ 532              		.loc 1 129 16 is_stmt 0 view .LVU143
+ 533 00e8 9DED058A 		vldr.32	s16, [sp, #20]
+ 129:componen/TuneControl/TuneControl.c ****     {
+ 534              		.loc 1 129 35 view .LVU144
+ 535 00ec 9FED1E1A 		vldr.32	s2, .L47+20
+ 536 00f0 F7EE000A 		vmov.f32	s1, #1.0e+0
+ 537 00f4 B0EE480A 		vmov.f32	s0, s16
+ 538 00f8 FFF7FEFF 		bl	TuneControl_Clamp
+ 539              	.LVL42:
+ 129:componen/TuneControl/TuneControl.c ****     {
+ 540              		.loc 1 129 8 discriminator 1 view .LVU145
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 16
+
+
+ 541 00fc B4EE408A 		vcmp.f32	s16, s0
+ 542 0100 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 543 0104 02D0     		beq	.L42
+ 131:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 544              		.loc 1 131 9 is_stmt 1 view .LVU146
+ 131:componen/TuneControl/TuneControl.c ****         clamped = 1U;
+ 545              		.loc 1 131 32 is_stmt 0 discriminator 1 view .LVU147
+ 546 0106 8DED050A 		vstr.32	s0, [sp, #20]
+ 132:componen/TuneControl/TuneControl.c ****     }
+ 547              		.loc 1 132 9 is_stmt 1 view .LVU148
+ 548              	.LVL43:
+ 132:componen/TuneControl/TuneControl.c ****     }
+ 549              		.loc 1 132 17 is_stmt 0 view .LVU149
+ 550 010a 0124     		movs	r4, #1
+ 551              	.LVL44:
+ 552              	.L42:
+ 135:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedPid(applied.speed_kp, applied.speed_ki, applied.speed_kd);
+ 553              		.loc 1 135 5 is_stmt 1 view .LVU150
+ 554 010c 9DF80400 		ldrb	r0, [sp, #4]	@ zero_extendqisi2
+ 555 0110 FFF7FEFF 		bl	CurrentLoop_SetMode
+ 556              	.LVL45:
+ 136:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedIqLimit(applied.speed_iq_limit);
+ 557              		.loc 1 136 5 view .LVU151
+ 558 0114 9DED041A 		vldr.32	s2, [sp, #16]
+ 559 0118 DDED030A 		vldr.32	s1, [sp, #12]
+ 560 011c 9DED020A 		vldr.32	s0, [sp, #8]
+ 561 0120 FFF7FEFF 		bl	CurrentLoop_SetSpeedPid
+ 562              	.LVL46:
+ 137:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedAccelRpm(applied.speed_accel_rpm_s);
+ 563              		.loc 1 137 5 view .LVU152
+ 564 0124 9DED050A 		vldr.32	s0, [sp, #20]
+ 565 0128 FFF7FEFF 		bl	CurrentLoop_SetSpeedIqLimit
+ 566              	.LVL47:
+ 138:componen/TuneControl/TuneControl.c ****     CurrentLoop_SetSpeedTargetRpm(applied.speed_target_rpm);
+ 567              		.loc 1 138 5 view .LVU153
+ 568 012c 9DED070A 		vldr.32	s0, [sp, #28]
+ 569 0130 FFF7FEFF 		bl	CurrentLoop_SetSpeedAccelRpm
+ 570              	.LVL48:
+ 139:componen/TuneControl/TuneControl.c **** 
+ 571              		.loc 1 139 5 view .LVU154
+ 572 0134 9DED060A 		vldr.32	s0, [sp, #24]
+ 573 0138 FFF7FEFF 		bl	CurrentLoop_SetSpeedTargetRpm
+ 574              	.LVL49:
+ 141:componen/TuneControl/TuneControl.c **** }
+ 575              		.loc 1 141 5 view .LVU155
+ 141:componen/TuneControl/TuneControl.c **** }
+ 576              		.loc 1 141 53 is_stmt 0 view .LVU156
+ 577 013c 34B9     		cbnz	r4, .L46
+ 578              	.LVL50:
+ 579              	.L35:
+ 142:componen/TuneControl/TuneControl.c **** 
+ 580              		.loc 1 142 1 view .LVU157
+ 581 013e 2046     		mov	r0, r4
+ 582 0140 08B0     		add	sp, sp, #32
+ 583              	.LCFI11:
+ 584              		.cfi_remember_state
+ 585              		.cfi_def_cfa_offset 16
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 17
+
+
+ 586              		@ sp needed
+ 587 0142 BDEC028B 		vldm	sp!, {d8}
+ 588              	.LCFI12:
+ 589              		.cfi_restore 80
+ 590              		.cfi_restore 81
+ 591              		.cfi_def_cfa_offset 8
+ 592 0146 10BD     		pop	{r4, pc}
+ 593              	.LVL51:
+ 594              	.L44:
+ 595              	.LCFI13:
+ 596              		.cfi_restore_state
+  89:componen/TuneControl/TuneControl.c ****     TuneControl_Params applied;
+ 597              		.loc 1 89 13 view .LVU158
+ 598 0148 0024     		movs	r4, #0
+ 599 014a 73E7     		b	.L36
+ 600              	.LVL52:
+ 601              	.L46:
+ 141:componen/TuneControl/TuneControl.c **** }
+ 602              		.loc 1 141 53 discriminator 1 view .LVU159
+ 603 014c 0424     		movs	r4, #4
+ 604              	.LVL53:
+ 141:componen/TuneControl/TuneControl.c **** }
+ 605              		.loc 1 141 53 discriminator 1 view .LVU160
+ 606 014e F6E7     		b	.L35
+ 607              	.LVL54:
+ 608              	.L43:
+  94:componen/TuneControl/TuneControl.c ****     }
+ 609              		.loc 1 94 16 view .LVU161
+ 610 0150 0324     		movs	r4, #3
+ 611 0152 F4E7     		b	.L35
+ 612              	.L48:
+ 613              		.align	2
+ 614              	.L47:
+ 615 0154 00000000 		.word	0
+ 616 0158 0000FA43 		.word	1140457472
+ 617 015c 00409C45 		.word	1167867904
+ 618 0160 00409CC5 		.word	-979615744
+ 619 0164 00409C46 		.word	1184645120
+ 620 0168 00803B45 		.word	1161527296
+ 621              		.cfi_endproc
+ 622              	.LFE367:
+ 624              		.section	.text.TuneControl_ApplyPidCommand,"ax",%progbits
+ 625              		.align	1
+ 626              		.syntax unified
+ 627              		.thumb
+ 628              		.thumb_func
+ 630              	TuneControl_ApplyPidCommand:
+ 631              	.LVL55:
+ 632              	.LFB373:
+ 227:componen/TuneControl/TuneControl.c **** 
+ 228:componen/TuneControl/TuneControl.c **** static uint8_t TuneControl_ApplyPidCommand(const TuneControl_SetSpeedPidPacket *cmd)
+ 229:componen/TuneControl/TuneControl.c **** {
+ 633              		.loc 1 229 1 is_stmt 1 view -0
+ 634              		.cfi_startproc
+ 635              		@ args = 0, pretend = 0, frame = 32
+ 636              		@ frame_needed = 0, uses_anonymous_args = 0
+ 637              		.loc 1 229 1 is_stmt 0 view .LVU163
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 18
+
+
+ 638 0000 30B5     		push	{r4, r5, lr}
+ 639              	.LCFI14:
+ 640              		.cfi_def_cfa_offset 12
+ 641              		.cfi_offset 4, -12
+ 642              		.cfi_offset 5, -8
+ 643              		.cfi_offset 14, -4
+ 644 0002 89B0     		sub	sp, sp, #36
+ 645              	.LCFI15:
+ 646              		.cfi_def_cfa_offset 48
+ 647 0004 0546     		mov	r5, r0
+ 230:componen/TuneControl/TuneControl.c ****     TuneControl_Params current;
+ 648              		.loc 1 230 5 is_stmt 1 view .LVU164
+ 231:componen/TuneControl/TuneControl.c **** 
+ 232:componen/TuneControl/TuneControl.c ****     TuneControl_ReadParams(&current);
+ 649              		.loc 1 232 5 view .LVU165
+ 650 0006 01A8     		add	r0, sp, #4
+ 651              	.LVL56:
+ 652              		.loc 1 232 5 is_stmt 0 view .LVU166
+ 653 0008 FFF7FEFF 		bl	TuneControl_ReadParams
+ 654              	.LVL57:
+ 233:componen/TuneControl/TuneControl.c ****     g_previous_safe = current;
+ 655              		.loc 1 233 5 is_stmt 1 view .LVU167
+ 656              		.loc 1 233 21 is_stmt 0 view .LVU168
+ 657 000c 0D4C     		ldr	r4, .L51
+ 658 000e 0DF1040C 		add	ip, sp, #4
+ 659 0012 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 660 0016 0FC4     		stmia	r4!, {r0, r1, r2, r3}
+ 661 0018 9CE80700 		ldm	ip, {r0, r1, r2}
+ 662 001c 84E80700 		stm	r4, {r0, r1, r2}
+ 234:componen/TuneControl/TuneControl.c ****     g_previous_safe_valid = 1U;
+ 663              		.loc 1 234 5 is_stmt 1 view .LVU169
+ 664              		.loc 1 234 27 is_stmt 0 view .LVU170
+ 665 0020 094B     		ldr	r3, .L51+4
+ 666 0022 0122     		movs	r2, #1
+ 667 0024 1A70     		strb	r2, [r3]
+ 235:componen/TuneControl/TuneControl.c **** 
+ 236:componen/TuneControl/TuneControl.c ****     current.speed_kp = cmd->kp;
+ 668              		.loc 1 236 5 is_stmt 1 view .LVU171
+ 669              		.loc 1 236 27 is_stmt 0 view .LVU172
+ 670 0026 D5F80230 		ldr	r3, [r5, #2]	@ unaligned
+ 671              		.loc 1 236 22 view .LVU173
+ 672 002a 0293     		str	r3, [sp, #8]	@ float
+ 237:componen/TuneControl/TuneControl.c ****     current.speed_ki = cmd->ki;
+ 673              		.loc 1 237 5 is_stmt 1 view .LVU174
+ 674              		.loc 1 237 27 is_stmt 0 view .LVU175
+ 675 002c D5F80630 		ldr	r3, [r5, #6]	@ unaligned
+ 676              		.loc 1 237 22 view .LVU176
+ 677 0030 0393     		str	r3, [sp, #12]	@ float
+ 238:componen/TuneControl/TuneControl.c ****     current.speed_kd = cmd->kd;
+ 678              		.loc 1 238 5 is_stmt 1 view .LVU177
+ 679              		.loc 1 238 27 is_stmt 0 view .LVU178
+ 680 0032 D5F80A30 		ldr	r3, [r5, #10]	@ unaligned
+ 681              		.loc 1 238 22 view .LVU179
+ 682 0036 0493     		str	r3, [sp, #16]	@ float
+ 239:componen/TuneControl/TuneControl.c ****     return TuneControl_ApplyParams(&current);
+ 683              		.loc 1 239 5 is_stmt 1 view .LVU180
+ 684              		.loc 1 239 12 is_stmt 0 view .LVU181
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 19
+
+
+ 685 0038 01A8     		add	r0, sp, #4
+ 686 003a FFF7FEFF 		bl	TuneControl_ApplyParams
+ 687              	.LVL58:
+ 240:componen/TuneControl/TuneControl.c **** }
+ 688              		.loc 1 240 1 view .LVU182
+ 689 003e 09B0     		add	sp, sp, #36
+ 690              	.LCFI16:
+ 691              		.cfi_def_cfa_offset 12
+ 692              		@ sp needed
+ 693 0040 30BD     		pop	{r4, r5, pc}
+ 694              	.LVL59:
+ 695              	.L52:
+ 696              		.loc 1 240 1 view .LVU183
+ 697 0042 00BF     		.align	2
+ 698              	.L51:
+ 699 0044 00000000 		.word	g_previous_safe
+ 700 0048 00000000 		.word	g_previous_safe_valid
+ 701              		.cfi_endproc
+ 702              	.LFE373:
+ 704              		.section	.text.TuneControl_ApplyCfgCommand,"ax",%progbits
+ 705              		.align	1
+ 706              		.syntax unified
+ 707              		.thumb
+ 708              		.thumb_func
+ 710              	TuneControl_ApplyCfgCommand:
+ 711              	.LVL60:
+ 712              	.LFB374:
+ 241:componen/TuneControl/TuneControl.c **** 
+ 242:componen/TuneControl/TuneControl.c **** static uint8_t TuneControl_ApplyCfgCommand(const TuneControl_SetSpeedCfgPacket *cmd)
+ 243:componen/TuneControl/TuneControl.c **** {
+ 713              		.loc 1 243 1 is_stmt 1 view -0
+ 714              		.cfi_startproc
+ 715              		@ args = 0, pretend = 0, frame = 32
+ 716              		@ frame_needed = 0, uses_anonymous_args = 0
+ 717              		.loc 1 243 1 is_stmt 0 view .LVU185
+ 718 0000 30B5     		push	{r4, r5, lr}
+ 719              	.LCFI17:
+ 720              		.cfi_def_cfa_offset 12
+ 721              		.cfi_offset 4, -12
+ 722              		.cfi_offset 5, -8
+ 723              		.cfi_offset 14, -4
+ 724 0002 89B0     		sub	sp, sp, #36
+ 725              	.LCFI18:
+ 726              		.cfi_def_cfa_offset 48
+ 727 0004 0546     		mov	r5, r0
+ 244:componen/TuneControl/TuneControl.c ****     TuneControl_Params current;
+ 728              		.loc 1 244 5 is_stmt 1 view .LVU186
+ 245:componen/TuneControl/TuneControl.c **** 
+ 246:componen/TuneControl/TuneControl.c ****     TuneControl_ReadParams(&current);
+ 729              		.loc 1 246 5 view .LVU187
+ 730 0006 01A8     		add	r0, sp, #4
+ 731              	.LVL61:
+ 732              		.loc 1 246 5 is_stmt 0 view .LVU188
+ 733 0008 FFF7FEFF 		bl	TuneControl_ReadParams
+ 734              	.LVL62:
+ 247:componen/TuneControl/TuneControl.c ****     g_previous_safe = current;
+ 735              		.loc 1 247 5 is_stmt 1 view .LVU189
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 20
+
+
+ 736              		.loc 1 247 21 is_stmt 0 view .LVU190
+ 737 000c 144C     		ldr	r4, .L59
+ 738 000e 0DF1040C 		add	ip, sp, #4
+ 739 0012 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 740 0016 0FC4     		stmia	r4!, {r0, r1, r2, r3}
+ 741 0018 9CE80700 		ldm	ip, {r0, r1, r2}
+ 742 001c 84E80700 		stm	r4, {r0, r1, r2}
+ 248:componen/TuneControl/TuneControl.c ****     g_previous_safe_valid = 1U;
+ 743              		.loc 1 248 5 is_stmt 1 view .LVU191
+ 744              		.loc 1 248 27 is_stmt 0 view .LVU192
+ 745 0020 104B     		ldr	r3, .L59+4
+ 746 0022 0122     		movs	r2, #1
+ 747 0024 1A70     		strb	r2, [r3]
+ 249:componen/TuneControl/TuneControl.c **** 
+ 250:componen/TuneControl/TuneControl.c ****     if ((cmd->apply_mask & TUNECTL_CFG_APPLY_MODE) != 0U)
+ 748              		.loc 1 250 5 is_stmt 1 view .LVU193
+ 749              		.loc 1 250 13 is_stmt 0 view .LVU194
+ 750 0026 6B88     		ldrh	r3, [r5, #2]	@ unaligned
+ 751              		.loc 1 250 8 view .LVU195
+ 752 0028 13F0010F 		tst	r3, #1
+ 753 002c 02D0     		beq	.L54
+ 251:componen/TuneControl/TuneControl.c ****     {
+ 252:componen/TuneControl/TuneControl.c ****         current.mode = (CurrentLoop_Mode)cmd->mode;
+ 754              		.loc 1 252 9 is_stmt 1 view .LVU196
+ 755              		.loc 1 252 45 is_stmt 0 view .LVU197
+ 756 002e 6A78     		ldrb	r2, [r5, #1]	@ zero_extendqisi2
+ 757              		.loc 1 252 22 view .LVU198
+ 758 0030 8DF80420 		strb	r2, [sp, #4]
+ 759              	.L54:
+ 253:componen/TuneControl/TuneControl.c ****     }
+ 254:componen/TuneControl/TuneControl.c ****     if ((cmd->apply_mask & TUNECTL_CFG_APPLY_TARGET_RPM) != 0U)
+ 760              		.loc 1 254 5 is_stmt 1 view .LVU199
+ 761              		.loc 1 254 8 is_stmt 0 view .LVU200
+ 762 0034 13F0020F 		tst	r3, #2
+ 763 0038 01D0     		beq	.L55
+ 255:componen/TuneControl/TuneControl.c ****     {
+ 256:componen/TuneControl/TuneControl.c ****         current.speed_target_rpm = cmd->target_rpm;
+ 764              		.loc 1 256 9 is_stmt 1 view .LVU201
+ 765              		.loc 1 256 39 is_stmt 0 view .LVU202
+ 766 003a 6B68     		ldr	r3, [r5, #4]	@ unaligned
+ 767              		.loc 1 256 34 view .LVU203
+ 768 003c 0693     		str	r3, [sp, #24]	@ float
+ 769              	.L55:
+ 257:componen/TuneControl/TuneControl.c ****     }
+ 258:componen/TuneControl/TuneControl.c ****     if ((cmd->apply_mask & TUNECTL_CFG_APPLY_ACCEL_RPM_S) != 0U)
+ 770              		.loc 1 258 5 is_stmt 1 view .LVU204
+ 771              		.loc 1 258 13 is_stmt 0 view .LVU205
+ 772 003e 6B88     		ldrh	r3, [r5, #2]	@ unaligned
+ 773              		.loc 1 258 8 view .LVU206
+ 774 0040 13F0040F 		tst	r3, #4
+ 775 0044 01D0     		beq	.L56
+ 259:componen/TuneControl/TuneControl.c ****     {
+ 260:componen/TuneControl/TuneControl.c ****         current.speed_accel_rpm_s = cmd->accel_rpm_s;
+ 776              		.loc 1 260 9 is_stmt 1 view .LVU207
+ 777              		.loc 1 260 40 is_stmt 0 view .LVU208
+ 778 0046 AB68     		ldr	r3, [r5, #8]	@ unaligned
+ 779              		.loc 1 260 35 view .LVU209
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 21
+
+
+ 780 0048 0793     		str	r3, [sp, #28]	@ float
+ 781              	.L56:
+ 261:componen/TuneControl/TuneControl.c ****     }
+ 262:componen/TuneControl/TuneControl.c ****     if ((cmd->apply_mask & TUNECTL_CFG_APPLY_IQ_LIMIT) != 0U)
+ 782              		.loc 1 262 5 is_stmt 1 view .LVU210
+ 783              		.loc 1 262 13 is_stmt 0 view .LVU211
+ 784 004a 6B88     		ldrh	r3, [r5, #2]	@ unaligned
+ 785              		.loc 1 262 8 view .LVU212
+ 786 004c 13F0080F 		tst	r3, #8
+ 787 0050 01D0     		beq	.L57
+ 263:componen/TuneControl/TuneControl.c ****     {
+ 264:componen/TuneControl/TuneControl.c ****         current.speed_iq_limit = cmd->iq_limit;
+ 788              		.loc 1 264 9 is_stmt 1 view .LVU213
+ 789              		.loc 1 264 37 is_stmt 0 view .LVU214
+ 790 0052 EB68     		ldr	r3, [r5, #12]	@ unaligned
+ 791              		.loc 1 264 32 view .LVU215
+ 792 0054 0593     		str	r3, [sp, #20]	@ float
+ 793              	.L57:
+ 265:componen/TuneControl/TuneControl.c ****     }
+ 266:componen/TuneControl/TuneControl.c **** 
+ 267:componen/TuneControl/TuneControl.c ****     return TuneControl_ApplyParams(&current);
+ 794              		.loc 1 267 5 is_stmt 1 view .LVU216
+ 795              		.loc 1 267 12 is_stmt 0 view .LVU217
+ 796 0056 01A8     		add	r0, sp, #4
+ 797 0058 FFF7FEFF 		bl	TuneControl_ApplyParams
+ 798              	.LVL63:
+ 268:componen/TuneControl/TuneControl.c **** }
+ 799              		.loc 1 268 1 view .LVU218
+ 800 005c 09B0     		add	sp, sp, #36
+ 801              	.LCFI19:
+ 802              		.cfi_def_cfa_offset 12
+ 803              		@ sp needed
+ 804 005e 30BD     		pop	{r4, r5, pc}
+ 805              	.LVL64:
+ 806              	.L60:
+ 807              		.loc 1 268 1 view .LVU219
+ 808              		.align	2
+ 809              	.L59:
+ 810 0060 00000000 		.word	g_previous_safe
+ 811 0064 00000000 		.word	g_previous_safe_valid
+ 812              		.cfi_endproc
+ 813              	.LFE374:
+ 815              		.section	.text.cdn_pkt_prepare,"ax",%progbits
+ 816              		.align	1
+ 817              		.syntax unified
+ 818              		.thumb
+ 819              		.thumb_func
+ 821              	cdn_pkt_prepare:
+ 822              	.LVL65:
+ 823              	.LFB361:
+ 824              		.file 2 "componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h"
+   1:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** /*
+   2:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****  * Software License Agreement (MIT License)
+   3:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****  *
+   4:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****  * Copyright (c) 2017, DUKELEC, Inc.
+   5:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****  * All rights reserved.
+   6:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****  *
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 22
+
+
+   7:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****  * Author: Duke Fong <d@d-l.io>
+   8:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****  */
+   9:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  10:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** #ifndef __CDNET_CORE_H__
+  11:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** #define __CDNET_CORE_H__
+  12:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  13:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** #include "cdbus.h"
+  14:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** #include "cdnet.h"
+  15:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  16:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** #ifndef CDN_INTF_MAX
+  17:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** #define CDN_INTF_MAX            1
+  18:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** #endif
+  19:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  20:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** struct _cdn_ns;
+  21:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  22:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** typedef struct {
+  23:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     list_node_t     node;
+  24:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     struct _cdn_ns  *ns;        // cdn_ns_t
+  25:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     uint16_t        port;
+  26:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     rx_head;
+  27:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     bool            tx_only;
+  28:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** } cdn_sock_t;
+  29:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  30:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** typedef struct {
+  31:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     cd_dev_t       *dev;
+  32:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  33:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     // interface address
+  34:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     uint8_t         net;
+  35:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     uint8_t         mac;
+  36:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** } cdn_intf_t;
+  37:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  38:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** typedef struct _cdn_ns {
+  39:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     *free_pkt;
+  40:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     *free_frm;
+  41:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     list_head_t     socks;
+  42:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_intf_t      intfs[CDN_INTF_MAX];
+  43:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     cdn_pkt_t       *rx_tmp;
+  44:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** } cdn_ns_t; // name space
+  45:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  46:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  47:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** cdn_intf_t *cdn_route(cdn_ns_t *ns, cdn_pkt_t *pkt); // set _s_mac, _d_mac
+  48:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_send_frame(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  49:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_send_pkt(cdn_ns_t *ns, cdn_pkt_t *pkt);
+  50:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  51:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_sock_bind(cdn_sock_t *sock);
+  52:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_sock_sendto(cdn_sock_t *sock, cdn_pkt_t *pkt);
+  53:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** cdn_pkt_t *cdn_sock_recvfrom(cdn_sock_t *sock);
+  54:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  55:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** void cdn_routine(cdn_ns_t *ns);
+  56:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** void cdn_init_ns(cdn_ns_t *ns, list_head_t *free_pkt, list_head_t *free_frm);
+  57:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** int cdn_add_intf(cdn_ns_t *ns, cd_dev_t *dev, uint8_t net, uint8_t mac);
+  58:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  59:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** 
+  60:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** static inline void cdn_pkt_prepare(cdn_sock_t *sock, cdn_pkt_t *pkt)
+  61:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** {
+ 825              		.loc 2 61 1 is_stmt 1 view -0
+ 826              		.cfi_startproc
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 23
+
+
+ 827              		@ args = 0, pretend = 0, frame = 0
+ 828              		@ frame_needed = 0, uses_anonymous_args = 0
+ 829              		.loc 2 61 1 is_stmt 0 view .LVU221
+ 830 0000 38B5     		push	{r3, r4, r5, lr}
+ 831              	.LCFI20:
+ 832              		.cfi_def_cfa_offset 16
+ 833              		.cfi_offset 3, -16
+ 834              		.cfi_offset 4, -12
+ 835              		.cfi_offset 5, -8
+ 836              		.cfi_offset 14, -4
+ 837 0002 0C46     		mov	r4, r1
+  62:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     pkt->src.port = sock->port;
+ 838              		.loc 2 62 5 is_stmt 1 view .LVU222
+ 839              		.loc 2 62 25 is_stmt 0 view .LVU223
+ 840 0004 0389     		ldrh	r3, [r0, #8]
+ 841              		.loc 2 62 19 view .LVU224
+ 842 0006 CB81     		strh	r3, [r1, #14]	@ movhi
+  63:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     if (pkt->dst.addr[0] == 0x10) { // localhost
+ 843              		.loc 2 63 5 is_stmt 1 view .LVU225
+ 844              		.loc 2 63 22 is_stmt 0 view .LVU226
+ 845 0008 0B7C     		ldrb	r3, [r1, #16]	@ zero_extendqisi2
+ 846              		.loc 2 63 8 view .LVU227
+ 847 000a 102B     		cmp	r3, #16
+ 848 000c 03D1     		bne	.L62
+  64:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3;
+ 849              		.loc 2 64 9 is_stmt 1 view .LVU228
+ 850              		.loc 2 64 23 is_stmt 0 view .LVU229
+ 851 000e 8B69     		ldr	r3, [r1, #24]
+ 852              		.loc 2 64 34 view .LVU230
+ 853 0010 0733     		adds	r3, r3, #7
+ 854              		.loc 2 64 18 view .LVU231
+ 855 0012 CB61     		str	r3, [r1, #28]
+ 856              	.LVL66:
+ 857              	.L61:
+  65:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     } else {
+  66:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****         cdn_route(sock->ns, pkt);
+  67:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+  68:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+  69:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h **** }
+ 858              		.loc 2 69 1 view .LVU232
+ 859 0014 38BD     		pop	{r3, r4, r5, pc}
+ 860              	.LVL67:
+ 861              	.L62:
+  66:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+ 862              		.loc 2 66 9 is_stmt 1 view .LVU233
+ 863 0016 4068     		ldr	r0, [r0, #4]
+ 864              	.LVL68:
+  66:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****         pkt->dat = pkt->frm->dat + 3 + cdn_hdr_size_pkt(pkt);
+ 865              		.loc 2 66 9 is_stmt 0 view .LVU234
+ 866 0018 FFF7FEFF 		bl	cdn_route
+ 867              	.LVL69:
+  67:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 868              		.loc 2 67 9 is_stmt 1 view .LVU235
+  67:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 869              		.loc 2 67 23 is_stmt 0 view .LVU236
+ 870 001c A569     		ldr	r5, [r4, #24]
+  67:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 24
+
+
+ 871              		.loc 2 67 20 view .LVU237
+ 872 001e 0435     		adds	r5, r5, #4
+  67:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 873              		.loc 2 67 40 view .LVU238
+ 874 0020 2046     		mov	r0, r4
+ 875 0022 FFF7FEFF 		bl	cdn_hdr_size_pkt
+ 876              	.LVL70:
+  67:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 877              		.loc 2 67 38 discriminator 1 view .LVU239
+ 878 0026 0330     		adds	r0, r0, #3
+ 879 0028 0544     		add	r5, r5, r0
+  67:componen/TuneControl/../CDCTL/../cdnet/core/cdnet_core.h ****     }
+ 880              		.loc 2 67 18 discriminator 1 view .LVU240
+ 881 002a E561     		str	r5, [r4, #28]
+ 882              		.loc 2 69 1 view .LVU241
+ 883 002c F2E7     		b	.L61
+ 884              		.cfi_endproc
+ 885              	.LFE361:
+ 887              		.section	.text.TuneControl_SendState,"ax",%progbits
+ 888              		.align	1
+ 889              		.syntax unified
+ 890              		.thumb
+ 891              		.thumb_func
+ 893              	TuneControl_SendState:
+ 894              	.LVL71:
+ 895              	.LFB369:
+ 165:componen/TuneControl/TuneControl.c ****     CurrentLoop_TuneState state;
+ 896              		.loc 1 165 1 is_stmt 1 view -0
+ 897              		.cfi_startproc
+ 898              		@ args = 0, pretend = 0, frame = 128
+ 899              		@ frame_needed = 0, uses_anonymous_args = 0
+ 166:componen/TuneControl/TuneControl.c ****     TuneControl_StatePacket reply;
+ 900              		.loc 1 166 5 view .LVU243
+ 167:componen/TuneControl/TuneControl.c **** 
+ 901              		.loc 1 167 5 view .LVU244
+ 169:componen/TuneControl/TuneControl.c ****     {
+ 902              		.loc 1 169 5 view .LVU245
+ 169:componen/TuneControl/TuneControl.c ****     {
+ 903              		.loc 1 169 8 is_stmt 0 view .LVU246
+ 904 0000 0028     		cmp	r0, #0
+ 905 0002 5DD0     		beq	.L70
+ 165:componen/TuneControl/TuneControl.c ****     CurrentLoop_TuneState state;
+ 906              		.loc 1 165 1 view .LVU247
+ 907 0004 70B5     		push	{r4, r5, r6, lr}
+ 908              	.LCFI21:
+ 909              		.cfi_def_cfa_offset 16
+ 910              		.cfi_offset 4, -16
+ 911              		.cfi_offset 5, -12
+ 912              		.cfi_offset 6, -8
+ 913              		.cfi_offset 14, -4
+ 914 0006 A0B0     		sub	sp, sp, #128
+ 915              	.LCFI22:
+ 916              		.cfi_def_cfa_offset 144
+ 917 0008 0E46     		mov	r6, r1
+ 918 000a 1446     		mov	r4, r2
+ 919 000c 0546     		mov	r5, r0
+ 174:componen/TuneControl/TuneControl.c ****     pkt->dst = pkt->src;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 25
+
+
+ 920              		.loc 1 174 5 is_stmt 1 view .LVU248
+ 921 000e 11A8     		add	r0, sp, #68
+ 922              	.LVL72:
+ 174:componen/TuneControl/TuneControl.c ****     pkt->dst = pkt->src;
+ 923              		.loc 1 174 5 is_stmt 0 view .LVU249
+ 924 0010 FFF7FEFF 		bl	CurrentLoop_GetTuneState
+ 925              	.LVL73:
+ 175:componen/TuneControl/TuneControl.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 926              		.loc 1 175 5 is_stmt 1 view .LVU250
+ 175:componen/TuneControl/TuneControl.c ****     cdn_pkt_prepare(&g_sock, pkt);
+ 927              		.loc 1 175 14 is_stmt 0 view .LVU251
+ 928 0014 D5F80A00 		ldr	r0, [r5, #10]	@ unaligned
+ 929 0018 2861     		str	r0, [r5, #16]
+ 930 001a EB89     		ldrh	r3, [r5, #14]	@ unaligned
+ 931 001c AB82     		strh	r3, [r5, #20]	@ unaligned
+ 176:componen/TuneControl/TuneControl.c **** 
+ 932              		.loc 1 176 5 is_stmt 1 view .LVU252
+ 933 001e 2946     		mov	r1, r5
+ 934 0020 2848     		ldr	r0, .L73
+ 935 0022 FFF7FEFF 		bl	cdn_pkt_prepare
+ 936              	.LVL74:
+ 178:componen/TuneControl/TuneControl.c ****     reply.type = TUNECTL_PKT_STATE;
+ 937              		.loc 1 178 5 view .LVU253
+ 938 0026 4022     		movs	r2, #64
+ 939 0028 0021     		movs	r1, #0
+ 940 002a 01A8     		add	r0, sp, #4
+ 941 002c FFF7FEFF 		bl	memset
+ 942              	.LVL75:
+ 179:componen/TuneControl/TuneControl.c ****     reply.status = status;
+ 943              		.loc 1 179 5 view .LVU254
+ 179:componen/TuneControl/TuneControl.c ****     reply.status = status;
+ 944              		.loc 1 179 16 is_stmt 0 view .LVU255
+ 945 0030 8123     		movs	r3, #129
+ 946 0032 8DF80430 		strb	r3, [sp, #4]
+ 180:componen/TuneControl/TuneControl.c ****     reply.mode = (uint8_t)state.mode;
+ 947              		.loc 1 180 5 is_stmt 1 view .LVU256
+ 180:componen/TuneControl/TuneControl.c ****     reply.mode = (uint8_t)state.mode;
+ 948              		.loc 1 180 18 is_stmt 0 view .LVU257
+ 949 0036 8DF80560 		strb	r6, [sp, #5]
+ 181:componen/TuneControl/TuneControl.c ****     reply.flags = TuneControl_GetFlags(&state);
+ 950              		.loc 1 181 5 is_stmt 1 view .LVU258
+ 181:componen/TuneControl/TuneControl.c ****     reply.flags = TuneControl_GetFlags(&state);
+ 951              		.loc 1 181 32 is_stmt 0 view .LVU259
+ 952 003a 9DF84430 		ldrb	r3, [sp, #68]	@ zero_extendqisi2
+ 181:componen/TuneControl/TuneControl.c ****     reply.flags = TuneControl_GetFlags(&state);
+ 953              		.loc 1 181 16 view .LVU260
+ 954 003e 8DF80630 		strb	r3, [sp, #6]
+ 182:componen/TuneControl/TuneControl.c ****     reply.last_cmd = last_cmd;
+ 955              		.loc 1 182 5 is_stmt 1 view .LVU261
+ 182:componen/TuneControl/TuneControl.c ****     reply.last_cmd = last_cmd;
+ 956              		.loc 1 182 19 is_stmt 0 view .LVU262
+ 957 0042 11A8     		add	r0, sp, #68
+ 958 0044 FFF7FEFF 		bl	TuneControl_GetFlags
+ 959              	.LVL76:
+ 182:componen/TuneControl/TuneControl.c ****     reply.last_cmd = last_cmd;
+ 960              		.loc 1 182 17 discriminator 1 view .LVU263
+ 961 0048 8DF80700 		strb	r0, [sp, #7]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 26
+
+
+ 183:componen/TuneControl/TuneControl.c ****     reply.apply_seq = g_apply_seq;
+ 962              		.loc 1 183 5 is_stmt 1 view .LVU264
+ 183:componen/TuneControl/TuneControl.c ****     reply.apply_seq = g_apply_seq;
+ 963              		.loc 1 183 20 is_stmt 0 view .LVU265
+ 964 004c 8DF80840 		strb	r4, [sp, #8]
+ 184:componen/TuneControl/TuneControl.c ****     reply.speed_kp = state.speed_kp;
+ 965              		.loc 1 184 5 is_stmt 1 view .LVU266
+ 184:componen/TuneControl/TuneControl.c ****     reply.speed_kp = state.speed_kp;
+ 966              		.loc 1 184 21 is_stmt 0 view .LVU267
+ 967 0050 1D4B     		ldr	r3, .L73+4
+ 968 0052 1B88     		ldrh	r3, [r3]
+ 969 0054 ADF80930 		strh	r3, [sp, #9]	@ unaligned
+ 185:componen/TuneControl/TuneControl.c ****     reply.speed_ki = state.speed_ki;
+ 970              		.loc 1 185 5 is_stmt 1 view .LVU268
+ 185:componen/TuneControl/TuneControl.c ****     reply.speed_ki = state.speed_ki;
+ 971              		.loc 1 185 27 is_stmt 0 view .LVU269
+ 972 0058 129B     		ldr	r3, [sp, #72]	@ float
+ 185:componen/TuneControl/TuneControl.c ****     reply.speed_ki = state.speed_ki;
+ 973              		.loc 1 185 20 view .LVU270
+ 974 005a 0393     		str	r3, [sp, #12]	@ float
+ 186:componen/TuneControl/TuneControl.c ****     reply.speed_kd = state.speed_kd;
+ 975              		.loc 1 186 5 is_stmt 1 view .LVU271
+ 186:componen/TuneControl/TuneControl.c ****     reply.speed_kd = state.speed_kd;
+ 976              		.loc 1 186 27 is_stmt 0 view .LVU272
+ 977 005c 139B     		ldr	r3, [sp, #76]	@ float
+ 186:componen/TuneControl/TuneControl.c ****     reply.speed_kd = state.speed_kd;
+ 978              		.loc 1 186 20 view .LVU273
+ 979 005e 0493     		str	r3, [sp, #16]	@ float
+ 187:componen/TuneControl/TuneControl.c ****     reply.speed_iq_limit = state.speed_iq_limit;
+ 980              		.loc 1 187 5 is_stmt 1 view .LVU274
+ 187:componen/TuneControl/TuneControl.c ****     reply.speed_iq_limit = state.speed_iq_limit;
+ 981              		.loc 1 187 27 is_stmt 0 view .LVU275
+ 982 0060 149B     		ldr	r3, [sp, #80]	@ float
+ 187:componen/TuneControl/TuneControl.c ****     reply.speed_iq_limit = state.speed_iq_limit;
+ 983              		.loc 1 187 20 view .LVU276
+ 984 0062 0593     		str	r3, [sp, #20]	@ float
+ 188:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm_cmd = state.speed_target_rpm_cmd;
+ 985              		.loc 1 188 5 is_stmt 1 view .LVU277
+ 188:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm_cmd = state.speed_target_rpm_cmd;
+ 986              		.loc 1 188 33 is_stmt 0 view .LVU278
+ 987 0064 159B     		ldr	r3, [sp, #84]	@ float
+ 188:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm_cmd = state.speed_target_rpm_cmd;
+ 988              		.loc 1 188 26 view .LVU279
+ 989 0066 0693     		str	r3, [sp, #24]	@ float
+ 189:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm = state.speed_target_rpm;
+ 990              		.loc 1 189 5 is_stmt 1 view .LVU280
+ 189:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm = state.speed_target_rpm;
+ 991              		.loc 1 189 39 is_stmt 0 view .LVU281
+ 992 0068 169B     		ldr	r3, [sp, #88]	@ float
+ 189:componen/TuneControl/TuneControl.c ****     reply.speed_target_rpm = state.speed_target_rpm;
+ 993              		.loc 1 189 32 view .LVU282
+ 994 006a 0793     		str	r3, [sp, #28]	@ float
+ 190:componen/TuneControl/TuneControl.c ****     reply.speed_accel_rpm_s = state.speed_accel_rpm_s;
+ 995              		.loc 1 190 5 is_stmt 1 view .LVU283
+ 190:componen/TuneControl/TuneControl.c ****     reply.speed_accel_rpm_s = state.speed_accel_rpm_s;
+ 996              		.loc 1 190 35 is_stmt 0 view .LVU284
+ 997 006c 179B     		ldr	r3, [sp, #92]	@ float
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 27
+
+
+ 190:componen/TuneControl/TuneControl.c ****     reply.speed_accel_rpm_s = state.speed_accel_rpm_s;
+ 998              		.loc 1 190 28 view .LVU285
+ 999 006e 0893     		str	r3, [sp, #32]	@ float
+ 191:componen/TuneControl/TuneControl.c ****     reply.speed_measured_rpm = state.speed_measured_rpm;
+ 1000              		.loc 1 191 5 is_stmt 1 view .LVU286
+ 191:componen/TuneControl/TuneControl.c ****     reply.speed_measured_rpm = state.speed_measured_rpm;
+ 1001              		.loc 1 191 36 is_stmt 0 view .LVU287
+ 1002 0070 189B     		ldr	r3, [sp, #96]	@ float
+ 191:componen/TuneControl/TuneControl.c ****     reply.speed_measured_rpm = state.speed_measured_rpm;
+ 1003              		.loc 1 191 29 view .LVU288
+ 1004 0072 0993     		str	r3, [sp, #36]	@ float
+ 192:componen/TuneControl/TuneControl.c ****     reply.speed_iq_ref = state.speed_iq_ref;
+ 1005              		.loc 1 192 5 is_stmt 1 view .LVU289
+ 192:componen/TuneControl/TuneControl.c ****     reply.speed_iq_ref = state.speed_iq_ref;
+ 1006              		.loc 1 192 37 is_stmt 0 view .LVU290
+ 1007 0074 199B     		ldr	r3, [sp, #100]	@ float
+ 192:componen/TuneControl/TuneControl.c ****     reply.speed_iq_ref = state.speed_iq_ref;
+ 1008              		.loc 1 192 30 view .LVU291
+ 1009 0076 0A93     		str	r3, [sp, #40]	@ float
+ 193:componen/TuneControl/TuneControl.c ****     reply.id_target = state.id_target;
+ 1010              		.loc 1 193 5 is_stmt 1 view .LVU292
+ 193:componen/TuneControl/TuneControl.c ****     reply.id_target = state.id_target;
+ 1011              		.loc 1 193 31 is_stmt 0 view .LVU293
+ 1012 0078 1A9B     		ldr	r3, [sp, #104]	@ float
+ 193:componen/TuneControl/TuneControl.c ****     reply.id_target = state.id_target;
+ 1013              		.loc 1 193 24 view .LVU294
+ 1014 007a 0B93     		str	r3, [sp, #44]	@ float
+ 194:componen/TuneControl/TuneControl.c ****     reply.iq_target = state.iq_target;
+ 1015              		.loc 1 194 5 is_stmt 1 view .LVU295
+ 194:componen/TuneControl/TuneControl.c ****     reply.iq_target = state.iq_target;
+ 1016              		.loc 1 194 28 is_stmt 0 view .LVU296
+ 1017 007c 1B9B     		ldr	r3, [sp, #108]	@ float
+ 194:componen/TuneControl/TuneControl.c ****     reply.iq_target = state.iq_target;
+ 1018              		.loc 1 194 21 view .LVU297
+ 1019 007e 0C93     		str	r3, [sp, #48]	@ float
+ 195:componen/TuneControl/TuneControl.c ****     reply.id_meas = state.id_meas;
+ 1020              		.loc 1 195 5 is_stmt 1 view .LVU298
+ 195:componen/TuneControl/TuneControl.c ****     reply.id_meas = state.id_meas;
+ 1021              		.loc 1 195 28 is_stmt 0 view .LVU299
+ 1022 0080 1C9B     		ldr	r3, [sp, #112]	@ float
+ 195:componen/TuneControl/TuneControl.c ****     reply.id_meas = state.id_meas;
+ 1023              		.loc 1 195 21 view .LVU300
+ 1024 0082 0D93     		str	r3, [sp, #52]	@ float
+ 196:componen/TuneControl/TuneControl.c ****     reply.iq_meas = state.iq_meas;
+ 1025              		.loc 1 196 5 is_stmt 1 view .LVU301
+ 196:componen/TuneControl/TuneControl.c ****     reply.iq_meas = state.iq_meas;
+ 1026              		.loc 1 196 26 is_stmt 0 view .LVU302
+ 1027 0084 1D9B     		ldr	r3, [sp, #116]	@ float
+ 196:componen/TuneControl/TuneControl.c ****     reply.iq_meas = state.iq_meas;
+ 1028              		.loc 1 196 19 view .LVU303
+ 1029 0086 0E93     		str	r3, [sp, #56]	@ float
+ 197:componen/TuneControl/TuneControl.c ****     reply.bus_voltage = state.bus_voltage;
+ 1030              		.loc 1 197 5 is_stmt 1 view .LVU304
+ 197:componen/TuneControl/TuneControl.c ****     reply.bus_voltage = state.bus_voltage;
+ 1031              		.loc 1 197 26 is_stmt 0 view .LVU305
+ 1032 0088 1E9B     		ldr	r3, [sp, #120]	@ float
+ 197:componen/TuneControl/TuneControl.c ****     reply.bus_voltage = state.bus_voltage;
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 28
+
+
+ 1033              		.loc 1 197 19 view .LVU306
+ 1034 008a 0F93     		str	r3, [sp, #60]	@ float
+ 198:componen/TuneControl/TuneControl.c **** 
+ 1035              		.loc 1 198 5 is_stmt 1 view .LVU307
+ 198:componen/TuneControl/TuneControl.c **** 
+ 1036              		.loc 1 198 30 is_stmt 0 view .LVU308
+ 1037 008c 1F9B     		ldr	r3, [sp, #124]	@ float
+ 198:componen/TuneControl/TuneControl.c **** 
+ 1038              		.loc 1 198 23 view .LVU309
+ 1039 008e 1093     		str	r3, [sp, #64]	@ float
+ 200:componen/TuneControl/TuneControl.c ****     pkt->len = (uint8_t)sizeof(reply);
+ 1040              		.loc 1 200 5 is_stmt 1 view .LVU310
+ 1041 0090 0DF1040E 		add	lr, sp, #4
+ 1042 0094 EC69     		ldr	r4, [r5, #28]
+ 1043              	.LVL77:
+ 200:componen/TuneControl/TuneControl.c ****     pkt->len = (uint8_t)sizeof(reply);
+ 1044              		.loc 1 200 5 is_stmt 0 view .LVU311
+ 1045 0096 11AE     		add	r6, sp, #68
+ 1046              	.LVL78:
+ 1047              	.L68:
+ 200:componen/TuneControl/TuneControl.c ****     pkt->len = (uint8_t)sizeof(reply);
+ 1048              		.loc 1 200 5 view .LVU312
+ 1049 0098 F446     		mov	ip, lr
+ 1050 009a BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 1051 009e 2060     		str	r0, [r4]	@ unaligned
+ 1052 00a0 6160     		str	r1, [r4, #4]	@ unaligned
+ 1053 00a2 A260     		str	r2, [r4, #8]	@ unaligned
+ 1054 00a4 E360     		str	r3, [r4, #12]	@ unaligned
+ 1055 00a6 E646     		mov	lr, ip
+ 1056 00a8 1034     		adds	r4, r4, #16
+ 1057 00aa B445     		cmp	ip, r6
+ 1058 00ac F4D1     		bne	.L68
+ 201:componen/TuneControl/TuneControl.c ****     cdn_sock_sendto(&g_sock, pkt);
+ 1059              		.loc 1 201 5 is_stmt 1 view .LVU313
+ 201:componen/TuneControl/TuneControl.c ****     cdn_sock_sendto(&g_sock, pkt);
+ 1060              		.loc 1 201 14 is_stmt 0 view .LVU314
+ 1061 00ae 4023     		movs	r3, #64
+ 1062 00b0 85F82030 		strb	r3, [r5, #32]
+ 202:componen/TuneControl/TuneControl.c **** }
+ 1063              		.loc 1 202 5 is_stmt 1 view .LVU315
+ 1064 00b4 2946     		mov	r1, r5
+ 1065 00b6 0348     		ldr	r0, .L73
+ 1066 00b8 FFF7FEFF 		bl	cdn_sock_sendto
+ 1067              	.LVL79:
+ 203:componen/TuneControl/TuneControl.c **** 
+ 1068              		.loc 1 203 1 is_stmt 0 view .LVU316
+ 1069 00bc 20B0     		add	sp, sp, #128
+ 1070              	.LCFI23:
+ 1071              		.cfi_def_cfa_offset 16
+ 1072              		@ sp needed
+ 1073 00be 70BD     		pop	{r4, r5, r6, pc}
+ 1074              	.LVL80:
+ 1075              	.L70:
+ 1076              	.LCFI24:
+ 1077              		.cfi_def_cfa_offset 0
+ 1078              		.cfi_restore 4
+ 1079              		.cfi_restore 5
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 29
+
+
+ 1080              		.cfi_restore 6
+ 1081              		.cfi_restore 14
+ 203:componen/TuneControl/TuneControl.c **** 
+ 1082              		.loc 1 203 1 view .LVU317
+ 1083 00c0 7047     		bx	lr
+ 1084              	.L74:
+ 1085 00c2 00BF     		.align	2
+ 1086              	.L73:
+ 1087 00c4 00000000 		.word	g_sock
+ 1088 00c8 00000000 		.word	g_apply_seq
+ 1089              		.cfi_endproc
+ 1090              	.LFE369:
+ 1092              		.section	.rodata.TuneControl_ProcessCommand.str1.4,"aMS",%progbits,1
+ 1093              		.align	2
+ 1094              	.LC0:
+ 1095 0000 74756E65 		.ascii	"tunectl: set pid status=%u src=%02X:%u\015\012\000"
+ 1095      63746C3A 
+ 1095      20736574 
+ 1095      20706964 
+ 1095      20737461 
+ 1096 0029 000000   		.align	2
+ 1097              	.LC1:
+ 1098 002c 74756E65 		.ascii	"tunectl: set cfg status=%u src=%02X:%u mask=0x%04X\015"
+ 1098      63746C3A 
+ 1098      20736574 
+ 1098      20636667 
+ 1098      20737461 
+ 1099 005f 0A00     		.ascii	"\012\000"
+ 1100 0061 000000   		.align	2
+ 1101              	.LC2:
+ 1102 0064 74756E65 		.ascii	"tunectl: rollback status=%u src=%02X:%u\015\012\000"
+ 1102      63746C3A 
+ 1102      20726F6C 
+ 1102      6C626163 
+ 1102      6B207374 
+ 1103 008e 0000     		.align	2
+ 1104              	.LC3:
+ 1105 0090 74756E65 		.ascii	"tunectl: restore default status=%u src=%02X:%u\015\012"
+ 1105      63746C3A 
+ 1105      20726573 
+ 1105      746F7265 
+ 1105      20646566 
+ 1106 00c0 00       		.ascii	"\000"
+ 1107              		.section	.text.TuneControl_ProcessCommand,"ax",%progbits
+ 1108              		.align	1
+ 1109              		.syntax unified
+ 1110              		.thumb
+ 1111              		.thumb_func
+ 1113              	TuneControl_ProcessCommand:
+ 1114              	.LVL81:
+ 1115              	.LFB375:
+ 269:componen/TuneControl/TuneControl.c **** 
+ 270:componen/TuneControl/TuneControl.c **** static void TuneControl_ProcessCommand(cdn_pkt_t *pkt)
+ 271:componen/TuneControl/TuneControl.c **** {
+ 1116              		.loc 1 271 1 is_stmt 1 view -0
+ 1117              		.cfi_startproc
+ 1118              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 30
+
+
+ 1119              		@ frame_needed = 0, uses_anonymous_args = 0
+ 272:componen/TuneControl/TuneControl.c ****     uint8_t cmd = 0U;
+ 1120              		.loc 1 272 5 view .LVU319
+ 273:componen/TuneControl/TuneControl.c ****     uint8_t status = TUNECTL_STATUS_INVALID;
+ 1121              		.loc 1 273 5 view .LVU320
+ 274:componen/TuneControl/TuneControl.c **** 
+ 275:componen/TuneControl/TuneControl.c ****     if (pkt == NULL)
+ 1122              		.loc 1 275 5 view .LVU321
+ 1123              		.loc 1 275 8 is_stmt 0 view .LVU322
+ 1124 0000 0028     		cmp	r0, #0
+ 1125 0002 7AD0     		beq	.L94
+ 271:componen/TuneControl/TuneControl.c ****     uint8_t cmd = 0U;
+ 1126              		.loc 1 271 1 view .LVU323
+ 1127 0004 70B5     		push	{r4, r5, r6, lr}
+ 1128              	.LCFI25:
+ 1129              		.cfi_def_cfa_offset 16
+ 1130              		.cfi_offset 4, -16
+ 1131              		.cfi_offset 5, -12
+ 1132              		.cfi_offset 6, -8
+ 1133              		.cfi_offset 14, -4
+ 1134 0006 82B0     		sub	sp, sp, #8
+ 1135              	.LCFI26:
+ 1136              		.cfi_def_cfa_offset 24
+ 1137 0008 0446     		mov	r4, r0
+ 276:componen/TuneControl/TuneControl.c ****     {
+ 277:componen/TuneControl/TuneControl.c ****         return;
+ 278:componen/TuneControl/TuneControl.c ****     }
+ 279:componen/TuneControl/TuneControl.c **** 
+ 280:componen/TuneControl/TuneControl.c ****     TuneControl_RequestTxPriority(TUNECTL_TX_PRIORITY_WINDOW_MS);
+ 1138              		.loc 1 280 5 is_stmt 1 view .LVU324
+ 1139 000a FA20     		movs	r0, #250
+ 1140              	.LVL82:
+ 1141              		.loc 1 280 5 is_stmt 0 view .LVU325
+ 1142 000c FFF7FEFF 		bl	TuneControl_RequestTxPriority
+ 1143              	.LVL83:
+ 281:componen/TuneControl/TuneControl.c **** 
+ 282:componen/TuneControl/TuneControl.c ****     if (pkt->len == 0U)
+ 1144              		.loc 1 282 5 is_stmt 1 view .LVU326
+ 1145              		.loc 1 282 12 is_stmt 0 view .LVU327
+ 1146 0010 94F82020 		ldrb	r2, [r4, #32]	@ zero_extendqisi2
+ 1147              		.loc 1 282 8 view .LVU328
+ 1148 0014 4AB1     		cbz	r2, .L97
+ 283:componen/TuneControl/TuneControl.c ****     {
+ 284:componen/TuneControl/TuneControl.c ****         TuneControl_SendState(pkt, TUNECTL_STATUS_OK, TUNECTL_CMD_GET_STATE);
+ 285:componen/TuneControl/TuneControl.c ****         return;
+ 286:componen/TuneControl/TuneControl.c ****     }
+ 287:componen/TuneControl/TuneControl.c **** 
+ 288:componen/TuneControl/TuneControl.c ****     cmd = pkt->dat[0];
+ 1149              		.loc 1 288 5 is_stmt 1 view .LVU329
+ 1150              		.loc 1 288 14 is_stmt 0 view .LVU330
+ 1151 0016 E369     		ldr	r3, [r4, #28]
+ 1152              		.loc 1 288 9 view .LVU331
+ 1153 0018 1D78     		ldrb	r5, [r3]	@ zero_extendqisi2
+ 1154              	.LVL84:
+ 289:componen/TuneControl/TuneControl.c **** 
+ 290:componen/TuneControl/TuneControl.c ****     switch (cmd)
+ 1155              		.loc 1 290 5 is_stmt 1 view .LVU332
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 31
+
+
+ 1156 001a 6B1E     		subs	r3, r5, #1
+ 1157 001c 042B     		cmp	r3, #4
+ 1158 001e 6AD8     		bhi	.L85
+ 1159 0020 DFE803F0 		tbb	[pc, r3]
+ 1160              	.L80:
+ 1161 0024 09       		.byte	(.L84-.L80)/2
+ 1162 0025 11       		.byte	(.L83-.L80)/2
+ 1163 0026 2C       		.byte	(.L82-.L80)/2
+ 1164 0027 4A       		.byte	(.L81-.L80)/2
+ 1165 0028 5C       		.byte	(.L79-.L80)/2
+ 1166              	.LVL85:
+ 1167 0029 00       		.p2align 1
+ 1168              	.L97:
+ 284:componen/TuneControl/TuneControl.c ****         return;
+ 1169              		.loc 1 284 9 view .LVU333
+ 1170 002a 0122     		movs	r2, #1
+ 1171 002c 0021     		movs	r1, #0
+ 1172 002e 2046     		mov	r0, r4
+ 1173 0030 FFF7FEFF 		bl	TuneControl_SendState
+ 1174              	.LVL86:
+ 285:componen/TuneControl/TuneControl.c ****     }
+ 1175              		.loc 1 285 9 view .LVU334
+ 1176 0034 05E0     		b	.L75
+ 1177              	.LVL87:
+ 1178              	.L84:
+ 1179              		.loc 1 290 5 is_stmt 0 view .LVU335
+ 1180 0036 0026     		movs	r6, #0
+ 1181              	.LVL88:
+ 1182              	.L78:
+ 291:componen/TuneControl/TuneControl.c ****     {
+ 292:componen/TuneControl/TuneControl.c ****     case TUNECTL_CMD_GET_STATE:
+ 293:componen/TuneControl/TuneControl.c ****         status = TUNECTL_STATUS_OK;
+ 294:componen/TuneControl/TuneControl.c ****         break;
+ 295:componen/TuneControl/TuneControl.c **** 
+ 296:componen/TuneControl/TuneControl.c ****     case TUNECTL_CMD_SET_SPEED_PID:
+ 297:componen/TuneControl/TuneControl.c ****         if (pkt->len != sizeof(TuneControl_SetSpeedPidPacket))
+ 298:componen/TuneControl/TuneControl.c ****         {
+ 299:componen/TuneControl/TuneControl.c ****             status = TUNECTL_STATUS_INVALID;
+ 300:componen/TuneControl/TuneControl.c ****             break;
+ 301:componen/TuneControl/TuneControl.c ****         }
+ 302:componen/TuneControl/TuneControl.c ****         if (TuneControl_IsFaultLocked() != 0U)
+ 303:componen/TuneControl/TuneControl.c ****         {
+ 304:componen/TuneControl/TuneControl.c ****             status = TUNECTL_STATUS_FAULT_LOCKED;
+ 305:componen/TuneControl/TuneControl.c ****             break;
+ 306:componen/TuneControl/TuneControl.c ****         }
+ 307:componen/TuneControl/TuneControl.c ****         if (TuneControl_CanApplyNow() == 0U)
+ 308:componen/TuneControl/TuneControl.c ****         {
+ 309:componen/TuneControl/TuneControl.c ****             status = TUNECTL_STATUS_RATE_LIMIT;
+ 310:componen/TuneControl/TuneControl.c ****             break;
+ 311:componen/TuneControl/TuneControl.c ****         }
+ 312:componen/TuneControl/TuneControl.c ****         status = TuneControl_ApplyPidCommand((const TuneControl_SetSpeedPidPacket *)pkt->dat);
+ 313:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 314:componen/TuneControl/TuneControl.c ****         Debug("tunectl: set pid status=%u src=%02X:%u\r\n", status, pkt->src.addr[2], pkt->src.port
+ 315:componen/TuneControl/TuneControl.c ****         break;
+ 316:componen/TuneControl/TuneControl.c **** 
+ 317:componen/TuneControl/TuneControl.c ****     case TUNECTL_CMD_SET_SPEED_CFG:
+ 318:componen/TuneControl/TuneControl.c ****         if (pkt->len != sizeof(TuneControl_SetSpeedCfgPacket))
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 32
+
+
+ 319:componen/TuneControl/TuneControl.c ****         {
+ 320:componen/TuneControl/TuneControl.c ****             status = TUNECTL_STATUS_INVALID;
+ 321:componen/TuneControl/TuneControl.c ****             break;
+ 322:componen/TuneControl/TuneControl.c ****         }
+ 323:componen/TuneControl/TuneControl.c ****         if (TuneControl_IsFaultLocked() != 0U)
+ 324:componen/TuneControl/TuneControl.c ****         {
+ 325:componen/TuneControl/TuneControl.c ****             status = TUNECTL_STATUS_FAULT_LOCKED;
+ 326:componen/TuneControl/TuneControl.c ****             break;
+ 327:componen/TuneControl/TuneControl.c ****         }
+ 328:componen/TuneControl/TuneControl.c ****         if (TuneControl_CanApplyNow() == 0U)
+ 329:componen/TuneControl/TuneControl.c ****         {
+ 330:componen/TuneControl/TuneControl.c ****             status = TUNECTL_STATUS_RATE_LIMIT;
+ 331:componen/TuneControl/TuneControl.c ****             break;
+ 332:componen/TuneControl/TuneControl.c ****         }
+ 333:componen/TuneControl/TuneControl.c ****         status = TuneControl_ApplyCfgCommand((const TuneControl_SetSpeedCfgPacket *)pkt->dat);
+ 334:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 335:componen/TuneControl/TuneControl.c ****         Debug("tunectl: set cfg status=%u src=%02X:%u mask=0x%04X\r\n",
+ 336:componen/TuneControl/TuneControl.c ****               status,
+ 337:componen/TuneControl/TuneControl.c ****               pkt->src.addr[2],
+ 338:componen/TuneControl/TuneControl.c ****               pkt->src.port,
+ 339:componen/TuneControl/TuneControl.c ****               ((const TuneControl_SetSpeedCfgPacket *)pkt->dat)->apply_mask);
+ 340:componen/TuneControl/TuneControl.c ****         break;
+ 341:componen/TuneControl/TuneControl.c **** 
+ 342:componen/TuneControl/TuneControl.c ****     case TUNECTL_CMD_ROLLBACK:
+ 343:componen/TuneControl/TuneControl.c ****         if (g_previous_safe_valid == 0U)
+ 344:componen/TuneControl/TuneControl.c ****         {
+ 345:componen/TuneControl/TuneControl.c ****             status = TUNECTL_STATUS_INVALID;
+ 346:componen/TuneControl/TuneControl.c ****             break;
+ 347:componen/TuneControl/TuneControl.c ****         }
+ 348:componen/TuneControl/TuneControl.c ****         status = TuneControl_ApplyParams(&g_previous_safe);
+ 349:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 350:componen/TuneControl/TuneControl.c ****         Debug("tunectl: rollback status=%u src=%02X:%u\r\n", status, pkt->src.addr[2], pkt->src.por
+ 351:componen/TuneControl/TuneControl.c ****         break;
+ 352:componen/TuneControl/TuneControl.c **** 
+ 353:componen/TuneControl/TuneControl.c ****     case TUNECTL_CMD_RESTORE_DEFAULT:
+ 354:componen/TuneControl/TuneControl.c ****         status = TuneControl_ApplyParams(&g_defaults);
+ 355:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 356:componen/TuneControl/TuneControl.c ****         Debug("tunectl: restore default status=%u src=%02X:%u\r\n", status, pkt->src.addr[2], pkt->
+ 357:componen/TuneControl/TuneControl.c ****         break;
+ 358:componen/TuneControl/TuneControl.c **** 
+ 359:componen/TuneControl/TuneControl.c ****     default:
+ 360:componen/TuneControl/TuneControl.c ****         status = TUNECTL_STATUS_INVALID;
+ 361:componen/TuneControl/TuneControl.c ****         break;
+ 362:componen/TuneControl/TuneControl.c ****     }
+ 363:componen/TuneControl/TuneControl.c **** 
+ 364:componen/TuneControl/TuneControl.c ****     TuneControl_SendState(pkt, status, cmd);
+ 1183              		.loc 1 364 5 is_stmt 1 view .LVU336
+ 1184 0038 2A46     		mov	r2, r5
+ 1185 003a 3146     		mov	r1, r6
+ 1186 003c 2046     		mov	r0, r4
+ 1187 003e FFF7FEFF 		bl	TuneControl_SendState
+ 1188              	.LVL89:
+ 1189              	.L75:
+ 365:componen/TuneControl/TuneControl.c **** }
+ 1190              		.loc 1 365 1 is_stmt 0 view .LVU337
+ 1191 0042 02B0     		add	sp, sp, #8
+ 1192              	.LCFI27:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 33
+
+
+ 1193              		.cfi_remember_state
+ 1194              		.cfi_def_cfa_offset 16
+ 1195              		@ sp needed
+ 1196 0044 70BD     		pop	{r4, r5, r6, pc}
+ 1197              	.LVL90:
+ 1198              	.L83:
+ 1199              	.LCFI28:
+ 1200              		.cfi_restore_state
+ 297:componen/TuneControl/TuneControl.c ****         {
+ 1201              		.loc 1 297 9 is_stmt 1 view .LVU338
+ 297:componen/TuneControl/TuneControl.c ****         {
+ 1202              		.loc 1 297 12 is_stmt 0 view .LVU339
+ 1203 0046 0E2A     		cmp	r2, #14
+ 1204 0048 01D0     		beq	.L98
+ 299:componen/TuneControl/TuneControl.c ****             break;
+ 1205              		.loc 1 299 20 view .LVU340
+ 1206 004a 0326     		movs	r6, #3
+ 1207 004c F4E7     		b	.L78
+ 1208              	.L98:
+ 302:componen/TuneControl/TuneControl.c ****         {
+ 1209              		.loc 1 302 9 is_stmt 1 view .LVU341
+ 302:componen/TuneControl/TuneControl.c ****         {
+ 1210              		.loc 1 302 13 is_stmt 0 view .LVU342
+ 1211 004e FFF7FEFF 		bl	TuneControl_IsFaultLocked
+ 1212              	.LVL91:
+ 302:componen/TuneControl/TuneControl.c ****         {
+ 1213              		.loc 1 302 12 discriminator 1 view .LVU343
+ 1214 0052 08B1     		cbz	r0, .L99
+ 304:componen/TuneControl/TuneControl.c ****             break;
+ 1215              		.loc 1 304 20 view .LVU344
+ 1216 0054 2E46     		mov	r6, r5
+ 1217 0056 EFE7     		b	.L78
+ 1218              	.L99:
+ 307:componen/TuneControl/TuneControl.c ****         {
+ 1219              		.loc 1 307 9 is_stmt 1 view .LVU345
+ 307:componen/TuneControl/TuneControl.c ****         {
+ 1220              		.loc 1 307 13 is_stmt 0 view .LVU346
+ 1221 0058 FFF7FEFF 		bl	TuneControl_CanApplyNow
+ 1222              	.LVL92:
+ 307:componen/TuneControl/TuneControl.c ****         {
+ 1223              		.loc 1 307 12 discriminator 1 view .LVU347
+ 1224 005c 08B9     		cbnz	r0, .L100
+ 309:componen/TuneControl/TuneControl.c ****             break;
+ 1225              		.loc 1 309 20 view .LVU348
+ 1226 005e 0126     		movs	r6, #1
+ 1227 0060 EAE7     		b	.L78
+ 1228              	.L100:
+ 312:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1229              		.loc 1 312 9 is_stmt 1 view .LVU349
+ 312:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1230              		.loc 1 312 18 is_stmt 0 view .LVU350
+ 1231 0062 E069     		ldr	r0, [r4, #28]
+ 1232 0064 FFF7FEFF 		bl	TuneControl_ApplyPidCommand
+ 1233              	.LVL93:
+ 1234 0068 0646     		mov	r6, r0
+ 1235              	.LVL94:
+ 313:componen/TuneControl/TuneControl.c ****         Debug("tunectl: set pid status=%u src=%02X:%u\r\n", status, pkt->src.addr[2], pkt->src.port
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 34
+
+
+ 1236              		.loc 1 313 9 is_stmt 1 view .LVU351
+ 1237 006a FFF7FEFF 		bl	TuneControl_MarkApplied
+ 1238              	.LVL95:
+ 314:componen/TuneControl/TuneControl.c ****         break;
+ 1239              		.loc 1 314 9 view .LVU352
+ 1240 006e E389     		ldrh	r3, [r4, #14]
+ 1241 0070 227B     		ldrb	r2, [r4, #12]	@ zero_extendqisi2
+ 1242 0072 3146     		mov	r1, r6
+ 1243 0074 2148     		ldr	r0, .L105
+ 1244 0076 FFF7FEFF 		bl	Debug
+ 1245              	.LVL96:
+ 315:componen/TuneControl/TuneControl.c **** 
+ 1246              		.loc 1 315 9 view .LVU353
+ 1247 007a DDE7     		b	.L78
+ 1248              	.LVL97:
+ 1249              	.L82:
+ 318:componen/TuneControl/TuneControl.c ****         {
+ 1250              		.loc 1 318 9 view .LVU354
+ 318:componen/TuneControl/TuneControl.c ****         {
+ 1251              		.loc 1 318 12 is_stmt 0 view .LVU355
+ 1252 007c 102A     		cmp	r2, #16
+ 1253 007e 01D0     		beq	.L101
+ 320:componen/TuneControl/TuneControl.c ****             break;
+ 1254              		.loc 1 320 20 view .LVU356
+ 1255 0080 2E46     		mov	r6, r5
+ 1256 0082 D9E7     		b	.L78
+ 1257              	.L101:
+ 323:componen/TuneControl/TuneControl.c ****         {
+ 1258              		.loc 1 323 9 is_stmt 1 view .LVU357
+ 323:componen/TuneControl/TuneControl.c ****         {
+ 1259              		.loc 1 323 13 is_stmt 0 view .LVU358
+ 1260 0084 FFF7FEFF 		bl	TuneControl_IsFaultLocked
+ 1261              	.LVL98:
+ 323:componen/TuneControl/TuneControl.c ****         {
+ 1262              		.loc 1 323 12 discriminator 1 view .LVU359
+ 1263 0088 08B1     		cbz	r0, .L102
+ 325:componen/TuneControl/TuneControl.c ****             break;
+ 1264              		.loc 1 325 20 view .LVU360
+ 1265 008a 0226     		movs	r6, #2
+ 1266 008c D4E7     		b	.L78
+ 1267              	.L102:
+ 328:componen/TuneControl/TuneControl.c ****         {
+ 1268              		.loc 1 328 9 is_stmt 1 view .LVU361
+ 328:componen/TuneControl/TuneControl.c ****         {
+ 1269              		.loc 1 328 13 is_stmt 0 view .LVU362
+ 1270 008e FFF7FEFF 		bl	TuneControl_CanApplyNow
+ 1271              	.LVL99:
+ 328:componen/TuneControl/TuneControl.c ****         {
+ 1272              		.loc 1 328 12 discriminator 1 view .LVU363
+ 1273 0092 08B9     		cbnz	r0, .L103
+ 330:componen/TuneControl/TuneControl.c ****             break;
+ 1274              		.loc 1 330 20 view .LVU364
+ 1275 0094 0126     		movs	r6, #1
+ 1276 0096 CFE7     		b	.L78
+ 1277              	.L103:
+ 333:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1278              		.loc 1 333 9 is_stmt 1 view .LVU365
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 35
+
+
+ 333:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1279              		.loc 1 333 18 is_stmt 0 view .LVU366
+ 1280 0098 E069     		ldr	r0, [r4, #28]
+ 1281 009a FFF7FEFF 		bl	TuneControl_ApplyCfgCommand
+ 1282              	.LVL100:
+ 1283 009e 0646     		mov	r6, r0
+ 1284              	.LVL101:
+ 334:componen/TuneControl/TuneControl.c ****         Debug("tunectl: set cfg status=%u src=%02X:%u mask=0x%04X\r\n",
+ 1285              		.loc 1 334 9 is_stmt 1 view .LVU367
+ 1286 00a0 FFF7FEFF 		bl	TuneControl_MarkApplied
+ 1287              	.LVL102:
+ 335:componen/TuneControl/TuneControl.c ****               status,
+ 1288              		.loc 1 335 9 view .LVU368
+ 339:componen/TuneControl/TuneControl.c ****         break;
+ 1289              		.loc 1 339 58 is_stmt 0 view .LVU369
+ 1290 00a4 E369     		ldr	r3, [r4, #28]
+ 339:componen/TuneControl/TuneControl.c ****         break;
+ 1291              		.loc 1 339 64 view .LVU370
+ 1292 00a6 5B88     		ldrh	r3, [r3, #2]	@ unaligned
+ 335:componen/TuneControl/TuneControl.c ****               status,
+ 1293              		.loc 1 335 9 view .LVU371
+ 1294 00a8 0093     		str	r3, [sp]
+ 1295 00aa E389     		ldrh	r3, [r4, #14]
+ 1296 00ac 227B     		ldrb	r2, [r4, #12]	@ zero_extendqisi2
+ 1297 00ae 3146     		mov	r1, r6
+ 1298 00b0 1348     		ldr	r0, .L105+4
+ 1299 00b2 FFF7FEFF 		bl	Debug
+ 1300              	.LVL103:
+ 340:componen/TuneControl/TuneControl.c **** 
+ 1301              		.loc 1 340 9 is_stmt 1 view .LVU372
+ 1302 00b6 BFE7     		b	.L78
+ 1303              	.LVL104:
+ 1304              	.L81:
+ 343:componen/TuneControl/TuneControl.c ****         {
+ 1305              		.loc 1 343 9 view .LVU373
+ 343:componen/TuneControl/TuneControl.c ****         {
+ 1306              		.loc 1 343 35 is_stmt 0 view .LVU374
+ 1307 00b8 124B     		ldr	r3, .L105+8
+ 1308 00ba 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 343:componen/TuneControl/TuneControl.c ****         {
+ 1309              		.loc 1 343 12 view .LVU375
+ 1310 00bc 0BB9     		cbnz	r3, .L104
+ 345:componen/TuneControl/TuneControl.c ****             break;
+ 1311              		.loc 1 345 20 view .LVU376
+ 1312 00be 0326     		movs	r6, #3
+ 1313 00c0 BAE7     		b	.L78
+ 1314              	.L104:
+ 348:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1315              		.loc 1 348 9 is_stmt 1 view .LVU377
+ 348:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1316              		.loc 1 348 18 is_stmt 0 view .LVU378
+ 1317 00c2 1148     		ldr	r0, .L105+12
+ 1318 00c4 FFF7FEFF 		bl	TuneControl_ApplyParams
+ 1319              	.LVL105:
+ 1320 00c8 0646     		mov	r6, r0
+ 1321              	.LVL106:
+ 349:componen/TuneControl/TuneControl.c ****         Debug("tunectl: rollback status=%u src=%02X:%u\r\n", status, pkt->src.addr[2], pkt->src.por
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 36
+
+
+ 1322              		.loc 1 349 9 is_stmt 1 view .LVU379
+ 1323 00ca FFF7FEFF 		bl	TuneControl_MarkApplied
+ 1324              	.LVL107:
+ 350:componen/TuneControl/TuneControl.c ****         break;
+ 1325              		.loc 1 350 9 view .LVU380
+ 1326 00ce E389     		ldrh	r3, [r4, #14]
+ 1327 00d0 227B     		ldrb	r2, [r4, #12]	@ zero_extendqisi2
+ 1328 00d2 3146     		mov	r1, r6
+ 1329 00d4 0D48     		ldr	r0, .L105+16
+ 1330 00d6 FFF7FEFF 		bl	Debug
+ 1331              	.LVL108:
+ 351:componen/TuneControl/TuneControl.c **** 
+ 1332              		.loc 1 351 9 view .LVU381
+ 1333 00da ADE7     		b	.L78
+ 1334              	.LVL109:
+ 1335              	.L79:
+ 354:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1336              		.loc 1 354 9 view .LVU382
+ 354:componen/TuneControl/TuneControl.c ****         TuneControl_MarkApplied();
+ 1337              		.loc 1 354 18 is_stmt 0 view .LVU383
+ 1338 00dc 0C48     		ldr	r0, .L105+20
+ 1339 00de FFF7FEFF 		bl	TuneControl_ApplyParams
+ 1340              	.LVL110:
+ 1341 00e2 0646     		mov	r6, r0
+ 1342              	.LVL111:
+ 355:componen/TuneControl/TuneControl.c ****         Debug("tunectl: restore default status=%u src=%02X:%u\r\n", status, pkt->src.addr[2], pkt->
+ 1343              		.loc 1 355 9 is_stmt 1 view .LVU384
+ 1344 00e4 FFF7FEFF 		bl	TuneControl_MarkApplied
+ 1345              	.LVL112:
+ 356:componen/TuneControl/TuneControl.c ****         break;
+ 1346              		.loc 1 356 9 view .LVU385
+ 1347 00e8 E389     		ldrh	r3, [r4, #14]
+ 1348 00ea 227B     		ldrb	r2, [r4, #12]	@ zero_extendqisi2
+ 1349 00ec 3146     		mov	r1, r6
+ 1350 00ee 0948     		ldr	r0, .L105+24
+ 1351 00f0 FFF7FEFF 		bl	Debug
+ 1352              	.LVL113:
+ 357:componen/TuneControl/TuneControl.c **** 
+ 1353              		.loc 1 357 9 view .LVU386
+ 1354 00f4 A0E7     		b	.L78
+ 1355              	.LVL114:
+ 1356              	.L85:
+ 360:componen/TuneControl/TuneControl.c ****         break;
+ 1357              		.loc 1 360 16 is_stmt 0 view .LVU387
+ 1358 00f6 0326     		movs	r6, #3
+ 1359 00f8 9EE7     		b	.L78
+ 1360              	.LVL115:
+ 1361              	.L94:
+ 1362              	.LCFI29:
+ 1363              		.cfi_def_cfa_offset 0
+ 1364              		.cfi_restore 4
+ 1365              		.cfi_restore 5
+ 1366              		.cfi_restore 6
+ 1367              		.cfi_restore 14
+ 360:componen/TuneControl/TuneControl.c ****         break;
+ 1368              		.loc 1 360 16 view .LVU388
+ 1369 00fa 7047     		bx	lr
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 37
+
+
+ 1370              	.L106:
+ 1371              		.align	2
+ 1372              	.L105:
+ 1373 00fc 00000000 		.word	.LC0
+ 1374 0100 2C000000 		.word	.LC1
+ 1375 0104 00000000 		.word	g_previous_safe_valid
+ 1376 0108 00000000 		.word	g_previous_safe
+ 1377 010c 64000000 		.word	.LC2
+ 1378 0110 00000000 		.word	g_defaults
+ 1379 0114 90000000 		.word	.LC3
+ 1380              		.cfi_endproc
+ 1381              	.LFE375:
+ 1383              		.section	.rodata.TuneControl_Init.str1.4,"aMS",%progbits,1
+ 1384              		.align	2
+ 1385              	.LC4:
+ 1386 0000 74756E65 		.ascii	"tunectl: init failed, namespace null\015\012\000"
+ 1386      63746C3A 
+ 1386      20696E69 
+ 1386      74206661 
+ 1386      696C6564 
+ 1387 0027 00       		.align	2
+ 1388              	.LC5:
+ 1389 0028 74756E65 		.ascii	"tunectl: init ns=%p bind=%u port=%u\015\012\000"
+ 1389      63746C3A 
+ 1389      20696E69 
+ 1389      74206E73 
+ 1389      3D257020 
+ 1390              		.section	.text.TuneControl_Init,"ax",%progbits
+ 1391              		.align	1
+ 1392              		.global	TuneControl_Init
+ 1393              		.syntax unified
+ 1394              		.thumb
+ 1395              		.thumb_func
+ 1397              	TuneControl_Init:
+ 1398              	.LFB376:
+ 366:componen/TuneControl/TuneControl.c **** 
+ 367:componen/TuneControl/TuneControl.c **** void TuneControl_Init(void)
+ 368:componen/TuneControl/TuneControl.c **** {
+ 1399              		.loc 1 368 1 is_stmt 1 view -0
+ 1400              		.cfi_startproc
+ 1401              		@ args = 0, pretend = 0, frame = 0
+ 1402              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1403 0000 70B5     		push	{r4, r5, r6, lr}
+ 1404              	.LCFI30:
+ 1405              		.cfi_def_cfa_offset 16
+ 1406              		.cfi_offset 4, -16
+ 1407              		.cfi_offset 5, -12
+ 1408              		.cfi_offset 6, -8
+ 1409              		.cfi_offset 14, -4
+ 369:componen/TuneControl/TuneControl.c ****     memset(&g_sock, 0, sizeof(g_sock));
+ 1410              		.loc 1 369 5 view .LVU390
+ 1411 0002 224B     		ldr	r3, .L114
+ 1412 0004 0024     		movs	r4, #0
+ 1413 0006 1C60     		str	r4, [r3]
+ 1414 0008 5C60     		str	r4, [r3, #4]
+ 1415 000a 9C60     		str	r4, [r3, #8]
+ 1416 000c DC60     		str	r4, [r3, #12]
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 38
+
+
+ 1417 000e 1C61     		str	r4, [r3, #16]
+ 1418 0010 5C61     		str	r4, [r3, #20]
+ 1419 0012 9C61     		str	r4, [r3, #24]
+ 370:componen/TuneControl/TuneControl.c ****     g_ns = CDCTL_GetNamespace();
+ 1420              		.loc 1 370 5 view .LVU391
+ 1421              		.loc 1 370 12 is_stmt 0 view .LVU392
+ 1422 0014 FFF7FEFF 		bl	CDCTL_GetNamespace
+ 1423              	.LVL116:
+ 1424              		.loc 1 370 10 discriminator 1 view .LVU393
+ 1425 0018 1D4D     		ldr	r5, .L114+4
+ 1426 001a 2860     		str	r0, [r5]
+ 371:componen/TuneControl/TuneControl.c ****     g_sock_bound = 0U;
+ 1427              		.loc 1 371 5 is_stmt 1 view .LVU394
+ 1428              		.loc 1 371 18 is_stmt 0 view .LVU395
+ 1429 001c 1D4B     		ldr	r3, .L114+8
+ 1430 001e 1C70     		strb	r4, [r3]
+ 372:componen/TuneControl/TuneControl.c ****     g_previous_safe_valid = 0U;
+ 1431              		.loc 1 372 5 is_stmt 1 view .LVU396
+ 1432              		.loc 1 372 27 is_stmt 0 view .LVU397
+ 1433 0020 1D4E     		ldr	r6, .L114+12
+ 1434 0022 3470     		strb	r4, [r6]
+ 373:componen/TuneControl/TuneControl.c ****     g_last_apply_ms = 0U;
+ 1435              		.loc 1 373 5 is_stmt 1 view .LVU398
+ 1436              		.loc 1 373 21 is_stmt 0 view .LVU399
+ 1437 0024 1D4B     		ldr	r3, .L114+16
+ 1438 0026 1C60     		str	r4, [r3]
+ 374:componen/TuneControl/TuneControl.c ****     g_apply_seq = 0U;
+ 1439              		.loc 1 374 5 is_stmt 1 view .LVU400
+ 1440              		.loc 1 374 17 is_stmt 0 view .LVU401
+ 1441 0028 1D4B     		ldr	r3, .L114+20
+ 1442 002a 1C80     		strh	r4, [r3]	@ movhi
+ 375:componen/TuneControl/TuneControl.c ****     g_tx_priority_until_ms = 0U;
+ 1443              		.loc 1 375 5 is_stmt 1 view .LVU402
+ 1444              		.loc 1 375 28 is_stmt 0 view .LVU403
+ 1445 002c 1D4B     		ldr	r3, .L114+24
+ 1446 002e 1C60     		str	r4, [r3]
+ 376:componen/TuneControl/TuneControl.c **** 
+ 377:componen/TuneControl/TuneControl.c ****     g_defaults.mode = CURRENT_LOOP_DEFAULT_MODE;
+ 1447              		.loc 1 377 5 is_stmt 1 view .LVU404
+ 1448              		.loc 1 377 21 is_stmt 0 view .LVU405
+ 1449 0030 1D4B     		ldr	r3, .L114+28
+ 1450 0032 0124     		movs	r4, #1
+ 1451 0034 1C70     		strb	r4, [r3]
+ 378:componen/TuneControl/TuneControl.c ****     g_defaults.speed_kp = SPEED_LOOP_DEFAULT_KP;
+ 1452              		.loc 1 378 5 is_stmt 1 view .LVU406
+ 1453              		.loc 1 378 25 is_stmt 0 view .LVU407
+ 1454 0036 1D4A     		ldr	r2, .L114+32
+ 1455 0038 5A60     		str	r2, [r3, #4]	@ float
+ 379:componen/TuneControl/TuneControl.c ****     g_defaults.speed_ki = SPEED_LOOP_DEFAULT_KI;
+ 1456              		.loc 1 379 5 is_stmt 1 view .LVU408
+ 1457              		.loc 1 379 25 is_stmt 0 view .LVU409
+ 1458 003a 4FF08042 		mov	r2, #1073741824
+ 1459 003e 9A60     		str	r2, [r3, #8]	@ float
+ 380:componen/TuneControl/TuneControl.c ****     g_defaults.speed_kd = SPEED_LOOP_DEFAULT_KD;
+ 1460              		.loc 1 380 5 is_stmt 1 view .LVU410
+ 1461              		.loc 1 380 25 is_stmt 0 view .LVU411
+ 1462 0040 0022     		movs	r2, #0
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 39
+
+
+ 1463 0042 DA60     		str	r2, [r3, #12]	@ float
+ 381:componen/TuneControl/TuneControl.c ****     g_defaults.speed_iq_limit = CURRENT_LOOP_DEFAULT_SPEED_IQ_LIMIT;
+ 1464              		.loc 1 381 5 is_stmt 1 view .LVU412
+ 1465              		.loc 1 381 31 is_stmt 0 view .LVU413
+ 1466 0044 1A4A     		ldr	r2, .L114+36
+ 1467 0046 1A61     		str	r2, [r3, #16]	@ float
+ 382:componen/TuneControl/TuneControl.c ****     g_defaults.speed_target_rpm = CURRENT_LOOP_DEFAULT_DIR * CURRENT_LOOP_DEFAULT_SPEED_TARGET_RPM;
+ 1468              		.loc 1 382 5 is_stmt 1 view .LVU414
+ 1469              		.loc 1 382 33 is_stmt 0 view .LVU415
+ 1470 0048 1A4A     		ldr	r2, .L114+40
+ 1471 004a 5A61     		str	r2, [r3, #20]	@ float
+ 383:componen/TuneControl/TuneControl.c ****     g_defaults.speed_accel_rpm_s = CURRENT_LOOP_DEFAULT_SPEED_ACCEL_RPM_S;
+ 1472              		.loc 1 383 5 is_stmt 1 view .LVU416
+ 1473              		.loc 1 383 34 is_stmt 0 view .LVU417
+ 1474 004c 9A61     		str	r2, [r3, #24]	@ float
+ 384:componen/TuneControl/TuneControl.c **** 
+ 385:componen/TuneControl/TuneControl.c ****     TuneControl_ReadParams(&g_previous_safe);
+ 1475              		.loc 1 385 5 is_stmt 1 view .LVU418
+ 1476 004e 1A48     		ldr	r0, .L114+44
+ 1477 0050 FFF7FEFF 		bl	TuneControl_ReadParams
+ 1478              	.LVL117:
+ 386:componen/TuneControl/TuneControl.c ****     g_previous_safe_valid = 1U;
+ 1479              		.loc 1 386 5 view .LVU419
+ 1480              		.loc 1 386 27 is_stmt 0 view .LVU420
+ 1481 0054 3470     		strb	r4, [r6]
+ 387:componen/TuneControl/TuneControl.c **** 
+ 388:componen/TuneControl/TuneControl.c ****     if (g_ns == NULL)
+ 1482              		.loc 1 388 5 is_stmt 1 view .LVU421
+ 1483              		.loc 1 388 14 is_stmt 0 view .LVU422
+ 1484 0056 2B68     		ldr	r3, [r5]
+ 1485              		.loc 1 388 8 view .LVU423
+ 1486 0058 8BB1     		cbz	r3, .L113
+ 389:componen/TuneControl/TuneControl.c ****     {
+ 390:componen/TuneControl/TuneControl.c ****         Debug("tunectl: init failed, namespace null\r\n");
+ 391:componen/TuneControl/TuneControl.c ****         return;
+ 392:componen/TuneControl/TuneControl.c ****     }
+ 393:componen/TuneControl/TuneControl.c **** 
+ 394:componen/TuneControl/TuneControl.c ****     g_sock.port = TUNECTL_PORT;
+ 1487              		.loc 1 394 5 is_stmt 1 view .LVU424
+ 1488              		.loc 1 394 17 is_stmt 0 view .LVU425
+ 1489 005a 0C48     		ldr	r0, .L114
+ 1490 005c 0322     		movs	r2, #3
+ 1491 005e 0281     		strh	r2, [r0, #8]	@ movhi
+ 395:componen/TuneControl/TuneControl.c ****     g_sock.ns = g_ns;
+ 1492              		.loc 1 395 5 is_stmt 1 view .LVU426
+ 1493              		.loc 1 395 15 is_stmt 0 view .LVU427
+ 1494 0060 4360     		str	r3, [r0, #4]
+ 396:componen/TuneControl/TuneControl.c ****     g_sock_bound = (cdn_sock_bind(&g_sock) == 0) ? 1U : 0U;
+ 1495              		.loc 1 396 5 is_stmt 1 view .LVU428
+ 1496              		.loc 1 396 21 is_stmt 0 view .LVU429
+ 1497 0062 FFF7FEFF 		bl	cdn_sock_bind
+ 1498              	.LVL118:
+ 1499              		.loc 1 396 18 discriminator 1 view .LVU430
+ 1500 0066 70B9     		cbnz	r0, .L111
+ 1501 0068 0122     		movs	r2, #1
+ 1502              	.L110:
+ 1503              		.loc 1 396 18 discriminator 4 view .LVU431
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 40
+
+
+ 1504 006a 0A4B     		ldr	r3, .L114+8
+ 1505 006c 1A70     		strb	r2, [r3]
+ 397:componen/TuneControl/TuneControl.c ****     Debug("tunectl: init ns=%p bind=%u port=%u\r\n", (void *)g_ns, g_sock_bound, g_sock.port);
+ 1506              		.loc 1 397 5 is_stmt 1 view .LVU432
+ 1507 006e 074B     		ldr	r3, .L114
+ 1508 0070 1B89     		ldrh	r3, [r3, #8]
+ 1509 0072 0749     		ldr	r1, .L114+4
+ 1510 0074 0968     		ldr	r1, [r1]
+ 1511 0076 1148     		ldr	r0, .L114+48
+ 1512 0078 FFF7FEFF 		bl	Debug
+ 1513              	.LVL119:
+ 1514              	.L107:
+ 398:componen/TuneControl/TuneControl.c **** }
+ 1515              		.loc 1 398 1 is_stmt 0 view .LVU433
+ 1516 007c 70BD     		pop	{r4, r5, r6, pc}
+ 1517              	.L113:
+ 390:componen/TuneControl/TuneControl.c ****         return;
+ 1518              		.loc 1 390 9 is_stmt 1 view .LVU434
+ 1519 007e 1048     		ldr	r0, .L114+52
+ 1520 0080 FFF7FEFF 		bl	Debug
+ 1521              	.LVL120:
+ 391:componen/TuneControl/TuneControl.c ****     }
+ 1522              		.loc 1 391 9 view .LVU435
+ 1523 0084 FAE7     		b	.L107
+ 1524              	.L111:
+ 396:componen/TuneControl/TuneControl.c ****     Debug("tunectl: init ns=%p bind=%u port=%u\r\n", (void *)g_ns, g_sock_bound, g_sock.port);
+ 1525              		.loc 1 396 18 is_stmt 0 discriminator 2 view .LVU436
+ 1526 0086 0022     		movs	r2, #0
+ 1527 0088 EFE7     		b	.L110
+ 1528              	.L115:
+ 1529 008a 00BF     		.align	2
+ 1530              	.L114:
+ 1531 008c 00000000 		.word	g_sock
+ 1532 0090 00000000 		.word	g_ns
+ 1533 0094 00000000 		.word	g_sock_bound
+ 1534 0098 00000000 		.word	g_previous_safe_valid
+ 1535 009c 00000000 		.word	g_last_apply_ms
+ 1536 00a0 00000000 		.word	g_apply_seq
+ 1537 00a4 00000000 		.word	g_tx_priority_until_ms
+ 1538 00a8 00000000 		.word	g_defaults
+ 1539 00ac 8FC2F53D 		.word	1039516303
+ 1540 00b0 00803B45 		.word	1161527296
+ 1541 00b4 00009644 		.word	1150681088
+ 1542 00b8 00000000 		.word	g_previous_safe
+ 1543 00bc 28000000 		.word	.LC5
+ 1544 00c0 00000000 		.word	.LC4
+ 1545              		.cfi_endproc
+ 1546              	.LFE376:
+ 1548              		.section	.text.TuneControl_Service,"ax",%progbits
+ 1549              		.align	1
+ 1550              		.global	TuneControl_Service
+ 1551              		.syntax unified
+ 1552              		.thumb
+ 1553              		.thumb_func
+ 1555              	TuneControl_Service:
+ 1556              	.LFB377:
+ 399:componen/TuneControl/TuneControl.c **** 
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 41
+
+
+ 400:componen/TuneControl/TuneControl.c **** void TuneControl_Service(void)
+ 401:componen/TuneControl/TuneControl.c **** {
+ 1557              		.loc 1 401 1 is_stmt 1 view -0
+ 1558              		.cfi_startproc
+ 1559              		@ args = 0, pretend = 0, frame = 0
+ 1560              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1561 0000 08B5     		push	{r3, lr}
+ 1562              	.LCFI31:
+ 1563              		.cfi_def_cfa_offset 8
+ 1564              		.cfi_offset 3, -8
+ 1565              		.cfi_offset 14, -4
+ 402:componen/TuneControl/TuneControl.c ****     cdn_pkt_t *pkt;
+ 1566              		.loc 1 402 5 view .LVU438
+ 403:componen/TuneControl/TuneControl.c **** 
+ 404:componen/TuneControl/TuneControl.c ****     if (g_sock_bound == 0U)
+ 1567              		.loc 1 404 5 view .LVU439
+ 1568              		.loc 1 404 22 is_stmt 0 view .LVU440
+ 1569 0002 074B     		ldr	r3, .L121
+ 1570 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1571              		.loc 1 404 8 view .LVU441
+ 1572 0006 1BB9     		cbnz	r3, .L118
+ 1573 0008 08E0     		b	.L116
+ 1574              	.LVL121:
+ 1575              	.L119:
+ 405:componen/TuneControl/TuneControl.c ****     {
+ 406:componen/TuneControl/TuneControl.c ****         return;
+ 407:componen/TuneControl/TuneControl.c ****     }
+ 408:componen/TuneControl/TuneControl.c **** 
+ 409:componen/TuneControl/TuneControl.c ****     while ((pkt = cdn_sock_recvfrom(&g_sock)) != NULL)
+ 410:componen/TuneControl/TuneControl.c ****     {
+ 411:componen/TuneControl/TuneControl.c ****         TuneControl_ProcessCommand(pkt);
+ 1576              		.loc 1 411 9 is_stmt 1 view .LVU442
+ 1577 000a 1846     		mov	r0, r3
+ 1578              	.LVL122:
+ 1579              		.loc 1 411 9 is_stmt 0 view .LVU443
+ 1580 000c FFF7FEFF 		bl	TuneControl_ProcessCommand
+ 1581              	.LVL123:
+ 1582              	.L118:
+ 409:componen/TuneControl/TuneControl.c ****     {
+ 1583              		.loc 1 409 47 is_stmt 1 view .LVU444
+ 409:componen/TuneControl/TuneControl.c ****     {
+ 1584              		.loc 1 409 19 is_stmt 0 view .LVU445
+ 1585 0010 0448     		ldr	r0, .L121+4
+ 1586 0012 FFF7FEFF 		bl	cdn_sock_recvfrom
+ 1587              	.LVL124:
+ 409:componen/TuneControl/TuneControl.c ****     {
+ 1588              		.loc 1 409 47 discriminator 1 view .LVU446
+ 1589 0016 0346     		mov	r3, r0
+ 1590 0018 0028     		cmp	r0, #0
+ 1591 001a F6D1     		bne	.L119
+ 1592              	.LVL125:
+ 1593              	.L116:
+ 412:componen/TuneControl/TuneControl.c ****     }
+ 413:componen/TuneControl/TuneControl.c **** }
+ 1594              		.loc 1 413 1 view .LVU447
+ 1595 001c 08BD     		pop	{r3, pc}
+ 1596              	.L122:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 42
+
+
+ 1597 001e 00BF     		.align	2
+ 1598              	.L121:
+ 1599 0020 00000000 		.word	g_sock_bound
+ 1600 0024 00000000 		.word	g_sock
+ 1601              		.cfi_endproc
+ 1602              	.LFE377:
+ 1604              		.section	.text.TuneControl_TxPriorityActive,"ax",%progbits
+ 1605              		.align	1
+ 1606              		.global	TuneControl_TxPriorityActive
+ 1607              		.syntax unified
+ 1608              		.thumb
+ 1609              		.thumb_func
+ 1611              	TuneControl_TxPriorityActive:
+ 1612              	.LFB378:
+ 414:componen/TuneControl/TuneControl.c **** 
+ 415:componen/TuneControl/TuneControl.c **** uint8_t TuneControl_TxPriorityActive(void)
+ 416:componen/TuneControl/TuneControl.c **** {
+ 1613              		.loc 1 416 1 is_stmt 1 view -0
+ 1614              		.cfi_startproc
+ 1615              		@ args = 0, pretend = 0, frame = 0
+ 1616              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1617 0000 08B5     		push	{r3, lr}
+ 1618              	.LCFI32:
+ 1619              		.cfi_def_cfa_offset 8
+ 1620              		.cfi_offset 3, -8
+ 1621              		.cfi_offset 14, -4
+ 417:componen/TuneControl/TuneControl.c ****     uint32_t now = HAL_GetTick();
+ 1622              		.loc 1 417 5 view .LVU449
+ 1623              		.loc 1 417 20 is_stmt 0 view .LVU450
+ 1624 0002 FFF7FEFF 		bl	HAL_GetTick
+ 1625              	.LVL126:
+ 418:componen/TuneControl/TuneControl.c ****     return (uint8_t)((int32_t)(g_tx_priority_until_ms - now) > 0 ? 1U : 0U);
+ 1626              		.loc 1 418 5 is_stmt 1 view .LVU451
+ 1627              		.loc 1 418 55 is_stmt 0 view .LVU452
+ 1628 0006 044B     		ldr	r3, .L127
+ 1629 0008 1B68     		ldr	r3, [r3]
+ 1630 000a 1B1A     		subs	r3, r3, r0
+ 1631              		.loc 1 418 12 view .LVU453
+ 1632 000c 002B     		cmp	r3, #0
+ 1633 000e 01DD     		ble	.L125
+ 1634              		.loc 1 418 12 discriminator 1 view .LVU454
+ 1635 0010 0120     		movs	r0, #1
+ 1636              	.LVL127:
+ 1637              	.L124:
+ 419:componen/TuneControl/TuneControl.c **** }
+ 1638              		.loc 1 419 1 view .LVU455
+ 1639 0012 08BD     		pop	{r3, pc}
+ 1640              	.LVL128:
+ 1641              	.L125:
+ 418:componen/TuneControl/TuneControl.c ****     return (uint8_t)((int32_t)(g_tx_priority_until_ms - now) > 0 ? 1U : 0U);
+ 1642              		.loc 1 418 12 discriminator 2 view .LVU456
+ 1643 0014 0020     		movs	r0, #0
+ 1644              	.LVL129:
+ 418:componen/TuneControl/TuneControl.c ****     return (uint8_t)((int32_t)(g_tx_priority_until_ms - now) > 0 ? 1U : 0U);
+ 1645              		.loc 1 418 12 discriminator 2 view .LVU457
+ 1646 0016 FCE7     		b	.L124
+ 1647              	.L128:
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 43
+
+
+ 1648              		.align	2
+ 1649              	.L127:
+ 1650 0018 00000000 		.word	g_tx_priority_until_ms
+ 1651              		.cfi_endproc
+ 1652              	.LFE378:
+ 1654              		.section	.bss.g_tx_priority_until_ms,"aw",%nobits
+ 1655              		.align	2
+ 1658              	g_tx_priority_until_ms:
+ 1659 0000 00000000 		.space	4
+ 1660              		.section	.bss.g_apply_seq,"aw",%nobits
+ 1661              		.align	1
+ 1664              	g_apply_seq:
+ 1665 0000 0000     		.space	2
+ 1666              		.section	.bss.g_last_apply_ms,"aw",%nobits
+ 1667              		.align	2
+ 1670              	g_last_apply_ms:
+ 1671 0000 00000000 		.space	4
+ 1672              		.section	.bss.g_previous_safe_valid,"aw",%nobits
+ 1675              	g_previous_safe_valid:
+ 1676 0000 00       		.space	1
+ 1677              		.section	.bss.g_previous_safe,"aw",%nobits
+ 1678              		.align	2
+ 1681              	g_previous_safe:
+ 1682 0000 00000000 		.space	28
+ 1682      00000000 
+ 1682      00000000 
+ 1682      00000000 
+ 1682      00000000 
+ 1683              		.section	.bss.g_defaults,"aw",%nobits
+ 1684              		.align	2
+ 1687              	g_defaults:
+ 1688 0000 00000000 		.space	28
+ 1688      00000000 
+ 1688      00000000 
+ 1688      00000000 
+ 1688      00000000 
+ 1689              		.section	.bss.g_sock_bound,"aw",%nobits
+ 1692              	g_sock_bound:
+ 1693 0000 00       		.space	1
+ 1694              		.section	.bss.g_ns,"aw",%nobits
+ 1695              		.align	2
+ 1698              	g_ns:
+ 1699 0000 00000000 		.space	4
+ 1700              		.section	.bss.g_sock,"aw",%nobits
+ 1701              		.align	2
+ 1704              	g_sock:
+ 1705 0000 00000000 		.space	28
+ 1705      00000000 
+ 1705      00000000 
+ 1705      00000000 
+ 1705      00000000 
+ 1706              		.text
+ 1707              	.Letext0:
+ 1708              		.file 3 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 1709              		.file 4 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/../
+ 1710              		.file 5 "componen/TuneControl/TuneControl.h"
+ 1711              		.file 6 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/inc
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 44
+
+
+ 1712              		.file 7 "componen/cdnet/utils/cd_list.h"
+ 1713              		.file 8 "componen/cdnet/dev/cdbus.h"
+ 1714              		.file 9 "componen/cdnet/parser/cdnet.h"
+ 1715              		.file 10 "componen/TuneControl/../FOC/Current_Loop.h"
+ 1716              		.file 11 "componen/TuneControl/../DRV8323RS/DRV8323RS.h"
+ 1717              		.file 12 "Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h"
+ 1718              		.file 13 "componen/TuneControl/../Debug/Debug.h"
+ 1719              		.file 14 "componen/TuneControl/../CDCTL/CDCTL.h"
+ 1720              		.file 15 "C:\\ST\\STM32CubeCLT_1.19.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/13.3.1/..
+ 1721              		.file 16 "<built-in>"
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 45
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 TuneControl.c
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:21     .text.TuneControl_Clamp:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:26     .text.TuneControl_Clamp:00000000 TuneControl_Clamp
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:62     .text.TuneControl_GetFlags:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:67     .text.TuneControl_GetFlags:00000000 TuneControl_GetFlags
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:114    .text.TuneControl_ReadParams:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:119    .text.TuneControl_ReadParams:00000000 TuneControl_ReadParams
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:199    .text.TuneControl_RequestTxPriority:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:204    .text.TuneControl_RequestTxPriority:00000000 TuneControl_RequestTxPriority
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:246    .text.TuneControl_RequestTxPriority:0000001c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1658   .bss.g_tx_priority_until_ms:00000000 g_tx_priority_until_ms
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:251    .text.TuneControl_CanApplyNow:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:256    .text.TuneControl_CanApplyNow:00000000 TuneControl_CanApplyNow
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:286    .text.TuneControl_CanApplyNow:00000018 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1670   .bss.g_last_apply_ms:00000000 g_last_apply_ms
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:291    .text.TuneControl_MarkApplied:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:296    .text.TuneControl_MarkApplied:00000000 TuneControl_MarkApplied
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:325    .text.TuneControl_MarkApplied:00000014 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1664   .bss.g_apply_seq:00000000 g_apply_seq
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:331    .text.TuneControl_IsFaultLocked:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:336    .text.TuneControl_IsFaultLocked:00000000 TuneControl_IsFaultLocked
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:365    .text.TuneControl_ApplyParams:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:370    .text.TuneControl_ApplyParams:00000000 TuneControl_ApplyParams
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:615    .text.TuneControl_ApplyParams:00000154 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:625    .text.TuneControl_ApplyPidCommand:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:630    .text.TuneControl_ApplyPidCommand:00000000 TuneControl_ApplyPidCommand
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:699    .text.TuneControl_ApplyPidCommand:00000044 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1681   .bss.g_previous_safe:00000000 g_previous_safe
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1675   .bss.g_previous_safe_valid:00000000 g_previous_safe_valid
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:705    .text.TuneControl_ApplyCfgCommand:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:710    .text.TuneControl_ApplyCfgCommand:00000000 TuneControl_ApplyCfgCommand
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:810    .text.TuneControl_ApplyCfgCommand:00000060 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:816    .text.cdn_pkt_prepare:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:821    .text.cdn_pkt_prepare:00000000 cdn_pkt_prepare
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:888    .text.TuneControl_SendState:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:893    .text.TuneControl_SendState:00000000 TuneControl_SendState
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1087   .text.TuneControl_SendState:000000c4 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1704   .bss.g_sock:00000000 g_sock
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1093   .rodata.TuneControl_ProcessCommand.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1108   .text.TuneControl_ProcessCommand:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1113   .text.TuneControl_ProcessCommand:00000000 TuneControl_ProcessCommand
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1161   .text.TuneControl_ProcessCommand:00000024 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1373   .text.TuneControl_ProcessCommand:000000fc $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1687   .bss.g_defaults:00000000 g_defaults
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1384   .rodata.TuneControl_Init.str1.4:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1391   .text.TuneControl_Init:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1397   .text.TuneControl_Init:00000000 TuneControl_Init
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1531   .text.TuneControl_Init:0000008c $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1698   .bss.g_ns:00000000 g_ns
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1692   .bss.g_sock_bound:00000000 g_sock_bound
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1549   .text.TuneControl_Service:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1555   .text.TuneControl_Service:00000000 TuneControl_Service
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1599   .text.TuneControl_Service:00000020 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1605   .text.TuneControl_TxPriorityActive:00000000 $t
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1611   .text.TuneControl_TxPriorityActive:00000000 TuneControl_TxPriorityActive
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1650   .text.TuneControl_TxPriorityActive:00000018 $d
+ARM GAS  C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s 			page 46
+
+
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1655   .bss.g_tx_priority_until_ms:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1661   .bss.g_apply_seq:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1667   .bss.g_last_apply_ms:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1676   .bss.g_previous_safe_valid:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1678   .bss.g_previous_safe:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1684   .bss.g_defaults:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1693   .bss.g_sock_bound:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1695   .bss.g_ns:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1701   .bss.g_sock:00000000 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1167   .text.TuneControl_ProcessCommand:00000029 $d
+C:\Users\ADMINI~1\AppData\Local\Temp\cc9i2s1s.s:1167   .text.TuneControl_ProcessCommand:0000002a $t
+
+UNDEFINED SYMBOLS
+CurrentLoop_GetTuneState
+HAL_GetTick
+DRV8323RS_FaultActive
+CurrentLoop_SetMode
+CurrentLoop_SetSpeedPid
+CurrentLoop_SetSpeedIqLimit
+CurrentLoop_SetSpeedAccelRpm
+CurrentLoop_SetSpeedTargetRpm
+cdn_route
+cdn_hdr_size_pkt
+memset
+cdn_sock_sendto
+Debug
+CDCTL_GetNamespace
+cdn_sock_bind
+cdn_sock_recvfrom
